@@ -748,6 +748,221 @@
 <li>Obtain final img $x_0$</li>
 </ol>
 <p>说明：上面的i指的是可以在求解数值解的时候设置的迭代次数（Euler-Maruyama本身就是一种数值求解法）</p>
+<h3 id="Generation-Paradigm-Flow-matching"><a href="#Generation-Paradigm-Flow-matching" class="headerlink" title="Generation Paradigm (Flow matching)"></a>Generation Paradigm (Flow matching)</h3><h4 id="Intuition"><a href="#Intuition" class="headerlink" title="Intuition"></a>Intuition</h4><p>look back to socre match, the key is to find a way from a start point to an end point from the distribution of $p_{data}$</p>
+<p>in flow matching work it has two distributions first of which is the <strong>intial distribution</strong> you sample from and the other distribution is the <strong>target distrituion</strong> which is you want to end up with (like $p_{data}$)</p>
+<p>the whole point of flow mathcing is finding a way to transport the initial distribution to the target distribution</p>
+<p>transport in math: we wanna to transport the density probability $p_{initial}$ to $p_{target}$, all of which satisfy their integral on their demoin is $1$</p>
+<p>a warning of conventions: $p_0$ is a clean data like a img in the past and $p_T$ is from noise, however the notations there is not like these and $p_0$ is Gaussian distribution but $p_1 &#x3D; p_{data}$ what we want to end up with</p>
+<h4 id="Some-basic-notations"><a href="#Some-basic-notations" class="headerlink" title="Some basic notations"></a>Some basic notations</h4><p>we want to do in details is to sample an observation from $p_0$ and map it to the $p_1$</p>
+<p>before learning that, some notations should be learnt:</p>
+<ol>
+<li>trajectory $x_t$: path taken by the observation for time $t \in [0,1]$</li>
+</ol>
+<ul>
+<li>$x_0$ is the start point and $x_1$ is the end point, the trajectory is a series of $x_t$ which represents the mapping from the initial distribution $p_0$ to the target distribution $p_1$</li>
+</ul>
+<ol start="2">
+<li>flow $\psi_t(x_0)$: collection of trajectories $x_t$  which start from different $x_0$</li>
+</ol>
+<ul>
+<li>$\psi$ is a function $\psi: (t,x_0) \rightarrow \psi_t(x_0)$, $t$ is the time and $x_0$ is the initial condition and the value $\psi_t(x_0)$ tell us where the mapped point at time $t$</li>
+<li>$x_0$ as the initial point could help us distinguish different trajectories and $t$ let us know where the point is in a sepcific trajectory, both of which are the key paremeter of $\psi$ and that’s why it is called flow (lots of trajectories like flow)</li>
+</ul>
+<ol start="3">
+<li>probability path $p_t(x)$: probability distribution of $x_t$ at time $t$</li>
+</ol>
+<ul>
+<li>it’s the probability distribution of our observations at time $t$, like $p_0(x)$ is our initial distribution and $p_1(x)$ is the target distribution</li>
+<li>so the $p_t(x)$ is basically the intermediary probability distribution</li>
+</ul>
+<ol start="4">
+<li>vector filed $u_t(x)$: where to move (direction, speed) at time $t$ and location $x$</li>
+</ol>
+<ul>
+<li>it’s a vector which is where u need to move and how fast at time $t$ and a specific position $x$</li>
+<li>a natural question, what is the relation of vector field and socre: the score like a compass telling us where the high density reigion is and the direction is the most concerned object as well (direction is only link to the position $x$, and the distance to move has been processed like $\log$); the vector field like a highway, based on the position $x$ and the time $t$, telling us specific the direction we should go and the vlocity we should use</li>
+</ul>
+<h4 id="An-important-ODE"><a href="#An-important-ODE" class="headerlink" title="An important ODE"></a>An important ODE</h4><p>an ordinary differential equation (ODE): $dx &#x3D; u_t(x)dt$, this equation means that the change $dx$ in sample position will be associated with the velocity $u_t(x)$ at that location $x$ and that time $t$ times $dt$</p>
+<p>trajectory $\psi_t(x_0)$ is the whole path that the particle is taking from time $t &#x3D; 0$ to $1$, and <strong>it’s going to be unique if velocity $u_t(x)$ is Lipschitz continous</strong> （说明：指的是在给定起点和速度场的情况下，得到的轨迹是唯一的）</p>
+<p>recapping Lispchitz continous:</p>
+<p>if $\exist M, \forall x,y, ||f(x)-f(y)|| \le M||x-y||$, the function $f$ is Lispchitz continous</p>
+<p>an example that the trajectory is not unique:</p>
+<ul>
+<li>consider the ODE $\frac{dx}{dt} &#x3D; u_t(x)$ and $x \ge 0$</li>
+<li>suppose $u_t(x) &#x3D; \sqrt{x}$, which is time independent and it’s just a function of $x$</li>
+<li>if we want our initial condition to be $x_0 &#x3D; 0$</li>
+<li>obvisouly, $x_t &#x3D; 0$ is a solution and $x(t) &#x3D; \frac{t^2}{4}$ is also a solution, which shows there are two qualified trajectory</li>
+</ul>
+<p>补充说明：</p>
+<ol>
+<li>这个反例用于说明不满足利普斯连续的速度场会导致从同一起点出发的粒子得到的轨迹并不唯一</li>
+<li>ODE是$\frac{dx_t}{dt} &#x3D; \sqrt{x_t}, x_0 &#x3D; 0, x_t\ge 0$，即一个与时间无关的速度场，描述的是要求$x$位置处，在时间为$t$时，速度应该是$\sqrt{x_t}$</li>
+<li>ODE的解是寻找一个位置函数（也就是寻找一个trajectory $x_t$），使得上述条件得到满足</li>
+</ol>
+<ul>
+<li>$x_t &#x3D; 0$，显然满足$x_0 &#x3D; 0$，以及对任意时间$x_t &#x3D; 0$，进而$\frac{dx_t}{dt} &#x3D; \frac{d0}{dt} &#x3D; 0 &#x3D; \sqrt{0} &#x3D; \sqrt{x_t}$</li>
+<li>$x_t &#x3D; \frac{t^2}{4}$，满足$x_0 &#x3D; 0$，对任意时间$x_t \ge 0$，以及$\frac{dx_t}{dt} &#x3D; \frac{t}{2}$，而$\sqrt{x_t} &#x3D; \frac{t}{2}$，那么也满足$\frac{dx_t}{dt} &#x3D; \sqrt{x}$</li>
+</ul>
+<p><em>值得注意的是，$x_t$代表trajectory，也可以理解为位置函数，是位置关于时间的函数，在我的补充中统一采用了这种说法。老师上课讲的时候混用为了$x_0,x(t)$，带来了一些理解上的困难。但是都是trajectory 位置关于时间的函数</em></p>
+<p>之所以存在这样的情况，正是因为$u_t(x) &#x3D; \sqrt{x_t}$不满足利普斯连续性，证明它是一个非常简单的极限问题，这里不过多赘述。</p>
+<h4 id="continuity-equation"><a href="#continuity-equation" class="headerlink" title="continuity equation"></a>continuity equation</h4><p>$dx &#x3D; u_t(x)dt$ is the first important equation, and let’s see another one</p>
+<p>consider a very small area and we have our data distribution around it, the new equation’s function is to make sure that the evolution of our density at time t is equal to the density that is coming minus the density that is going out</p>
+<p>the new equation is called continuity equation, let’s get it intutively</p>
+<p>firstly, the basic idea is:</p>
+<p>$temporal\ evolution\ of\ density\ at\ time\ t\ at\ a\ particular\ location\ (\frac{\partial p_t}{t}(x)) &#x3D; “inflow”\ of\ density\ -\ “outflow”\ of\ density\ (at\ a\ particular\ location\ )$</p>
+<p>a key operator, which is called divergence:</p>
+<p>$\operatorname{div} &#x3D; \nabla \cdot f &#x3D; \sum^n_{i &#x3D; 1}\frac{\partial f}{\partial x_i}$</p>
+<ol>
+<li>divergence is a scalar, which is the sum of the partial derivation of x over each dimension</li>
+<li>if divergence is positive, it means more things coming out</li>
+<li>if it’s negative, it means more things coming in</li>
+</ol>
+<p>补充说明：关于2、3点，散度的性质，可以结合一维的情况下理解：</p>
+<ol>
+<li>$-&gt;\ (area)\ –&gt;$，对于一个很小的区域，出去的向量大于进来的向量，显然导数$\frac{\partial f}{x} &gt; 0$</li>
+<li>$–&gt;\ (area)\ -&gt;$，对于一个很小的区域，出去的向量小于进来的向量，显然导数$\frac{\partial f}{x} &lt; 0$</li>
+</ol>
+<p>now let’s use divergence to get continuity equation</p>
+<p>we know the temporal evolution of density at time at a particular location is $\frac{\partial p_t}{t}$ and the right term of this equation will use the divergence, so the key question is what’s the <strong>$f$</strong> of divergence</p>
+<ol>
+<li>suppose we have two points $x_1,x_2$, and their vector fields $u_t(x_1),u_t(x_2)$</li>
+<li>if we have a higher density in one of the two points like $x_1$, our intution is is that we want the point in higher density reigin to transport more things than one in the lower density</li>
+<li>so the vector fields alone would not be a good candidate of the $f$</li>
+<li>in oreder to quantify the movement of density, we need to take into consideration the probability density $p_t$</li>
+<li>the actual $f$ we use is called probabilty flux: $p_t u_t(x)$</li>
+</ol>
+<p>补充说明：</p>
+<ol>
+<li>这一段主要是为了引入概率通量$p_t u_t(x)$，概率通量在速度场的基础上描述了，有多少“概率质量”按照速度场随之通过某个位置</li>
+<li>我们接下来会使用概率通量来描述continuity equation</li>
+</ol>
+<p>continuity equation:</p>
+<p>$\frac{\partial p_t}{\partial t}(x) &#x3D; -\nabla \cdot (p_t u_t)(x)$</p>
+<ol>
+<li>this equation conveys the facts that we’re not creating new density out of thin air and we’re just conserving it when time goes from $t_0$ to $t_1$</li>
+<li>this is a macro perspective of how the probability density evolves compared to the ODE which is focused on how one particle evolves (a micro perspective)</li>
+</ol>
+<p>补充说明：</p>
+<ol>
+<li>概率通量的散度前的负号说明的是，在净流出为正（流出大于流入，散度大于0）的情况下，区域内的概率就会减少</li>
+<li>实际上这个等式用于描述宏观情况下，固定位置上的概率密度随时间变化的情况</li>
+</ol>
+<p>a classical expression in lots of paper:</p>
+<p><strong>the vector filed $u_t(x)$ generates the probability path $p_t(x)$</strong> ($ut$ and $pt$ satisfy the continuity equation, which is thier link)</p>
+<p>why should we care it?</p>
+<p>our original goal is to sample an observation from the initial distribution $p_0$ and to map it to the target data distribution $p_1$</p>
+<p>the way we wanna to map it is we want that particle goes from one place to another using the vector field</p>
+<p>therefore, what we want is to find a probability path that will allow us to go from $p_0$ to $p_1$</p>
+<p>in order to find the probability path, we also need to find the associated vector filed that will allow us do the mapping (the vector field is the single sample perspective)</p>
+<p><strong>this is the intuition behind flow models</strong></p>
+<p>说明：</p>
+<p>这一段内容是老师讲述的flow models的intuition，我们最终要得到一个可用的速度场，用于指导$x_0$变成$x_1$，而获得一个可行的速度场的关键是找到probability path，然后通过它和速度场之间的联系（continuity equation）来得到可用的速度场</p>
+<p>我询问了一下AI，似乎连续性方程是在理论上确保通过某种方式构造的概率路径能够用于训练模型学习有效的速度场，产生真实所需的概率路径（所以老师说，我们最终要得到的是速度场（用于推理端端），而在此之前我们需要得到一些概率路径）</p>
+<p>实际上最终得到的速度场就对应了真实需要的概率路径，但是我们并不知道这个概率路径，后面会通过一些方法构造出可以用于训练速度场的概率路径</p>
+<p>if we have $x_0 \sim p_0$ and $u_t(x_t)$, we will get $x_t \sim p_t</p>
+<p>flow model:</p>
+<p>Goal: map $x_0 \sim p_0$ to $x_1 \sim p_1$</p>
+<p>Strategy:</p>
+<ol>
+<li>training: estimate $u_t(x)$ for all time $t$ and all locations $x$ via $u^\theta_t(x)$</li>
+<li>inference: sample from initial distribution and solve numerically the ODE using learned vector field $u^\theta_t(x)$</li>
+</ol>
+<ul>
+<li>$\hat{x}_1 &#x3D; x_0 + \int^1_0 u^\theta_t(x) dt$</li>
+</ul>
+<h4 id="a-tractable-loss"><a href="#a-tractable-loss" class="headerlink" title="a tractable loss"></a>a tractable loss</h4><p>one way for training is to maximize the likehood of our training sets, but it’s expensive and slow</p>
+<p>therefore, we need flow matching, which isn’t maximizing the likehood instead of directly learning the vector field (just like the socre matching, where we directly learn the socre)</p>
+<p>Goal: estimate the vector field with $u^\theta_t(x)$:</p>
+<p>$L_{FM} &#x3D; E_{t,x}[||u^\theta_t(x) - u_t(x)||^2]$, FM &#x3D; Flow Matching</p>
+<p>the key probelm is that we don’t know what the $u_t(x)$ is</p>
+<p>now let’s see how to compute the loss and make the training tractable</p>
+<p>some prerequisites: Dirac Distribution</p>
+<ol>
+<li>$X \sim \delta_a \Leftrightarrow P(X &#x3D; a) &#x3D; 1$</li>
+<li>generalized probability density definition $p(x) &#x3D; \delta(x-a), s.t. \int^{+\infty}_{-\infty}f(x)\delta(x-a)dx &#x3D; f(a)$</li>
+</ol>
+<p>补充说明：</p>
+<ol>
+<li>$\delta_a$表示集中在$a$点的概率分布，即随机变量$X$服从该分布时，取值一定是$a$</li>
+<li>上面的$p(x)$是狄拉克分布的广义概率密度，其中使用了$\delta(x-a)$这个狄拉克记号，满足后面写到的性质，根据该性质可以构造$E[f(x)] &#x3D; E[(x-a)^2] &#x3D; \int^{+\infty}_{-\infty}(x-a)^2\delta(x-a)dx &#x3D; (a-a)^2 &#x3D; 0$，从而得到$E[(x-a)^2] &#x3D; 0$，来证明$x&#x3D;a$恒成立</li>
+<li>另一种简单的Dirac distribution的定义，直接定义概率密度$\delta_a (x) &#x3D; 0,if\ x\ne a,\ \delta_a (x) &#x3D; +\infty,\ if\ x&#x3D; a$</li>
+<li>$N(a,0)$是高斯分布退化而来的Dirac分布，可以从高斯分布的构造理解，对于$X\sim N(a,\sigma^2), X &#x3D; a+aZ,Z\sim N(0,I)$</li>
+</ol>
+<p>let’s consider how to change $p_0$ to $\delta_a$, the way is to use a conditional Gaussian probability path:</p>
+<p>$p_t(x|x_1) &#x3D; N(tx_1,(1-t)^2I)$</p>
+<p>it’s easy to see that, with the $t$ varying, $p_0(x|x_1) &#x3D; N(0,I) &#x3D; p_0$ and $p_1(x|x_1) &#x3D; N(x_1,0) &#x3D; \delta_{x_1}$</p>
+<p>to generate the probability path, we use a corresponding vector field:</p>
+<p>$u_t(x|x_1) &#x3D; \frac{x_1 - x}{1-t}$</p>
+<p>说明：这里应该省略了一些推导，关于上述条件高斯概率路径和速度场（或许会利用前面的连续性方程，来实现一方推导另一方）</p>
+<p>the conditional vector field generates the conditional probability path:</p>
+<p>if $x_0 \sim p_0(\cdot|x_1)$ and $\frac{dx_t}{t} &#x3D; u_t(x_t|x_1)$ then: $x_t \sim p_t(\cdot|x_1)$</p>
+<p>一个简单的理解上述conditional vector field的方式，是观察在$t&#x3D;1$时，如果$x \ne x_1$，那么这个速度会是无限大的，因此particle一旦到达$x_1$它就会保持在那里，符合前面$p_1 &#x3D; \delta_{x_1}$的要求</p>
+<p>if $x_t \sim p_t(x|x_1) &#x3D; N(tx_1,(1-t)^2I)$ it means that $x_t &#x3D; tx_1 + (1-t)x_0,x_0 \sim N(0,I)$ and $u_t(x_t|x_1) &#x3D; \frac{x_1 - [tx_1+(1-t)x_0]}{1-t} &#x3D; x_1-x_0$</p>
+<p>$u_t(x_t|x_1) &#x3D; x_1-x_0$描述的是符合$p_t(x|x_1)$分布的$x_t$在任意位置和时刻的速度（尽管表达式中和时刻无关），对比$u_t(x|x_1) &#x3D; \frac{x_1 - x}{1-t}$的描述（我的理解是后者反应的是在position不受到distribution限制的时候，vlocity会受到时间的制约）</p>
+<p>另外$u_t(x_t|x_1) &#x3D; x_1-x_0$也能很好的反应为什么它可以让$p_1 &#x3D; \delta_{x_1}$</p>
+<p>up to now, we see a very simple transporting which is from our initial distribution to the Dirac distribution(one single point)</p>
+<p>but our original problem is to transport the initial distribution to the target distribution</p>
+<p>an idea is to obtain the target distribution by replicating this conditional path over all points of our target data distribution </p>
+<p><strong>then we will get the marginal probability path $p_t$, which is an aggregation of the $p_t(\cdot|x^{(i)}_1)$</strong> (where $p_t(\cdot|x^{(i)}_1)$ means a pratical point in target data distribution, indexed by $i$)</p>
+<p>$p_t(x) &#x3D; \int p_t(x|x_1)p_{data}(x_1)dx_1$</p>
+<ol>
+<li>$p_0(x) &#x3D; \int p_0(x|x_1) p_{data}(x_1)dx_1 &#x3D; N(0,I)\int p_{data}(x_1)dx_1 &#x3D; N(0,I) 1 &#x3D; N(0,I)$</li>
+<li>$p_1(x) &#x3D; \int p_1(x|x_1) p_{data}(x_1)dx_1 &#x3D; \int \delta_{x_1}  p_{data}(x_1)dx_1 &#x3D; \int \delta (x-x_1)  p_{data}(x_1)dx_1 &#x3D; \int \delta_{x_1}  p_{data}(x_1)dx_1 &#x3D; \int \delta (x_1-x)  p_{data}(x_1)dx_1 &#x3D; p_{data}(x)$</li>
+</ol>
+<p>（说明中间一步使用了Dirac Distribution的对称性$\delta(\mu) &#x3D; \delta(-\mu)$）</p>
+<p>the corresponding definition of marginal vector field:</p>
+<p>$u_t(x) &#x3D; \int u_t(x|x_1) \frac{p_t(x|x_1) p_{data}(x_1)}{p_t(x)}dx_1$</p>
+<ol>
+<li>$\frac{p_t(x|x_1) p_{data}(x_1)}{p_t(x)} &#x3D; p(x_1|x)$ is the posterior distribution and it’s as the weight could give where u are and what should u do</li>
+<li>$\frac{p_t(x|x_1) p_{data}(x_1)}{p_t(x)} &#x3D; p(x_1|x)$ is a bayes term</li>
+<li>$p(x_1|x)$ is the probability of $x_1$ being where u headed given x, which is where u are. and the way u aggregate ur conditional vector field using a weight value that telling u the probability of a pratical $x_1$ to be u destination</li>
+</ol>
+<p>说明：</p>
+<ol>
+<li>这个速度场的公式表示，在时刻$t$、位置$x$，将各个速度按照它们在此处的<strong>后验权重</strong>加权平均</li>
+<li>其中$\frac{p_t(x|x_1) p_{data}(x_1)}{p_t(x)} &#x3D; p(x_1|x)$，对应作为权重表示的是已知粒子当前在位置$x$，它对应的目标样本（不止一个$x_1$，而是$x_i^{(i)}$）可能是哪一个？</li>
+</ol>
+<ul>
+<li>分子$p_t(x|x_1) p_{data}(x_1)$衡量目标$x_1$对当前位置的贡献</li>
+<li>分母$p_t(x)$则是用于将上述贡献归一化</li>
+</ul>
+<ol start="3">
+<li>关于$\frac{p_t(x|x_1) p_{data}(x_1)}{p_t(x)} &#x3D; p(x_1|x)$是贝叶斯公式，需要理解$p_t(x_1|x)p_t(x)&#x3D;p_t(x,x_1)&#x3D;p_t(x|x_1)p_{data}(x_1)$</li>
+</ol>
+<ul>
+<li>容易困惑的是：联合密度写成 $p_t(x,x_1)$，并不意味着两个变量的边缘密度都要用 $p_t$ 来表示。 下标 $t$ 表示我们考察的是“时刻 $t$ 的位置与目标样本”这对变量的联合分布。它们各自的边缘密度是:</li>
+</ul>
+<p>$$<br>\underbrace{\int p_t(x,x_1),dx_1}_{\text{积分掉目标样本}}<br>&#x3D;p_t(x)<br>$$</p>
+<p>$$<br>\underbrace{\int p_t(x,x_1),dx}<em>{\text{积分掉当前位置}}<br>&#x3D;p</em>{\mathrm{data}}(x_1)<br>$$</p>
+<p>the biggest result:</p>
+<p><strong>these marginal vector field $u_t$ is generating the marginal probability path $p_t$ which is what we want</strong> （证明依然会用到连续性方程）</p>
+<p><strong>if we sample $x_0 \sim p_0$ and $\frac{dx_t}{dt} &#x3D; u_t(x_t)$ then $x_t \sim p_t$</strong></p>
+<p>looking back to the loss function $L_{FM}$</p>
+<p>Actually, $L_{FM}$ is equivaient to optimizing the following loss:</p>
+<p>$L_{CFM} &#x3D; E_{t,x_1,x}[||u^\theta_t(x) - u_t(x|x_1)||^2]$</p>
+<ol>
+<li>we know that $u_t(x|x_1) &#x3D; x_1 - x_0$, which is super simple</li>
+<li>but why it’s equivaient, this is a similar quetion we meet in score matching: hey! looking back to $||a-b||^2$ and what we want to prove is that two different $&lt;a,b&gt;$ is the same (or equivaient for training)</li>
+<li>CFM &#x3D; conditional flow matching</li>
+</ol>
+<h4 id="training-and-inference-1"><a href="#training-and-inference-1" class="headerlink" title="training and inference"></a>training and inference</h4><p>training:</p>
+<ol>
+<li>sample: noise $x_0 \sim N(0,I)$, clean img $x_1\sim p_{data}$, time step $t \sim \mathcal{U}(0,1)$</li>
+<li>noised img $x_t &#x3D; (1-t)x_0 + tx_1$</li>
+<li>use $x_t,t$ to predict $x_1 - x_0$ via $u^\theta_t(x_t)$</li>
+<li>compute loss $L &#x3D; ||u^\theta_t(x_t) - (x_1 - x_0)||^2$ and backpropagate</li>
+</ol>
+<p>inference:</p>
+<ol>
+<li>sample: noise $x_0\sim N(0,I)$</li>
+<li>use Euler to numerically solve the ODE:</li>
+</ol>
+<ul>
+<li>$x_{t_i} &#x3D; x_{t_{i-1}} + u^\theta_{t_{i-1}}(x_{t_{i-1}})(t_i - t_{i-1})$</li>
+</ul>
+<ol start="3">
+<li>obtain final img $x_1$</li>
+</ol>
 <h2 id="单词对照"><a href="#单词对照" class="headerlink" title="单词对照"></a>单词对照</h2><p><code>听的斯坦福的网课，有的英文不认识，记录一下</code></p>
 <h3 id="Lecture1"><a href="#Lecture1" class="headerlink" title="Lecture1"></a>Lecture1</h3><p>prerequisites 前置知识</p>
 <p>slides 幻灯片</p>
@@ -782,6 +997,8 @@
 <p>incentivized 激励</p>
 <p>discrete 离散的</p>
 <p>increment 增量</p>
+<h3 id="Leture3"><a href="#Leture3" class="headerlink" title="Leture3"></a>Leture3</h3><p>Arbitrary 随意的；可以人为设置的</p>
+<p>particle 微粒</p>
 
 		</div>
 
