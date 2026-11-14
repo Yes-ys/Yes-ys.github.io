@@ -1,0 +1,631 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读FlashMap [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读FlashMap</h1>
+			<h2 id="DFlash"><a href="#DFlash" class="headerlink" title="DFlash"></a>DFlash</h2><h3 id="训练方法"><a href="#训练方法" class="headerlink" title="训练方法"></a>训练方法</h3><p>该方法在训练时使用的损失函数，是让模型在每个位置分别做分类然后用交叉熵来进行衡量</p>
+<p>对于一条具体的训练样本是这样做的：</p>
+<p>假设：目标模型生成了序列$y^*_{1:K}$，对应第$k$个位置的正确标签就是$y^*_k$</p>
+<p>交叉熵为：$l_k &#x3D; -\sum_{v\in \mathcal{V}} \bf{1}{y^*_k &#x3D; v} \log q_k(v|c) &#x3D; -\log q_k(y^*_k|c)$</p>
+<ul>
+<li>其中 $\bf{1}{y^*_k &#x3D; v}$是独热编码，对应的是一个$1\times |\mathcal{V}|$的向量，该向量也可以理解为一个token的概率分布，在词元$v$的位置对应的值是$1$，其他位置是$0$，词表$\mathcal{V}$中的每一种token都有一个唯一的独热编码</li>
+<li>理解这个损失很简单，在被训练模型，给出的分布中$q_k(v|c)$越接近1，模型在该位置输出的token为$v$的概率越大，越接近标签（$y^*_k &#x3D; v$），该损失就越小（接近0），反之若该概率越接近0，模型输出就越偏离标签，损失就越接近$+\infty$</li>
+</ul>
+<p>上述交叉熵是根据单条训练样本给出的，即训练模型只参考了唯一的序列$y^*_{1:K}$</p>
+<p>在固定上下文的情况下，目标模型可能会生成不同的后续序列，因此训练时我们希望降低的是平均损失</p>
+<p>假设训练序列来自分布$Y_{1:K} \sim p(\cdot|c)$，对应的平均损失就是：</p>
+<p>$L_k(c) &#x3D; E_{Y_{1:K} \sim p(\cdot|c)} [-\log q_k(Y_k|c)]$</p>
+<p>展开期望：</p>
+<p>$L_k(c) &#x3D; -\sum_{y_{1:K}} p(y_{1:K}|c) \log q_k(y_k|c)$</p>
+<ul>
+<li>其中$\sum_{y_{1:K}}$表示遍历所有可能的完整序列，对每一种序列计算损失</li>
+<li>在这种意义上，上述损失是按照所有序列出现的概率，对模型预测的交叉熵损失进行加权</li>
+</ul>
+<p>为了理解上述损失，考虑一个具体的情况</p>
+<p>给定条件：</p>
+<ol>
+<li>block length $K &#x3D; 2$，即需要预测两个位置</li>
+<li>词表只有两种token $\mathcal{V} &#x3D; {A,B}$</li>
+<li>计算$k &#x3D; 2$第二个位置的损失</li>
+<li>上下文固定为$c$</li>
+</ol>
+<p>在这种情况下，完整序列有四种$(y_1,y_2) &#x3D; {(A,A),(A,B),(B,B),(B,A)}$</p>
+<p>假设目标模型给出的联合分布$p(y_1,y_2|c)$为：</p>
+<table>
+<thead>
+<tr>
+<th>完整序列 $(y_1,y_2)$</th>
+<th align="right">目标概率 $p(y_1,y_2\mid c)$</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(A,A)</td>
+<td align="right">(0.4)</td>
+</tr>
+<tr>
+<td>(A,B)</td>
+<td align="right">(0.1)</td>
+</tr>
+<tr>
+<td>(B,A)</td>
+<td align="right">(0.2)</td>
+</tr>
+<tr>
+<td>(B,B)</td>
+<td align="right">(0.3)</td>
+</tr>
+</tbody></table>
+<p>假设被训练的模型对第二个位置的预测是$q_2(A|c) &#x3D; 0.7, q_2(B|c) &#x3D; 0.3$</p>
+<p>具体的计算过程即：</p>
+<p>$L_2 (c) &#x3D; -\sum_{y_1\in{A,B}} \sum_{y_2 \in {A,B}}p(y_1,y_2|c)\log q_2(y_2|c) &#x3D; -p(A,A|c)\log q_2(A|c) - p(A,B|c)\log q_2(B|c) - p(B,A|c) \log q_2 (A|c) - p(B,B|c)\log q_2(B|c) \approx 0.6956$</p>
+<p>这里值得理解的是为什么损失加和的每一乘积项中，一定是作为权重的联合概率分布中的第二个位置的随机变量和被训练模型给出的对应位置的随机变量相同</p>
+<p>实际上这正是在考虑目标模型实际可能给出的所有预测，并将这些可能性的概率作为被训练模型计算交叉熵损失的权重，其中对于$q_2(v|c)$即被训练模型在第二个位置给出$v$的概率，在交叉熵损失中所加的权重正是$p(any,v|c)$，第一个位置的any代表我们关心的是第二个位置为$v$的联合概率，而第一个位置可以取任意可能的随机变量（就像在具体计算中做的那样$p(A,A|c)\log q_2(A|c),p(B,A|c) \log q_2 (A|c)$，关注第二个位置给出$A$时，联合概率中第一个位置可以是$A$也可以是$B$</p>
+<p>理解了上述损失函数的意义后，可以进一步转换损失函数，根据就是在考虑作为权重项的联合概率时，对我们关心的位置，如果明确了一个随机变量，那么我们不再关心其他位置随机变量的取值（或者说对于这个联合概率我们实际上只关心我们当前考虑的位置）</p>
+<p>$L_k (c) &#x3D; -\sum_{v\in\mathcal{V}}[\sum_{y_{1:K}:y_k &#x3D; v}p(y_{1:K}|c)]\log q_k(v|c)$</p>
+<ul>
+<li>最外层的求和使用变量$v$来枚举我们关心的位置$k$的所有可能取值</li>
+<li>第二个求和就是将第$k$个位置明确为$v$之后，其他所有位置取任意值的所有联合概率相加，作为权重，就像之前我们可以做的$[p(A,A|c)+p(B,A|c)] \log q_2 (A|c)$一样</li>
+</ul>
+<p>进一步简化该损失，由于除了我们当前预测的位置以外，并不关心其他位置，可以将权重中加和的联合分布等价转换为边缘分布</p>
+<p>$\sum_{y_{1:K}:y_k &#x3D; v} p(y_{1:K}|c) &#x3D; p(Y_k &#x3D; v|c)$</p>
+<ul>
+<li>其中$Y_k &#x3D; v$表示第$k$个位置的token取$y$</li>
+</ul>
+<p>最后$L_k(c) &#x3D; -\sum_{v\in mathcal{V}} p(Y_k &#x3D; v|c)\log q_k(v|c) &#x3D; H(p(Y_k &#x3D; \cdot|c),q_k(\cdot|c))$</p>
+<p>实际上，这个损失就是分布$p,q$之间的交叉熵，$H$的记法正是交叉熵的记法</p>
+<p>理解这个损失函数：</p>
+<ul>
+<li>在$q_k &#x3D; p(Y_k|c)$的时候，即模型完全学得边缘分布的时候，损失会最小</li>
+<li>可以用KL散度理解，记$p_k(v) &#x3D; p(Y_k &#x3D; v|c)$，原始损失$L_k &#x3D; -\sum_v p_k(v)\log q_k(v) &#x3D; -\sum_v p_k(v)\log p_k(v) + \sum_v p_k(v)\log \frac{p_k(v)}{q_k(v)}$</li>
+<li>其中前者只与确定的目标分布有关，而后一项正是$D_{KL}(p_k||q_k)$，始终大于等于$0$，并且只在两个分布相同时取到$0$</li>
+</ul>
+<p>上述损失函数是理想情况，也就是说在最理想的情况下，模型完全学得目标模型对应的边缘分布。</p>
+<p>实际训练通常不会枚举所有序列，而是从目标分布中抽取$N$条训练序列，并且所赋予的权重也非目标模型的边缘分布概率，而是做平均处理</p>
+<p>$L_k(c) \approx \frac{1}{N} \sum^N_{n&#x3D;1} -\log q_k(y^{(n)}_k|c)$</p>
+<ul>
+<li>其中$y^{(n)_k}$代表第$n$条样本序列中第$k$个位置的token</li>
+</ul>
+<h3 id="限制所在（因子化形式）"><a href="#限制所在（因子化形式）" class="headerlink" title="限制所在（因子化形式）"></a>限制所在（因子化形式）</h3><p>在DFlash中，一个block总的损失函数是每个位置的损失函数加权求和，将$L_k(c)$记作$l_k$，该损失函数为</p>
+<p>$l_{block} &#x3D; \sum^K_{k&#x3D;1} w_k l_k$</p>
+<ul>
+<li>$w_k$是第$k$个位置的权重，DFlash使用了随位置向后的指数衰减权重，对应表示更重视考前的位置</li>
+</ul>
+<p>在各个损失函数的权重为$1$的时候，是一般的情况（假设每个位置都同等重要）</p>
+<p>之所以可以这样分解，在于DFlash做了一个假设即<strong>不同位置的token分布是独立的</strong></p>
+<p>在这基础上，模型本来要学习的是联合分布</p>
+<p>$q(y_{1:K}|c)$</p>
+<p>被用乘积进行展开为<strong>因子化形式</strong></p>
+<p>$\prod^K_{k&#x3D;1} q_k(y_k|c)$</p>
+<p>然后对数化，求交叉熵得到的就是我们在上一节说明的形式</p>
+<p>这样做的限制就在于，许多情况下不同位置的token并非独立的，也就是说模型最理想的情况下学到的边缘分布并不能正确地反映原始token序列的分布情况</p>
+<p>一个具体的例子：</p>
+<p>考虑上下文we landed in 后，目标模型（也就是原始token序列数据的分布，其可以来自目标模型生成，当然也可以是一些数据）只会生成两种后续：</p>
+<p>$p(new,york|c) &#x3D; \frac{1}{2},p(san,diego|c) &#x3D; \frac{1}{2}$</p>
+<p>两个位置的边缘分布为：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>token</th>
+<th align="right">边缘概率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>new</td>
+<td align="right">1&#x2F;2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>san</td>
+<td align="right">1&#x2F;2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>york</td>
+<td align="right">1&#x2F;2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>diego</td>
+<td align="right">1&#x2F;2</td>
+</tr>
+</tbody></table>
+<p>按照因子化形式能够学习到的最理想的模型为：</p>
+<p>$q_1(new|c) &#x3D; \frac{1}{2},q_1(san|c) &#x3D; \frac{1}{2}$</p>
+<p>$q_2(york|c) &#x3D; \frac{1}{2},q_2(diego|c) &#x3D; \frac{1}{2}$</p>
+<p>那么最终模型输出的联合概率分布是</p>
+<ol>
+<li>$q(new,york|c) &#x3D; \frac{1}{4}$</li>
+<li>$q(new,diego|c) &#x3D; \frac{1}{4}$</li>
+<li>$q(san,york|c) &#x3D; \frac{1}{4}$</li>
+<li>$q(san,diego|c) &#x3D; \frac{1}{4}$</li>
+</ol>
+<p>显然与目标模型$p$相去甚远，其中的原因就是模型完全没有学习到第一个位置与第二个位置上的token存在相关性，即new一定会和york一起出现，san和diego亦是如此</p>
+<p><em>记录一个疑惑：目前为止，我感觉语言生成用自回归有天然的优势，图像生成用扩散有天然的优势。因为图像作为一个整体更能传达有效信息，单看一个小的局部甚至可以说没有意义。而文字不一样，文字一两个词之间就可能有很强的依赖关系，难以想象图像上两个像素被修改会影响整体观感，但文字如果改掉关键的两个字，整段都可能变样。为什么要用扩散来做文本生成？有没有什么能综合说明其优势的综述内文献（虽然我现在能想到，如果能一次扩散出一个block的内容肯定比自回归来得快，前向传播的次数会减小很多）</em></p>
+<h2 id="FlashMap"><a href="#FlashMap" class="headerlink" title="FlashMap"></a>FlashMap</h2><h2 id="Speculative-Decoding"><a href="#Speculative-Decoding" class="headerlink" title="Speculative Decoding"></a>Speculative Decoding</h2><p>目标：加快大模型的推理速度</p>
+<p>理论方法的核心：让小模型先提出候选，再通过严格的接受与修正规则，使最终结果仍然服从大模型的分布；同时，一次大模型计算可以推进多个 token。</p>
+<h3 id="如何使用小模型加速"><a href="#如何使用小模型加速" class="headerlink" title="如何使用小模型加速"></a>如何使用小模型加速</h3><p>定义几个符号：</p>
+<ol>
+<li>$p(x|h)$，大模型根据前缀$h$，输出当前token $x$的概率分布</li>
+<li>$q(x|h)$，对应的，小模型的</li>
+</ol>
+<p>考虑后续一个token的情况，说明小模型给出草稿，大模型如何检验</p>
+<ol>
+<li>从小模型中抽取候选$x$</li>
+<li>确定对于候选的接受概率$a(x) &#x3D; \min(1,\frac{p(x)}{q(x)})$</li>
+<li>确定是否最终采用$x$，最终采用参考的概率是$q(x)a(x)$，其中$q(x)$是小模型抽取到候选$x$的概率，最终是否采用可以用计算机对分布$\mathcal{U}(0,1)$做一次随机采样，看落在的区间是否在$[0,q(x)a(x)]$</li>
+<li>采用则敲定该token的内容，否则拒绝，之后使用修正分布采样，修正后的分布为$p’(x) &#x3D; \frac{\max (0,p(x)-q(x))}{\sum_z max(0,p(z)-q(z))}$</li>
+</ol>
+<ul>
+<li>说明：上述求和变量$z$用于遍历整个词表，归一化使得各个可能被采纳的token $x$被采纳的概率之和为1</li>
+<li>4、中的$x$要理解为随机变量（后续会再用于一次采样），1～3中的$x$更多强调的是已经抽取出一个确定的token了（整个词表中所有可能的词 v.s. 一个具体的词）</li>
+</ul>
+<p>对于连续的情况（处理后续多个token）</p>
+<ol>
+<li>小模型先<strong>自回归</strong>地提出$\gamma$个候选</li>
+</ol>
+<ul>
+<li>$x_i \sim q_i(\cdot),q_i(x) &#x3D; q(x|h,x_1,…,x_{i-1})$ （这是在描述从初始前缀$h$之后，已经生成了$x_1,…,x_{i-1}$，然后正在生成$x_i$，值得注意的是，尽管每个位置在生成的时候是按照概率分布采样，即有多种可能性，但是在采样完成后比如$x_1,…,x_{i-1}$一定是确定的）</li>
+</ul>
+<ol start="2">
+<li>大模型进行验证，先计算$p_1…p_\gamma$</li>
+</ol>
+<ul>
+<li>$p_1(x) &#x3D; p(x|h)$</li>
+<li>$p_2(x) &#x3D; p(x|h,x_1)$</li>
+<li>$p_3(x) &#x3D; p(x|h,x_1,x_2)$</li>
+<li>一直到$p_{\gamma+1} &#x3D; p(x|h,x_1,…,x_\gamma)$</li>
+<li><strong>这里是能够并行处理的</strong>。对因果 Transformer 来说，可以在一次前向计算中，对这条已知候选序列的多个位置计算下一 token 分布。</li>
+</ul>
+<ol start="3">
+<li>在大模型完成计算之后，根据$\alpha_i &#x3D; \min(1,\frac{p_i(x_i)}{q_i(x_i)})$，计算接受率，然后从左到右$1,…,\gamma$，计算确定是否采纳（对一个具体的token计算参考前面单个token的情况）</li>
+</ol>
+<ul>
+<li>从左到右处理的时候，如果成功采纳了则继续处理下一个</li>
+<li>如果处理到一个位置，没有采纳，则使用拒绝时候到做法，对修正后的分布完成采样之后，抛弃后面的所有候选，从下一个位置重新开始。</li>
+</ul>
+<h3 id="小模型加速后不改变原始大模型分布"><a href="#小模型加速后不改变原始大模型分布" class="headerlink" title="小模型加速后不改变原始大模型分布"></a>小模型加速后不改变原始大模型分布</h3><p>参考论文:[<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2211.17192]%EF%BC%8C%E6%8C%89%E7%85%A7%E4%B8%8A%E8%BF%B0%E6%96%B9%E6%B3%95%E9%87%87%E6%A0%B7%E7%9A%84x%EF%BC%8C%E5%85%B6%E5%88%86%E5%B8%83%E4%B8%8E%E5%8E%9F%E5%A7%8B%E7%9A%84%E5%A4%A7%E6%A8%A1%E5%9E%8B$p(x)$%E6%98%AF%E7%9B%B8%E5%90%8C%E7%9A%84">https://arxiv.org/abs/2211.17192]，按照上述方法采样的x，其分布与原始的大模型$p(x)$是相同的</a></p>
+<p>可以参考一个具体的例子（考虑后续一个位置，三个候选token的情况）</p>
+<table>
+<thead>
+<tr>
+<th>token</th>
+<th align="right">目标 (p)</th>
+<th align="right">草稿 (q)</th>
+<th align="right">接受概率 (a)</th>
+<th align="right">提出并接受的概率 (qa)</th>
+<th align="right">还缺的概率质量(p-q)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td align="right">0.5</td>
+<td align="right">0.2</td>
+<td align="right">1</td>
+<td align="right">0.2</td>
+<td align="right">0.3</td>
+</tr>
+<tr>
+<td>B</td>
+<td align="right">0.3</td>
+<td align="right">0.5</td>
+<td align="right">0.6</td>
+<td align="right">0.3</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>C</td>
+<td align="right">0.2</td>
+<td align="right">0.3</td>
+<td align="right">(2&#x2F;3)</td>
+<td align="right">0.2</td>
+<td align="right">0</td>
+</tr>
+</tbody></table>
+<p>如果只考虑接受的情况下概率分布为</p>
+<p>$(0.2,0.3,0.2)$</p>
+<p>假设小模型提出了$A$，但是被拒绝了，那么重新进行采样，按照公式计算修正分布$p’$为：</p>
+<p>$p’ &#x3D; (1,0,0)$</p>
+<p>一旦拒绝，最终修正分布会给出$A$的输出，最终输出的分布保持</p>
+<p>$(0.2,0.3,0.2)+0.3(1,0,0) &#x3D; p$，最终输出分布等于大模型$p$的分布，后一项中的$0.3$来源于还缺的概率质量之和$1-\sum q_ia_i$本就是拒绝概率</p>
+<h3 id="小模型加速的有效性来自大模型在做上述处理时的并行能力"><a href="#小模型加速的有效性来自大模型在做上述处理时的并行能力" class="headerlink" title="小模型加速的有效性来自大模型在做上述处理时的并行能力"></a>小模型加速的有效性来自大模型在做上述处理时的并行能力</h3><p>我们已经理解了小模型可以为大模型提供草稿token，但是真正支持大模型通过检验草稿token的方式加速的原因在大模型自身的推理机制中，或者说在transformer的前向传播中</p>
+<p>回顾nlp的基本数学问题是学习</p>
+<p>$p(y|h) &#x3D; \prod_{t&#x3D;1}p_\theta(y_t|y_{&lt;t},h)$</p>
+<ol>
+<li>$h$是给定的前缀内容</li>
+<li>$y_i$是当前预测的token</li>
+</ol>
+<p>考虑类似GPT的decoder-only类的transfomer模型</p>
+<p>在整个模型中，原始文本信息被前向传播的过程是这样的：</p>
+<ol>
+<li>原始文本被切分，并转换为tokens序列，可以表示为$D^{m\times d}$</li>
+</ol>
+<ul>
+<li>其中$m$是tokens的个数，d是单个token的特征维度</li>
+<li>将原始文本转换为tokens序列涉及一些embedding、加入位置编码的过程，例如$d$就和具体embedding使用的词表有关</li>
+</ul>
+<ol start="2">
+<li>接下来会使用$D$来计算$Q,K,V$</li>
+</ol>
+<ul>
+<li>$Q^{(1)} &#x3D; D^{(0)}W^{(1)}_Q \in R^{d\times d_k}$，其中上标表示当前在模型前向传播的层数</li>
+<li>$K^{(1)} &#x3D; D^{(0)}W^{(1)}_K \in R^{d\times d_k}$</li>
+<li>$V^{(1)} &#x3D; D^{(0)}W^{(1)}_V \in R^{d\times d_v}$</li>
+<li>按行来看的话，以$Q$为例，$q^{(1)}_t &#x3D; D^{(0)}_t W^{(1)}_Q \in R^{1\times d_k}$，$t$是行标，$D^{(0)}_t$表示原始矩阵中第$t$行对应的一个向量，即原始tokens序列中第$t$个token所转换为的查询用特征信息</li>
+</ul>
+<ol start="3">
+<li>计算注意力输出$O$</li>
+</ol>
+<ul>
+<li>首先计算各个位置的匹配分数，$S^{(1)} &#x3D; \frac{Q^{(1)}(K^{(1)})^T}{\sqrt{d_k}} \in R^{m\times m}$，得到的是一个$m\times m$即以tokens个数为行数、列数的矩阵，其中一个具体位置$(t,j)$上的元素$S^{(1)}_{tj} &#x3D; \frac{q^{(1)}_t(k^{(1)}_j)^T}{\sqrt{d_k}}$，代表第t个位置的query（即$Q$中第t行对应的向量）和第j个位置的key（即$K$中第j行对应的向量）有多匹配（点积可以反应相似度）</li>
+<li>加入因果掩码，并<strong>逐行</strong>做softmax，得到注意力权重矩阵，$A^{(1)} &#x3D; softmax_{row}(S^{(1)}+M)$，其中$M$是因果掩码，考虑其中一个具体位置$t,j$的元素，若$j\le t$则$M_{tj} &#x3D; 0$否则$M_{tj} &#x3D; -\infty$。这样设置是因为在$j &gt; t$的情况下，对应的是位置靠前的query和位置靠后的key，我们希望将对应的匹配分置为负无穷，从而让$A_{tj} &#x3D; 0, j&gt;t$，即位置t对于其之后的任意位置j的注意力权重为0，<strong>让模型在生成当前位置内容时看不到未来的信息</strong></li>
+<li>用注意力权重汇总value，$O^{(1)} &#x3D; A^{(1)}V^{(1)} \in R^{m\times d_v}$</li>
+<li>考虑$o^{(1)}_t &#x3D; A^{(1)}_t V^{(1)}$，其中$A^{(1)}_t \in R^{1\times m}$对应的就是原始的第t个token对于所有m个tokens的注意力权重，然后$o^{(1)}_t$即按照该注意力权重，对$V^{(1)}$中对$m$个tokens（$m$行）的一个特征（对应$d_k$列的一个具体列）加权求和，重复$d_v$次，组成了$R^{1\times d_v}$的向量$o^{(1)}_t$，即第$t$个token的注意力输出</li>
+<li>$O^{(1)}$则是所有的tokens的注意力输出组成的矩阵（里面的每个行向量对应原始tokens）</li>
+</ul>
+<ol start="4">
+<li>对多个注意力头重复上述操作，得到多个注意力输出$O^{(1)}_1,O^{(1)}_2,….,O^{(1)}_h$</li>
+<li>合并这些注意力输出$U^{(1)} &#x3D; Concat(O^{(1)}_1,O^{(1)}_2,….,O^{(1)}_h)W^{(1)}_o \in R^{m\times d}$，其中$Concat(O^{(1)}_1,O^{(1)}_2,….,O^{(1)}_h) \in R^{m\times (d_v h)}, W^{(1)}_o \in R^{d_v h \times d}$</li>
+<li>然后经过残差连接，归一化，前馈神经网络，得到下一层使用的$D^{(1)}$</li>
+</ol>
+<ul>
+<li>$B^{(1)} &#x3D; LN(D^{0}+U^{(1)})$</li>
+<li>$D^{(1)} &#x3D; LN(B^{(1)}+FFN^{(1)}(B^{(1)}))$</li>
+<li>FFN 负责对每个位置的特征做非线性变换（有一些类似RuLU的操作），LN 负责对每个位置的特征进行归一化</li>
+</ul>
+<ol start="7">
+<li>根据模型结构如此重复前向传播若干层之后，得到$D^{(L)}$，并通过词表表示层输出（模型给出的是包含下一token分布的信息）</li>
+</ol>
+<ul>
+<li>$p_\theta (y_t &#x3D; v|y_{&lt;t}) &#x3D; softmax(D^{(L)}<em>t W</em>{vocab}+b) \in R^{1\times VocabSize}$其中，$D^{(L)}<em>t \in R^{1\times d}$对应的是原始第t个位置的token特征，而$W</em>{vocab} \in R^{d\times VocabSize}$ 用于将该token特征映射为整个词表的概率向量，最终得到的$p_\theta$反应在位置$t$应该出现每个词的概率大小</li>
+<li>在推理时，后续机制会基于这个分布选中一个token作为输出，并将它加入输入再继续生成；训练时，根据真实答案和这个分布来计算损失，反向传播训练模型</li>
+</ul>
+<p>明确了这个前向传播过程之后，大模型能通过一次前向传播并行验证多个草稿token的原因就十分清晰了，因为大模型前向传播最后得到的$D^{(L)} \in R^{m\times d}$，尽管在没有草稿模型的时候，我们会使用$D^{(L)}_t$，其中t对应的是所有已有前缀之后的下一个token，但是$D^{(L)}_i,i &lt; t$也是存在的</p>
+<p>也就是说一次前向传播不仅会生成下一个token在词表上的概率分布，还会生成当前状态下，每个位置的token在词表上的概率分布（尽管在不使用草稿的情况下，这些位置的token已经确定了），那么在使用草稿模型的情况下，我们就可以使用这些概率分布来对草稿token做检验</p>
+<h2 id="FMLM"><a href="#FMLM" class="headerlink" title="FMLM"></a>FMLM</h2><p>整体思想：先学习一个把连续噪声逐渐变成文本的动态过程，再学习这个动态过程在一段时间内的整体作用，从而一次前向计算就能生成整段文本。</p>
+<p>在DFlash中，为了将逐token生成的自回归模型改进为一个block中的多个token并行生成，使用了将联合概率逐位置分解（各个位置被近似为条件独立）的做法，缺少了不同位置token之间的依赖</p>
+<p>FMLM的切入点是：让一个依赖整段随机输入的连续映射，共同决定所有位置的结果。</p>
+<h3 id="FLM"><a href="#FLM" class="headerlink" title="FLM"></a>FLM</h3><p>FMLM建立在FLM的基础上，FMLM先训练FLM，再把它蒸馏为支持少步、甚至一步生成的FMLM。</p>
+<p>FLM的核心是是把整段文本表示成一个数值矩阵，学习如何让一个随机矩阵逐渐变成文本的 one-hot 矩阵</p>
+<p>对于原始文本（tokens序列），我们可以对其使用one-hot编码，把它转换为一个矩阵：</p>
+<p>$x_1 \in R^{L\times |V|}$</p>
+<ul>
+<li>下标$1$代表，该矩阵对应原始文本</li>
+<li>$L,|V|$分别是序列长度和词表大小</li>
+</ul>
+<p>将上述矩阵对应的，一般的连续演化状态记做$x_t$，那么FLM就是要学习如何从$x_0 \sim N(0,I)$逐步得到$x_1$（或者说要学习到这种状态转换的条件分布，条件是已有的前缀文本信息，从而完成一般的文本生成），即我们希望学习：</p>
+<p>$P(y_j &#x3D; k|I_t &#x3D; x,c)$</p>
+<ul>
+<li>$I_t$对应$x_t$，是我们通过线性插值得到的一个文本矩阵连续演化的中间状态，其作为文本与噪声的插值通常使用$I_t &#x3D; (1-t)x_0+tx_1,x_0\sim N(0,I)$</li>
+<li>$y_j &#x3D; k$，代表的是第$j$个token，对应的词是词表中index为$k$的情况</li>
+<li>整个$P$正是反应了，在有前缀$c$和当前演化状态作为条件时，每个位置的token具体对应的词的 条件概率分布</li>
+</ul>
+<p>因此引入：</p>
+<p>$D_\theta (I_t,t;c)$，我们希望用它学习$E[x_1|I_t &#x3D; x,c]$</p>
+<ul>
+<li>即目标是在给定当前状态和前缀的条件下，学习所有可能目标文本的条件平均</li>
+<li>由于原始文本信息是独热编码，所以可以将其中单个元素看作（元素所在行的位置，对应token是所在列对应的一个具体词语的类别概率），此时$D_\theta(I_t,t;c)$作为一个矩阵，行索引对应了原始的token在序列中的索引，列索引对应的是每个词在词表中的index</li>
+<li>逐元素来看，$D^{(j,k)}_\theta (x,t;c) &#x3D; P(y_j &#x3D; k|I_t &#x3D; x,c)$，$(j,k)$指第$j$行$k$列，即第$j$个token应该是词表中第$k$个词的概率</li>
+<li>$t$ 会被显示的传入模型，它反映的是当前状态的加噪程度（正如插值公式在$t&#x3D;1$的时候，完全是噪声），它是必要的，因为每一个固定的$t$会与当前状态$I_t$、前缀$c$一起对应一个后验分布$D$</li>
+</ul>
+<p>我们使用的训练损失是</p>
+<p>$L &#x3D; E_{c,y,x_0,t} [-\sum^n_{j&#x3D;1}\log D^{(j,y_j)}_\theta (I_t,t;c)]$</p>
+<ul>
+<li>由于要学习的函数本身可以被视作类别概率，所以可以使用交叉熵来训练</li>
+<li>这个损失函数正是交叉熵的均值，它作为目标可以使得模型学会我们希望学得的类别概率分布$P(y_j &#x3D; k|I_t &#x3D; x,c)$，交叉熵生效原理的具体分析和<strong>DFlash</strong>中对交叉熵作为目标函数的分析基本上相同</li>
+</ul>
+<p>为什么我们希望学习$P(y_j &#x3D; k|I_t &#x3D; x,c)$，而不是$P(y_j &#x3D; k|c)$</p>
+<ul>
+<li>这里需要回到多次出现在这几篇文献里的一个经典问题$p(y_1,y_2|c) \ne p(y_1|c)p(y_2|c)$</li>
+<li>对于这个问题自回归模型的处理方式是，建模$p(y_i|c,…,y_{i-1})$，即一次预测一个token，从而捕捉其中的依赖关系</li>
+<li>而FLM的处理方式则是学习$P(y_j &#x3D; k|I_t &#x3D; x,c)$，在预测一个具体的位置，例如$P(y_2 &#x3D; k|I_t&#x3D;x,c)$的时候，$x$包含了$y_1,y_2$的状态信息，此时每个输出都依赖整段状态，而不只是固定前缀</li>
+</ul>
+<p>总结一下训练部分的做法：</p>
+<ol>
+<li>抽取样本，划分前缀$c$，并将剩余后缀$y$构造为独热编码的矩阵$x_1 &#x3D; onehot(y) \in R^{d\times |V|}$</li>
+<li>采样噪声和时间，构造含噪后缀</li>
+</ol>
+<ul>
+<li>抽取与$x_1$相同形状的噪声矩阵$x_0 \in R^{d\times |d|}$</li>
+<li>$I_t &#x3D; (1-t)x_0 + tx_1$</li>
+</ul>
+<ol start="3">
+<li>将含噪后续$I_t$、时间$t$、前缀$c$输入网络，得到概率矩阵$D_\theta(I_t,t;c)$</li>
+<li>用真实token计算交叉熵，更新网络参数</li>
+</ol>
+<ul>
+<li>考虑第j个位置（$D_\theta$中第j行）的真实token对应词表中的索引为$y_j$（我们已知的标签）</li>
+<li>取出对应位置的预测概率$D^{j,y_j}_\theta(I_t,t;c)$，其交叉熵即$-\log D^{(j,y_j)}_\theta(I_t,t;c)$</li>
+<li>对后续所有位置做上述操作，得到一条样本对应的总损失$l_\theta &#x3D; -\sum^d_{j&#x3D;1} D^{(j,y_j)}_\theta(I_t,t;c)$</li>
+<li>对一个batch的样本取平均损失，反向传播并通过优化器更新$\theta$</li>
+</ul>
+<ol start="5">
+<li>不断重复采样文本、噪声和时间，重复上述步骤</li>
+</ol>
+<p>在完成训练之后，推理部分的做法：</p>
+<ol>
+<li>保留前缀$c$，为待生成位置初始化$x_0 \sim N(0,I),x_0 \in R^{d\times |V|}$，$d$是待生成的位置数量</li>
+<li>调用网络，计算各位置的token概率</li>
+</ol>
+<ul>
+<li>考虑初试时间$t &#x3D; 0$，$D_0 :&#x3D; D_\theta(x_0,0;c)$</li>
+<li>输出$D_0 \in R^{d\times |V|}$</li>
+<li>其他任意时间$t$类似，得到$D_\theta(x_t,t;c)$</li>
+</ul>
+<ol start="3">
+<li>根据2、中的概率预测 计算速度，推进状态移动</li>
+</ol>
+<ul>
+<li>假设当前时间为$t$，速度为：$b_\theta(x_t,t;c) &#x3D; \frac{D_\theta(x_t,t;c) - x_t}{1-t}$</li>
+<li>考虑下一个时间点$s$，根据Euler更新方法$x_s &#x3D; x_t+\frac{s-t}{1-t}[D_\theta(x_t,t;c)-x_t]$</li>
+<li>更新完成后得到$x_s$，然后按照当前时间，重复2、3过程</li>
+</ul>
+<ol start="4">
+<li>在终点，把每个位置对应的概率向量转换为token</li>
+</ol>
+<ul>
+<li>使用$\hat{y}_j &#x3D; \argmax_k x^{j,k}_1, j &#x3D; 1,…,d$即可</li>
+<li>上式$x^{j,k}_1$，对应的是$t&#x3D;1$，的概率预测矩阵在$(j,k)$的元素，按照$j$逐行取元素最大的一列的索引$k$，即对应词表中的索引$k$，即一个具体的token</li>
+</ul>
+<p>注意，在推理的时候没有用线性插值构造含噪样本的步骤了</p>
+<ul>
+<li>在训练的时候，我们有真实文本，可以通过插值直接制造任意时间$t$的输入（即该时间的概率矩阵$I_t$）</li>
+<li>推理的时候对应的就是中间状态矩阵$x_t$</li>
+<li>在理想速度场和精确求解的条件下，上面两者的概率分布相同（Flow Matching的理论）</li>
+</ul>
+<p>为什么我们有了$D_\theta(x_t,t;c)$，在推理的时候还要用它构造速度场，而不是直接以它的输出作为最终的概率分布，两种理解角度：</p>
+<ul>
+<li>角度1，因为$D_\theta (I_t,t;c)$，给出的是当前状态$I_t,c$下各位置原始token的概率，但是当前状态不一定就能直接给出最终答案，一般只有通过推理时提到的状态迭代到终点$x_1$时，才反应最终的概率分布</li>
+<li>角度2，因为$D_\theta (I_t,t;c) &#x3D; E[x_1|I_t &#x3D; x,c]$，从Flow Matching的理论角度理解，中间状态$I_t$可以对应多个起点$X_0$和终点$X_1$，这个网络正是反应了对终点$X_1$的期望，它本来的作用就是用于构造速度场，而非直接使用（因为这里在独热编码的背景下，它天然表征概率，所以会让人想到能否直接使用，如果是图像背景，此处的它只是若干终点图像的加权平均（期望），视觉上可能是一堆马赛克，所以不会想让人直接使用）</li>
+</ul>
+<h2 id="展开对比"><a href="#展开对比" class="headerlink" title="展开对比"></a>展开对比</h2><p>关于概率矩阵$D$（行对应token的位置，列对应 该位置的token是该列索引作为词表索引时的词 的概率）我的一些简单的理解</p>
+<p>在auto-regression中，最终得到的矩阵反映的是$P(y_i|y_1,…,y_{i-1},c)$</p>
+<p>在DFlash中，最终得到的矩阵反映的是$P(y_1|c),P(y_2|c),…,P(y_i|c)$</p>
+<p>在FLM中，最终得到的矩阵反映的是$P(y_1|I_t,c),P(y_2|I_t,c),….,P(y_i|I_t,c)$</p>
+<p>自回归天然可以捕捉依赖关系，DFlash选择直接不捕捉依赖关系，而FLM选择了通过输入当前状态来捕捉依赖关系</p>
+<p>这决定了FLM需要反复更新这个整段状态；仅仅“输入包含所有位置”还不足以保证生成结果具有正确的依赖关系。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

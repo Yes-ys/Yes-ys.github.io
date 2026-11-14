@@ -141,6 +141,25 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/10/25/2026/CME296-Lecture3/">
+
+      <div class="item-title">CME296-Lecture3</div>
+      
+      <time datetime="2026-10-25T08:23:51.000Z">
+        2026-10-25
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>Generation Paradigm (Flow matching)Intuitionlook back to socre match, the key is to find a way from a start point to an end point from the distribution of $p_{data}$ in flow matching work it has two distributions first of which is the intial distribution you sample from and the o...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/10/18/2026/CME296-Lecture2/">
 
       <div class="item-title">CME296-Lecture2</div>
@@ -209,7 +228,7 @@
       
       
       <div class="article-digest">
-        <p>这篇帖子用来记录我入门diffusion model，虽然我连该学什么资料都不知道...但是总之，目前我时间很充裕，这篇帖子就用做纯探索吧 先找了一个网课看 Diffusion &amp;amp; Large Vision Modelgoal of this class: to understand how this image generation models work and what makes them work so well understand paradigm behind how we generate images learn how im...</p>
+        <p>这篇帖子用来记录我入门diffusion model Diffusion &amp;amp; Large Vision Modelgoal of this class: to understand how this image generation models work and what makes them work so well understand paradigm behind how we generate images learn how image generation models are trained &amp;amp; used prerequ...</p>
       </div>
       
 
@@ -305,25 +324,6 @@
       
       <div class="article-digest">
         <p>自动微分与自动微分并列的有三种微分方式，一起说明 手工微分：运用求导法则，求解出原始函数的导函数，然后手工编写到计算机中； 符号微分：通过求导法则对原始函数进行展开，但是并不手工展开，而是利用计算机的递归进行展开； 优点：严格按照求导法则展开，得到的解析结果是精确的 缺点：完全使用计算机递归处理，最终会出现函数表达式的膨胀 数值微分：使用有限差分近似求解，即利用导函数的定义；</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/08/05/2026/LLM%E5%B9%B6%E8%A1%8C%E4%B8%8E%E5%A4%9A%E6%A8%A1%E6%80%81%E5%8A%A0%E9%80%9F%E8%B0%83%E7%A0%94/">
-
-      <div class="item-title">LLM并行与多模态加速调研</div>
-      
-      <time datetime="2026-08-05T09:36:26.000Z">
-        2026-08-05
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>LLM并行数据并行（Data Parallelism）数据并行是最常用的分布式训练策略，遵循 SPMD（Single Program Multiple Data）模型。它将输入数据沿 batch 维度切分，每个 GPU 持有完整的模型副本，处理不同的数据分片。前向和后向计算在各 GPU 上独立进行，每层产生的梯度通过集合通信（All-Reduce）在所有 GPU 间聚合，用于优化器更新。 根据模型参数在各设备间的共享策略（引入共享因子 $F$，$1 \le F \le W$，$W$ 为设备数），数据并行分为三种形态： 全复制（Full Replicati...</p>
       </div>
       
 
