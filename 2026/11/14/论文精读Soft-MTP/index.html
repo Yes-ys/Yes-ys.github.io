@@ -1,0 +1,800 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读Soft-MTP [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读Soft-MTP</h1>
+			<h1 id="Soft-MTP"><a href="#Soft-MTP" class="headerlink" title="Soft-MTP"></a>Soft-MTP</h1><p>本文整理经典MTP的概率含义，以及Soft-MTP如何通过改变梯度传播方式实现自蒸馏。核心参考为《Multi-Token Prediction Done Right》，结合Meta式并行MTP、DeepSeek式顺序MTP和前面的讨论展开。</p>
+<p>这里记录一些全文统一使用的基础符号：</p>
+<p>设完整训练文本为$x_{1:T+1}$，模型输入为$x_{1:T}$，预先右移的监督标签为$y_t&#x3D;\operatorname{onehot}(x_{t+1})$。共有$K$个辅助MTP分支，加上NTP分支，总计$K+1$个预测分支。分支编号$k&#x3D;0$表示NTP；$k\geq1$表示第$k$个辅助分支，其原始位置$t$预测$x_{t+k+1}$。</p>
+<p>$\pi$表示真实数据分布，$p$表示MTP学生分布，$q$表示与学生预测同一token的NTP老师分布。</p>
+<p>$\operatorname{sg}$表示stop-gradient：前向保留数值，反向截断该路径的梯度。</p>
+<h2 id="经典MTP"><a href="#经典MTP" class="headerlink" title="经典MTP"></a>经典MTP</h2><h3 id="模型架构"><a href="#模型架构" class="headerlink" title="模型架构"></a>模型架构</h3><p><strong>从普通NTP到多个预测分支</strong></p>
+<p>普通NTP在读入前缀$x_{\leq t}$后，预测紧接着的$x_{t+1}$。</p>
+<p>Meta的经典MTP实现则从同一个前缀表示出发，通过多个独立分支，分别预测$x_{t+1},x_{t+2},\ldots,x_{t+K+1}$。</p>
+<p>上述“独立分支”是网络结构上的描述：各分支有自己的参数，直接读取共享主干的输出，分支之间不逐级传递预测结果。</p>
+<p>它不表示各分支完全没有联系，因为它们共享主干和词表输出矩阵，训练时也共同更新这些共享参数。</p>
+<p><strong>共享主干</strong></p>
+<p>设词表为$\mathcal V$，大小为$V$，隐藏维度为$d$。输入embedding记为$E_\psi:\mathcal V\rightarrow\mathbb R^d$，共享因果Transformer主干记为$F_\theta$：</p>
+<p>$H_{1:T}&#x3D;F_\theta(E_\psi(x_{1:T})),\qquad H\in\mathbb R^{T\times d}$。</p>
+<p>省略batch维度。因为主干使用因果注意力，$H_t$只能依赖$x_{\leq t}$，不能看到$x_{t+1}$及其后的token。</p>
+<p><strong>各预测分支</strong></p>
+<p>第$k$个分支记为$G_{\phi_k}$。对Meta式结构，有：</p>
+<p>$U^{(k)}<em>{1:T}&#x3D;G</em>{\phi_k}(H_{1:T}),\qquad k&#x3D;0,1,\ldots,K$。</p>
+<p>再经过最终归一化$N_{\nu_k}$，得到送入词表输出层的表示：</p>
+<p>$h_t^{(k)}&#x3D;N_{\nu_k}(U_t^{(k)})\in\mathbb R^d$。</p>
+<p>注意：</p>
+<ul>
+<li>这里的$G_{\phi_k}$可以包含因果Transformer计算。</li>
+<li>Meta原论文的经典配置使用一个Transformer层作为每个预测分支，最后的词表投影共享。因此，不能简单把“一个预测头”理解成“一个独立的线性分类矩阵”。</li>
+<li>若分支中包含自注意力，严格地说$U_t^{(k)}$可以读取$H_{\leq t}$，而不只读取$H_t$。由于这些位置都只包含$x_{\leq t}$的信息，整个预测仍然满足因果性。</li>
+</ul>
+<p>设共享词表输出矩阵为$W\in\mathbb R^{V\times d}$，则：</p>
+<p>$z_t^{(k)}&#x3D;Wh_t^{(k)}\in\mathbb R^V$。</p>
+<p>$p_t^{(k)}&#x3D;\operatorname{softmax}(z_t^{(k)})\in\mathbb R^V$。</p>
+<p>其中$p_t^{(k)}(v)$表示分支$k$对目标token取值$v$的预测概率：</p>
+<p>$p_t^{(k)}(v)&#x3D;p_{\Theta,k}(X_{t+k+1}&#x3D;v\mid x_{\leq t})$。</p>
+<p>$\Theta$概括embedding、共享主干、各分支、归一化和输出矩阵的参数。各分支分别给出一个$V$维分布，而不是每个分支只输出一个已经确定的token。</p>
+<p><strong>一个具体的例子</strong></p>
+<p>假设每个词是一个token，文本为“我／喜欢／喝／热／茶”。固定$t&#x3D;2$，所有Meta式分支都只以“我喜欢”为条件：</p>
+<table>
+<thead>
+<tr>
+<th>分支</th>
+<th>可见的文本条件</th>
+<th>预测目标</th>
+<th>有无读入中间真实token</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NTP，$k&#x3D;0$</td>
+<td>我喜欢</td>
+<td>喝，$x_3$</td>
+<td>无</td>
+</tr>
+<tr>
+<td>MTP 1，$k&#x3D;1$</td>
+<td>我喜欢</td>
+<td>热，$x_4$</td>
+<td>没有读入“喝”</td>
+</tr>
+<tr>
+<td>MTP 2，$k&#x3D;2$</td>
+<td>我喜欢</td>
+<td>茶，$x_5$</td>
+<td>没有读入“喝、热”</td>
+</tr>
+</tbody></table>
+<p>训练时，“喝、热、茶”分别是各分支的监督标签。尤其需要区分：训练数据中存在这些token，不等于某个分支有权把它们作为当前位置的输入。</p>
+<p><strong>损失函数与有效位置</strong></p>
+<p>第$k$个分支在位置$t$预测$x_{t+k+1}$。由于完整文本最后一个token是$x_{T+1}$，必须满足$t+k+1\leq T+1$，即$t\leq T-k$。</p>
+<p>用求和形式写，每个分支的交叉熵为：</p>
+<p>$\mathcal L_k^{\mathrm{sum}}&#x3D;-\sum_{t&#x3D;1}^{T-k}\log p_t^{(k)}(x_{t+k+1}),\qquad k&#x3D;0,\ldots,K$。</p>
+<p>经典的等权多token训练目标可以写为：</p>
+<p>$\mathcal L_{\mathrm{Meta}}&#x3D;\sum_{k&#x3D;0}^{K}\mathcal L_k^{\mathrm{sum}}$。</p>
+<p>为了与后面的Soft-MTP实现对应，也可以把NTP和辅助任务分开，并让每个分支按自己的有效位置数取平均：</p>
+<p>$\overline{\mathcal L}<em>k&#x3D;-\frac{1}{T-k}\sum</em>{t&#x3D;1}^{T-k}\log p_t^{(k)}(x_{t+k+1})$。</p>
+<p>$\mathcal L_{\mathrm{hard}}&#x3D;\overline{\mathcal L}<em>0+\frac{\lambda}{K}\sum</em>{k&#x3D;1}^{K}\overline{\mathcal L}_k$。</p>
+<p>这里$\lambda$控制辅助MTP任务的总权重。求和与按各分支分别取平均并非完全相同的相对加权方式，不能在推导权重时混用。后面采用后一种定义，专门处理由$T$和$T-k$不同带来的梯度缩放。</p>
+<p><strong>训练和推理分别得到什么</strong></p>
+<p>训练时，多个未来位置的监督都作用于共享主干，有机会促使主干保留更适合预测后续内容的特征。每个真实token还可能被不同起始位置的不同分支预测，使监督更密集，但这并不等于增加了独立训练数据。</p>
+<p>推理时有两种典型用途：一是仅保留NTP分支进行普通自回归生成；二是利用多个分支提出草稿，再用主模型验证。</p>
+<h3 id="数学模型"><a href="#数学模型" class="headerlink" title="数学模型"></a>数学模型</h3><p><strong>远期token的边缘分布</strong></p>
+<p>预测后续位置的分支网络，可以看作对于对应位置token边缘分布的拟合</p>
+<p>固定前缀$c&#x3D;x_{\leq t}$，令未来token为$Y_1&#x3D;X_{t+1},Y_2&#x3D;X_{t+2},\ldots,Y_{K+1}&#x3D;X_{t+K+1}$。真实联合分布记为：</p>
+<p>$\pi(y_{1:K+1}\mid c)&#x3D;P_{\mathrm{data}}(Y_1&#x3D;y_1,\ldots,Y_{K+1}&#x3D;y_{K+1}\mid c)$。</p>
+<p>即使不知道中间token的具体取值，远期token的条件边缘分布仍然存在：</p>
+<p>$\pi_r(v\mid c)&#x3D;P_{\mathrm{data}}(Y_r&#x3D;v\mid c)$。</p>
+<p>这里使用$r&#x3D;1,\ldots,K+1$表示向前预测的距离，因此它对应前面的分支编号$k&#x3D;r-1$。</p>
+<p>以第二个未来token为例，对第一个token的所有可能值求和：</p>
+<p>$\pi_2(v\mid c)&#x3D;\sum_{a\in\mathcal V}P_{\mathrm{data}}(Y_1&#x3D;a,Y_2&#x3D;v\mid c)$。</p>
+<p>使用联合概率的链式分解：</p>
+<p>$\pi_2(v\mid c)&#x3D;\sum_{a\in\mathcal V}P_{\mathrm{data}}(Y_1&#x3D;a\mid c)P_{\mathrm{data}}(Y_2&#x3D;v\mid c,Y_1&#x3D;a)$。</p>
+<p>这个式子表示：把所有可能的中间token都考虑进去，按照它们出现的概率，对后续预测做加权平均。</p>
+<p><strong>模型不必枚举所有中间token</strong></p>
+<p>上面的求和解释了目标分布是什么；实际MTP使用神经网络直接近似这个边缘分布，而不是在每次前向时枚举$V^{r-1}$种中间序列。</p>
+<p>设第$r$个未来位置的预测器为$f_r(v\mid c)&#x3D;p_t^{(r-1)}(v)$。训练时观察到一次真实续写，其中第$r$个token为$Y_r$，使用损失$-\log f_r(Y_r\mid c)$。</p>
+<p>对真实续写分布取期望：</p>
+<p>$\mathbb E_{Y_{1:K+1}\sim\pi(\cdot\mid c)}[-\log f_r(Y_r\mid c)]&#x3D;\sum_{y_{1:K+1}}\pi(y_{1:K+1}\mid c)[-\log f_r(y_r\mid c)]$。</p>
+<p>因为被积函数只与$y_r$有关，把其他位置求和消去：</p>
+<p>$\mathbb E[-\log f_r(Y_r\mid c)]&#x3D;-\sum_{v\in\mathcal V}\pi_r(v\mid c)\log f_r(v\mid c)$。</p>
+<p>因此，来自完整真实续写的单个token标签，可以提供训练该条件边缘分布的随机样本。训练不必知道$\pi_r$的完整概率表，也不必显式计算前面的边缘化求和。</p>
+<p><strong>为什么交叉熵能学习这个边缘分布</strong></p>
+<p>在交叉熵中加减$\sum_v\pi_r(v\mid c)\log\pi_r(v\mid c)$：</p>
+<p>$-\sum_v\pi_r(v\mid c)\log f_r(v\mid c)&#x3D;H(\pi_r(\cdot\mid c))+D_{\mathrm{KL}}(\pi_r(\cdot\mid c)|f_r(\cdot\mid c))$。</p>
+<p>真实分布的熵$H(\pi_r)$不依赖模型参数，因此最小化期望交叉熵，等价于最小化真实边缘分布到预测分布的正向KL散度。</p>
+<p>在模型表达能力足够、数据和优化理想的条件下，最优解为：</p>
+<p>$f_r^*(\cdot\mid c)&#x3D;\pi_r(\cdot\mid c)$。</p>
+<p>现实中，同一个完整前缀可能只出现一次，所以模型需要依赖参数共享，从相似上下文中泛化；不能把这个理论结论理解成每个前缀都有足够多的独立重复标签。</p>
+<p><strong>学习所有边缘仍然不等于学习联合分布</strong></p>
+<p>假设给定$c$后，真实续写只有两种，而且概率各为$0.5$：</p>
+<table>
+<thead>
+<tr>
+<th>两个未来token</th>
+<th align="right">真实联合概率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>红／苹果</td>
+<td align="right">0.5</td>
+</tr>
+<tr>
+<td>黄／香蕉</td>
+<td align="right">0.5</td>
+</tr>
+<tr>
+<td>红／香蕉</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>黄／苹果</td>
+<td align="right">0</td>
+</tr>
+</tbody></table>
+<p>两个位置的边缘分别为：第一个位置“红、黄”各$0.5$；第二个位置“苹果、香蕉”各$0.5$。即使两个MTP分支完美学会这两个边缘，若分别独立采样，四种组合都会以$0.25$的概率出现，其中一半组合在真实分布中不出现。</p>
+<p>数学上，将独立采样定义为一个块分布，会得到：</p>
+<p>$Q(y_{1:K+1}\mid c)&#x3D;\prod_{r&#x3D;1}^{K+1}f_r(y_r\mid c)$。</p>
+<p>这是一个合法的联合分布，但它是受条件独立约束的联合分布，通常不等于真实的$\pi(y_{1:K+1}\mid c)$。因此，“MTP不建模联合分布”更精确的说法是：<strong>这些边缘预测及其逐位置损失，没有显式表达未来位置之间的一般联合依赖；把它们相乘只能得到因子化近似。</strong></p>
+<p>共享参数也不能自动补回这个依赖。给定固定前缀和固定网络状态，如果输出仍然是独立采样的边缘乘积，参数共享不会让第二个位置自动知道第一个位置实际抽中了什么。</p>
+<p><strong>5.KL分解可以反映表达能力的限制</strong></p>
+<p>下面的恒等式是对上述局限的数学补充。固定$c$并省略条件符号，有：</p>
+<p>$D_{\mathrm{KL}}\left(\pi\middle|\prod_r f_r\right)&#x3D;D_{\mathrm{KL}}\left(\pi\middle|\prod_r\pi_r\right)+\sum_rD_{\mathrm{KL}}(\pi_r|f_r)$。</p>
+<p>推导时，在对数内乘除真实边缘的乘积：</p>
+<p>$\log\frac{\pi(\mathbf y)}{\prod_r f_r(y_r)}&#x3D;\log\frac{\pi(\mathbf y)}{\prod_r\pi_r(y_r)}+\sum_r\log\frac{\pi_r(y_r)}{f_r(y_r)}$。</p>
+<p>对$\pi(\mathbf y)$取期望，右侧第二部分的每一项都可以把无关位置边缘化，从而得到对应的边缘KL。</p>
+<p>第一项$D_{\mathrm{KL}}(\pi|\prod_r\pi_r)$称为总相关性，描述真实未来token之间的依赖。即使所有$f_r&#x3D;\pi_r$，这一项仍可能大于零；它是因子化模型无法消除的误差。</p>
+<p>对前面的“红苹果／黄香蕉”例子，所有边缘都正确时，联合KL仍为$\log2$。</p>
+<p>这也说明：经典MTP的多位置交叉熵可以视为拟合一个因子化块分布的负对数似然，但它不等于完整自回归联合模型的训练目标。自回归联合分布为：</p>
+<p>$P(y_{1:K+1}\mid c)&#x3D;\prod_{r&#x3D;1}^{K+1}P(y_r\mid c,y_{&lt;r})$。</p>
+<p>自回归分解显式将已经生成的未来token作为后续条件。Meta式并行分支的条件则始终是$c$。</p>
+<p>注意：后面介绍的DeepSeek式结构会逐级加入中间token，因此不能把Meta式独立边缘的限制原封不动地套到DeepSeek式MTP上。</p>
+<h2 id="Soft-MTP的出发点"><a href="#Soft-MTP的出发点" class="headerlink" title="Soft-MTP的出发点"></a>Soft-MTP的出发点</h2><p><strong>作者想做一种偏差—方差权衡：减少来自单次标签的波动，同时接受老师自身预测不准确造成的偏差</strong>。更具体地说，MTP作为草稿生成器时，需要生成容易被NTP验证器接受的候选，因此让MTP直接接近模型自己的NTP分布具有明确用途。</p>
+<p><strong>从硬标签交叉熵中拆出自蒸馏梯度</strong></p>
+<p>固定第$k$个MTP分支在位置$t$的输出$h_t^{(k)}$。它预测$x_{t+k+1}$，对应的NTP老师输出$h_{t+k}^{(0)}$必须来自位置$t+k$，因为NTP在该位置同样预测$x_{t+k+1}$。</p>
+<p>记：</p>
+<p>$b&#x3D;h_t^{(k)},\qquad a&#x3D;h_{t+k}^{(0)},\qquad y&#x3D;y_{t+k}&#x3D;\operatorname{onehot}(x_{t+k+1})$。</p>
+<p>$p&#x3D;\operatorname{softmax}(Wb),\qquad q&#x3D;\operatorname{softmax}(Wa)$。</p>
+<p>这里$a,b\in\mathbb R^d$，$p,q,y\in\mathbb R^V$，并且两个分支使用同一个输出矩阵$W$。</p>
+<p>对任意归一化目标分布$y$，交叉熵可以写成：</p>
+<p>$\ell_{\mathrm{CE}}(y,p)&#x3D;-\sum_vy_v\log p_v&#x3D;-y^\top z+\log\sum_u e^{z_u},\qquad z&#x3D;Wb$。</p>
+<p>因此：</p>
+<p>$\frac{\partial\ell_{\mathrm{CE}}}{\partial z_v}&#x3D;p_v-y_v,\qquad\nabla_b\ell_{\mathrm{CE}}&#x3D;W^\top(p-y)$。</p>
+<p>将普通MTP的梯度记为$g_{\mathrm{hard}}$。在$p-y$中加上再减去$q$：</p>
+<p>$g_{\mathrm{hard}}&#x3D;W^\top(p-y)&#x3D;\underbrace{W^\top(p-q)}<em>{g</em>{\mathrm{KL}}}+\underbrace{W^\top(q-y)}<em>{g</em>{\mathrm{res}}}$。</p>
+<p>第一项，实际上就是“让MTP接近NTP”的自蒸馏分量。</p>
+<p>因为把$q$视为停止梯度的老师，有：</p>
+<p>$D_{\mathrm{KL}}(\operatorname{sg}(q)|p)&#x3D;\sum_vq_v\log q_v-\sum_vq_v\log p_v&#x3D;-H(q)+\operatorname{CE}(q,p)$。</p>
+<p>由于老师被固定，$H(q)$不对学生求导，从而：</p>
+<p>$\nabla_bD_{\mathrm{KL}}(\operatorname{sg}(q)|p)&#x3D;W^\top(p-q)&#x3D;g_{\mathrm{KL}}$。</p>
+<p>而Soft-MTP希望去掉剩余的$g_{\mathrm{res}}$，让MTP表示只接收这个自蒸馏分量。</p>
+<p><strong>删除梯度中残差项的作用</strong></p>
+<p>固定当前模型和所讨论的条件上下文，设目标token的真实分布为$\pi$，则$y\sim\operatorname{Categorical}(\pi)$且$\mathbb E[y]&#x3D;\pi$。</p>
+<p>$g_{\mathrm{res}}&#x3D;W^\top(q-y)&#x3D;\underbrace{W^\top(q-\pi)}<em>{\text{老师预测误差}}+\underbrace{W^\top(\pi-y)}</em>{\text{单次标签的采样噪声}}$。</p>
+<p>第二项的期望为零，第一项一般不为零。普通硬标签梯度对真实数据交叉熵梯度是无偏的：</p>
+<p>$\mathbb E[g_{\mathrm{hard}}]&#x3D;W^\top(p-\pi)&#x3D;g^*$。</p>
+<p>Soft-MTP使用：</p>
+<p>$g_{\mathrm{Soft}}&#x3D;g_{\mathrm{KL}}&#x3D;W^\top(p-q)$。</p>
+<p>相对于$g^*$的偏差为：</p>
+<p>$\operatorname{Bias}(g_{\mathrm{Soft}})&#x3D;W^\top(\pi-q)$。</p>
+<p>因此，删除$g_{\mathrm{res}}$时，既删除了单次标签造成的波动，也删除了推动学生纠正老师错误的那部分信号。</p>
+<p>注意：不能把“残差”直接理解成“完全没有价值的噪声”，实际上这一部分可以用于推动网络拟合的分布接近真实分布；但是我们在目标NTP已经学习得足够好的时候可能更希望草稿分支MTP接近目标NTP，这是一种取舍。可以从下面的例子来看。</p>
+<p><strong>一个偏差—方差的数值例子</strong></p>
+<p>假设当前目标只有“茶、水”两种可能。真实概率为$\pi&#x3D;(0.6,0.4)$，学生概率为$p&#x3D;(0.5,0.5)$，老师概率为$q&#x3D;(0.7,0.3)$。只看“茶”这一维logit的梯度，因此本例暂时不乘$W^\top$。</p>
+<p>普通交叉熵梯度为$g&#x3D;p_{\mathrm{茶}}-y_{\mathrm{茶}}$：真实标签为“茶”时，梯度为$-0.5$；标签为“水”时，梯度为$+0.5$。</p>
+<p>$\mathbb E[g]&#x3D;0.6(-0.5)+0.4(0.5)&#x3D;-0.1$。</p>
+<p>$\operatorname{Var}(g)&#x3D;0.6(-0.5+0.1)^2+0.4(0.5+0.1)^2&#x3D;0.24$。</p>
+<p>Soft-MTP的梯度则为$0.5-0.7&#x3D;-0.2$。理想梯度是$0.5-0.6&#x3D;-0.1$，所以Soft-MTP的偏差是$-0.1$。</p>
+<table>
+<thead>
+<tr>
+<th>比较项</th>
+<th align="right">普通硬标签梯度</th>
+<th align="right">Soft-MTP梯度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可能取值</td>
+<td align="right">$-0.5$或$+0.5$</td>
+<td align="right">$-0.2$</td>
+</tr>
+<tr>
+<td>平均梯度</td>
+<td align="right">$-0.1$</td>
+<td align="right">$-0.2$</td>
+</tr>
+<tr>
+<td>相对于理想梯度的偏差</td>
+<td align="right">$0$</td>
+<td align="right">$-0.1$</td>
+</tr>
+<tr>
+<td>固定上下文下的标签采样方差</td>
+<td align="right">$0.24$</td>
+<td align="right">$0$</td>
+</tr>
+<tr>
+<td>与理想梯度的均方误差</td>
+<td align="right">$0.24$</td>
+<td align="right">$0.01$</td>
+</tr>
+</tbody></table>
+<p>这里使用了$\operatorname{MSE}&#x3D;\operatorname{Var}+\operatorname{Bias}^2$。有偏但稳定的梯度，在这个例子里比无偏但波动大的单次梯度更接近理想值。</p>
+<p>这不保证Soft-MTP总是更好。如果老师把“茶”的概率预测为$0.2$，Soft-MTP梯度就是$+0.3$，会朝与理想梯度相反的方向更新。如果对同一上下文平均$n$个独立真实标签，硬标签梯度方差则降为$0.24&#x2F;n$，老师的固定偏差不会仅靠增加这些标签消失。</p>
+<p>“有偏”也依赖参照目标：相对于真实数据交叉熵，它有老师偏差；如果目标本来就是匹配老师$q$，那么$W^\top(p-q)$就是正确梯度。</p>
+<p><strong>删除残差项为什么这对投机解码有意义</strong></p>
+<p>在同一条件上下文、单个位置的标准投机采样中，设草稿分布为$p$、验证器分布为$q$，候选$v\sim p$的接受概率为$\min(1,q_v&#x2F;p_v)$。平均接受概率为：</p>
+<p>$A(p,q)&#x3D;\sum_vp_v\min(1,q_v&#x2F;p_v)&#x3D;\sum_v\min(p_v,q_v)&#x3D;1-\operatorname{TV}(p,q)$。</p>
+<p>其中$\operatorname{TV}(p,q)&#x3D;\frac12\sum_v|p_v-q_v|$。Pinsker不等式给出：</p>
+<p>$\operatorname{TV}(p,q)\leq\sqrt{\frac12D_{\mathrm{KL}}(q|p)}$。</p>
+<p>因此，降低正向KL可以约束与验证器的距离，提供提高接受率的训练方向，但KL下降并不保证每次实验中的TV和端到端速度都严格单调改善。多token块还涉及前面位置能否被接受，以及草稿和验证的实际耗时。</p>
+<p>论文在其训练设置中测到残差分量的信噪比较低，并报告删除该分量后的收益。这是支持上述动机的实验证据，不是“所有模型和所有训练阶段中残差都有害”的普遍定理。</p>
+<h2 id="如何实现Soft-MTP"><a href="#如何实现Soft-MTP" class="headerlink" title="如何实现Soft-MTP"></a>如何实现Soft-MTP</h2><h3 id="梯度构造"><a href="#梯度构造" class="headerlink" title="梯度构造"></a>梯度构造</h3><p><strong>前向加上零，反向注入负梯度</strong></p>
+<p>继续使用前面已经对齐的一对表示$a,b$。暂时令两项损失的权重都为$1$，在NTP最终归一化之后、共享输出矩阵$W$之前，增加：</p>
+<p>$\widetilde a&#x3D;a+[\operatorname{sg}(b)-b]$。</p>
+<p>用它计算NTP损失，同时保留普通MTP交叉熵：</p>
+<p>$\ell_{\mathrm{Soft}}&#x3D;\operatorname{CE}(y,\operatorname{softmax}(W\widetilde a))+\operatorname{CE}(y,\operatorname{softmax}(Wb))$。</p>
+<p>前向时$\operatorname{sg}(b)&#x3D;b$，所以$\widetilde a&#x3D;a$，NTP输出仍为$q$，两项交叉熵的数值都与普通MTP一致。</p>
+<p>反向时，自动微分使用$D\operatorname{sg}(b)&#x3D;0$，因此新增相加节点的局部Jacobian为：</p>
+<p>$\frac{\partial\widetilde a}{\partial a}&#x3D;I,\qquad\frac{\partial\widetilde a}{\partial b}&#x3D;-I$。</p>
+<p>NTP损失在$\widetilde a$处的梯度为$W^\top(q-y)$，经过新增连接到达$b$时乘以$-1$：</p>
+<p>$\nabla_b\widetilde\ell_{\mathrm{NTP}}&#x3D;-W^\top(q-y)&#x3D;-g_{\mathrm{res}}$。</p>
+<p>MTP自己的交叉熵提供$W^\top(p-y)$，两路相加：</p>
+<p>$\nabla_b\ell_{\mathrm{Soft}}&#x3D;W^\top(p-y)-W^\top(q-y)&#x3D;W^\top(p-q)$。</p>
+<p>实现上，$b$被分成三条支路：一条进入自己的预测损失；一条经过stop-gradient后加到$a$；另一条取负后加到$a$。后两条前向数值相消，反向只有取负的那条保留。</p>
+<p>这里的stop-gradient是有指定反向规则的计算图算子，不能将其理解成“普通数学上等于恒等函数，但导数为零”的函数。若先把表达式代数化简成$\widetilde a&#x3D;a$再构建计算图，就会失去新增的反向连接。</p>
+<p><strong>为什么不直接把NTP交叉熵从总损失中减掉</strong></p>
+<p>如果写成$\ell_{\mathrm{MTP}}-\ell_{\mathrm{NTP}}$，负号会作用到NTP损失原本的全部参数路径，改变NTP分支和输出矩阵的训练方向；它也不会自动把所需的负梯度注入MTP表示$b$。</p>
+<p>Soft-MTP要控制的是“哪个计算节点接收哪一部分梯度”。它保留原来的NTP监督，只给MTP表示新增一条负梯度路径，所以不能用简单的标量损失相减代替。</p>
+<p><strong>加入损失权重，同步缩放新增连接</strong></p>
+<p>设一对对齐位置的NTP损失系数为$u$，MTP损失系数为$v$，并构造：</p>
+<p>$\widetilde a&#x3D;a+s[\operatorname{sg}(b)-b]$。</p>
+<p>则$b$接收的局部梯度为：</p>
+<p>$vW^\top(p-y)-usW^\top(q-y)$。</p>
+<p>要精确抵消标签项，必须有$us&#x3D;v$，也就是：</p>
+<p>$s&#x3D;\frac vu$。</p>
+<p>注意，<strong>新增负梯度必须与该MTP损失本身的梯度使用同一系数。</strong></p>
+<p>若NTP和MTP都按位置求和、NTP权重为$1$、每个辅助分支权重为$\lambda&#x2F;K$，则$s_k&#x3D;\lambda&#x2F;K$。</p>
+<p>如果使用本文前面定义的逐分支均值，NTP每个位置的系数为$1&#x2F;T$，第$k$个MTP分支每个位置的系数为$\lambda&#x2F;[K(T-k)]$，所以：</p>
+<p>$s_k&#x3D;\frac{\lambda T}{K(T-k)}$。</p>
+<p>此时两路梯度分别为：</p>
+<p>$\frac{\lambda}{K(T-k)}W^\top(p-y),\qquad-\frac{s_k}{T}W^\top(q-y)$。</p>
+<p>相加正好得到$\lambda W^\top(p-q)&#x2F;[K(T-k)]$。如果遗漏$T&#x2F;(T-k)$，严格的标签抵消就不成立。[3，附录A、B.5]</p>
+<p>存在batch和忽略标签时，应以实际有效目标数替换$T$和$T-k$。记NTP有效目标数为$n_0$、分支$k$为$n_k$，在同样按有效目标平均且对齐位置的掩码一致时：</p>
+<p>$s_k&#x3D;\frac{\lambda n_0}{Kn_k}$。</p>
+<p>若还使用逐token权重、不同掩码、文档边界或分布式的特殊归一化方式，应回到逐位置的$s&#x3D;v&#x2F;u$重新核对。没有对应NTP有效监督的位置，不能凭一个全局比例构造所需的负梯度；没有有效目标的分支也应跳过。</p>
+<p><strong>完整序列和多个MTP分支的构造</strong></p>
+<p>NTP位置$j$预测$x_{j+1}$，与之对齐的第$k$个MTP表示是$h_{j-k}^{(k)}$。因此：</p>
+<p>$\widetilde h_j^{(0)}&#x3D;h_j^{(0)}+\sum_{k&#x3D;1}^{\min(K,j-1)}s_k[\operatorname{sg}(h_{j-k}^{(k)})-h_{j-k}^{(k)}]$。</p>
+<p>完整训练损失为：</p>
+<p>$\mathcal L_{\mathrm{Soft}}&#x3D;\frac1T\sum_{j&#x3D;1}^{T}\operatorname{CE}(y_j,\operatorname{softmax}(W\widetilde h_j^{(0)}))+\frac{\lambda}{K}\sum_{k&#x3D;1}^{K}\frac1{T-k}\sum_{t&#x3D;1}^{T-k}\operatorname{CE}(y_{t+k},\operatorname{softmax}(Wh_t^{(k)}))$。</p>
+<p>在第$k$个输出处，由“该分支自身交叉熵+其对应路由项”产生的直接贡献为：</p>
+<p>$\frac{\lambda}{K(T-k)}W^\top(p_t^{(k)}-p_{t+k}^{(0)})$。</p>
+<p>若MTP模块顺序连接，前面模块的内部状态还会接收后续模块沿网络传回的梯度。因此，上式说明每一个输出端的直接贡献，不能误读成较早模块内部状态的全部梯度。</p>
+<p><strong>哪些参数收到KL梯度，哪些仍收到交叉熵梯度</strong></p>
+<p>先看一对对齐位置，忽略权重。假设$\phi$只属于MTP分支，则：</p>
+<p>$\nabla_\phi\ell_{\mathrm{Soft}}&#x3D;\left(\frac{\partial b}{\partial\phi}\right)^\top W^\top(p-q)$。</p>
+<p>对同时影响$a$和$b$的共享主干参数$\theta$，有：</p>
+<p>$\nabla_\theta\ell_{\mathrm{Soft}}&#x3D;\left(\frac{\partial a}{\partial\theta}\right)^\top W^\top(q-y)+\left(\frac{\partial b}{\partial\theta}\right)^\top W^\top(p-q)$。</p>
+<p>第一项是原来的NTP监督，第二项是经过MTP分支传回的KL监督。因此，“NTP原有路径的梯度不变”不等于“共享主干总梯度不变”。</p>
+<p>对共享词表矩阵$W$，先假设$a,b$不通过输入embedding等其他路径依赖$W$。因为前向$\widetilde a&#x3D;a$，所以：</p>
+<p>$\nabla_W\ell_{\mathrm{Soft}}&#x3D;(q-y)a^\top+(p-y)b^\top$。</p>
+<p>它仍是两个硬标签交叉熵的输出层梯度，而不是把MTP项改成$(p-q)b^\top$。若输入embedding与输出矩阵绑定为同一参数，以上仅表示其“作为输出投影”时的直接梯度，还必须加上作为输入embedding等用途收到的梯度。</p>
+<p>这里做一个总结：</p>
+<table>
+<thead>
+<tr>
+<th>参数或路径</th>
+<th>普通MTP</th>
+<th>显式KL-MTP</th>
+<th>Soft-MTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NTP原有监督路径</td>
+<td>NTP交叉熵</td>
+<td>NTP交叉熵</td>
+<td>NTP交叉熵</td>
+</tr>
+<tr>
+<td>MTP模块与其上游的辅助梯度</td>
+<td>硬标签交叉熵</td>
+<td>KL自蒸馏</td>
+<td>KL自蒸馏</td>
+</tr>
+<tr>
+<td>共享输出矩阵的MTP直接梯度</td>
+<td>硬标签交叉熵</td>
+<td>KL自蒸馏</td>
+<td>硬标签交叉熵</td>
+</tr>
+</tbody></table>
+<p>所以，Soft-MTP不是把全模型训练目标整体替换成一个KL损失。其精确等价性发生在相应隐藏表示及上游的辅助梯度上。</p>
+<p><strong>引入新的计算分支为什么比直接计算KL更好</strong></p>
+<p>朴素显式蒸馏需要构造老师和学生的词表分布，再对每个词表项求和。对batch大小$B$、长度$T$和词表大小$V$，一个完整词表张量的规模就是$BTV$；多个分支会增加显存压力。</p>
+<p>例如$B&#x3D;1,T&#x3D;2048,V&#x3D;128000$时，仅一个BF16词表张量就约有$2.62\times10^8$个元素，占$0.52$GB，尚未计入其他分布、梯度和中间缓存。</p>
+<p>现代fused linear cross-entropy可以直接从隐藏表示与$W$计算损失和梯度，避免将完整logits矩阵长期物化。Soft-MTP复用普通MTP原本已有的NTP和MTP交叉熵，在$d$维隐藏表示上组合已有梯度，不必额外保存完整老师分布，也不增加Transformer层或独立老师前向。</p>
+<p>这里的“无额外成本”是相对于普通MTP而言，不是说MTP相对于纯NTP没有成本。新增路由仍有少量隐藏张量运算；论文在其设置中测得这部分开销可忽略。</p>
+<p>显式KL也不是理论上一定需要完整词表常驻显存。可以编写分块或融合KL内核，但可能需要重算老师logits，或把NTP与多个MTP损失合并进更复杂的内核。Soft-MTP的好处是在已有共享输出层和交叉熵计算上直接获得目标梯度。</p>
+<p><strong>实现成立的条件</strong></p>
+<p>精确抵消要求：老师和学生使用同一个线性输出矩阵、目标token正确对齐、两项交叉熵的目标分布相同、损失缩放一致。这里的推导默认标准softmax与相同温度$1$。</p>
+<p>如果使用不同输出矩阵、不同标签平滑、不同温度，或者一侧额外添加其他logit损失，必须重新推导，不能直接宣称梯度仍然等于原来的KL。插入位置应在最终归一化之后、共享线性投影之前，否则不同归一化的Jacobian也可能破坏简单的抵消关系。</p>
+<p>Soft-MTP没有显式算出KL的标量数值。若希望监控KL，需要额外计算；训练日志中原有的交叉熵数值不能直接当作KL来解释。</p>
+<h3 id="模型架构支持"><a href="#模型架构支持" class="headerlink" title="模型架构支持"></a>模型架构支持</h3><p>Soft-MTP是一种训练时的梯度路由方法，可以作用于Meta式并行MTP，也可以作用于DeepSeek式顺序MTP。论文的主要实验采用后者，但主模型是LLaMA风格模型，并不是直接训练完整的DeepSeek-V3模型。</p>
+<p><strong>DeepSeek式MTP的关键：前一级表示和新增token共同作为输入</strong></p>
+<p>Meta式分支都从相同的共享前缀表示出发；DeepSeek式模块则顺序连接。第$k$级接收前一级隐藏表示，同时额外读入$x_{t+k}$的embedding，随后预测$x_{t+k+1}$。</p>
+<p>为避免混淆，将主模型在最终归一化之前的输出记为$H$。在这一节，$H$已经包含主模型自身的完整Transformer计算；前面Meta式结构中的主干与NTP专属分支可以合并后对应到这里的主模型。</p>
+<p>$H_{1:T}&#x3D;F_\theta(E_\psi(x_{1:T})),\qquad M^{(0)}&#x3D;H$。</p>
+<p>NTP分支为：</p>
+<p>$h_t^{(0)}&#x3D;N_{\nu_0}(H_t),\qquad p_t^{(0)}&#x3D;\operatorname{softmax}(Wh_t^{(0)})$。</p>
+<p>$M^{(k)}$表示第$k$级模块输出、可继续传给后一级的状态；$h^{(k)}$表示经过最终归一化、用于输出预测和梯度路由的状态。区分这两个变量，能够避免把路由后的表示误传给后续模块。</p>
+<p><strong>第$k$级模块内部怎样融合输入</strong></p>
+<p>位置$t$的两个输入为$M_t^{(k-1)}\in\mathbb R^d$和$E_\psi(x_{t+k})\in\mathbb R^d$。首先分别做RMSNorm：</p>
+<p>$a_t^{(k)}&#x3D;\operatorname{RMSNorm}_{h,k}(M_t^{(k-1)})$。</p>
+<p>$b_t^{(k)}&#x3D;\operatorname{RMSNorm}<em>{e,k}(E_\psi(x</em>{t+k}))$。</p>
+<p>RMSNorm的一种标准表达为：</p>
+<p>$\operatorname{RMSNorm}<em>\gamma(v)&#x3D;\gamma\odot\frac{v}{\sqrt{\frac1d\sum</em>{i&#x3D;1}^{d}v_i^2+\epsilon}}$。</p>
+<p>其中$\gamma$为可学习的逐维缩放，$\epsilon$用于数值稳定。归一化后的向量仍为$d$维。</p>
+<p>随后将两个向量拼接，再投影回$d$维：</p>
+<p>$u_t^{(k)}&#x3D;C_k\begin{bmatrix}a_t^{(k)}\b_t^{(k)}\end{bmatrix},\qquad C_k\in\mathbb R^{d\times2d}$。</p>
+<p>这里是拼接，不是直接相加。若把投影矩阵拆成$C_k&#x3D;[A_k;B_k]$，则等价于：</p>
+<p>$u_t^{(k)}&#x3D;A_k\operatorname{RMSNorm}<em>{h,k}(M_t^{(k-1)})+B_k\operatorname{RMSNorm}</em>{e,k}(E_\psi(x_{t+k}))$。</p>
+<p>这个写法说明，模块先分别变换“已有上下文表示”和“新增token表示”，再把两种信息融合。</p>
+<p>将所有有效位置的融合表示送入本级因果Transformer模块：</p>
+<p>$M_{1:T-k}^{(k)}&#x3D;\operatorname{TRM}<em>{\phi_k}(u</em>{1:T-k}^{(k)})$。</p>
+<p>Transformer的注意力使$M_t^{(k)}$可以依赖$u_{1:t}^{(k)}$，不只是$u_t^{(k)}$。因此，单位置记号$G_k(M_t^{(k-1)},E(x_{t+k}))$只能作为突出两类输入的简写，完整模型应保留对整段序列的计算。</p>
+<p>融合、投影和Transformer计算合起来，就是：</p>
+<p>$M_{1:T-k}^{(k)}&#x3D;G_{\phi_k}(M_{1:T-k}^{(k-1)},E_\psi(x_{k+1:T}))$。</p>
+<p>这里把融合层的参数也并入$\phi_k$。然后得到用于预测的表示和分布：</p>
+<p>$h_t^{(k)}&#x3D;N_{\nu_k}(M_t^{(k)}),\qquad p_t^{(k)}&#x3D;\operatorname{softmax}(Wh_t^{(k)})$。</p>
+<p>不同级通常有自己的融合投影和Transformer参数；token embedding与主模型共享，词表输出矩阵$W$也共享。“各分支共享embedding和输出矩阵”不意味着embedding与输出矩阵彼此必须绑定为同一组参数。</p>
+<p><strong>一个具体的例子</strong></p>
+<p>固定$t&#x3D;2$，主模型先产生$H_2$，它只包含“我喜欢”的前缀信息。NTP使用$H_2$预测“喝”。</p>
+<p>第一个MTP模块接收$H_2$与$E(\text{喝})$，产生$M_2^{(1)}$，再预测“热”。第二个MTP模块接收$M_2^{(1)}$与$E(\text{热})$，产生$M_2^{(2)}$，再预测“茶”。</p>
+<table>
+<thead>
+<tr>
+<th>分支</th>
+<th>前一级隐藏表示</th>
+<th>本级额外读入</th>
+<th>本级预测</th>
+<th>对齐的NTP老师</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NTP</td>
+<td>主干输出$H_2$</td>
+<td>无</td>
+<td>喝，$x_3$</td>
+<td>自身</td>
+</tr>
+<tr>
+<td>MTP 1</td>
+<td>$M_2^{(0)}&#x3D;H_2$</td>
+<td>喝，$x_3$</td>
+<td>热，$x_4$</td>
+<td>$h_3^{(0)}$</td>
+</tr>
+<tr>
+<td>MTP 2</td>
+<td>$M_2^{(1)}$</td>
+<td>热，$x_4$</td>
+<td>茶，$x_5$</td>
+<td>$h_4^{(0)}$</td>
+</tr>
+</tbody></table>
+<p>训练时，即使MTP 1把“冷”预测成最高概率候选，MTP 2额外读入的仍是样本中的真实token“热”。这是teacher forcing。前一级传给后一级的是隐藏表示，新增token则来自真实文本，而不是来自前一级的采样结果。</p>
+<p><strong>为什么读取原始位置之后的token不构成答案泄露</strong></p>
+<p>因为目标也同步向后移动。第$k$级位置$t$最多读到$x_{t+k}$，预测的是$x_{t+k+1}$。</p>
+<p>可以用归纳法检查：$M_t^{(0)}$只依赖$x_{\leq t}$；如果$M_j^{(k-1)}$最多依赖$x_{\leq j+k-1}$，本级融合$x_{j+k}$后，$u_j^{(k)}$最多依赖$x_{\leq j+k}$。在计算位置$t$时，因果注意力只访问$j\leq t$，因此$j+k\leq t+k$，最终仍看不到目标$x_{t+k+1}$。</p>
+<p>这里的下标$t$始终标记最初的主干位置；随着级数$k$增加，该位置对应的状态已经吸收了更多后续token，不能一直把它解释成“只看到了$x_{\leq t}$”。</p>
+<p><strong>为什么序列切片是$1:T-k$与$k+1:T$</strong></p>
+<p>第$k$级只保留有监督目标的原始位置$t&#x3D;1,\ldots,T-k$。与这些位置逐一配对的新增token是$x_{k+1},\ldots,x_T$，监督目标则为$x_{k+2},\ldots,x_{T+1}$。</p>
+<p>对长度为$5$的例子，$T&#x3D;4$：</p>
+<table>
+<thead>
+<tr>
+<th>分支</th>
+<th>有效原始位置</th>
+<th>新增token序列</th>
+<th>监督目标序列</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NTP</td>
+<td>$1,2,3,4$</td>
+<td>无</td>
+<td>喜欢、喝、热、茶</td>
+</tr>
+<tr>
+<td>MTP 1</td>
+<td>$1,2,3$</td>
+<td>喜欢、喝、热</td>
+<td>喝、热、茶</td>
+</tr>
+<tr>
+<td>MTP 2</td>
+<td>$1,2$</td>
+<td>喝、热</td>
+<td>热、茶</td>
+</tr>
+</tbody></table>
+<p><strong>训练和推理中的“顺序”分别指什么</strong></p>
+<p>训练时，所有真实token都已经给定。主干可以并行计算序列各位置；MTP 1随后并行计算自己的有效位置；MTP 2再依赖MTP 1的状态进行计算。顺序依赖发生在模块深度上，同一级的文本位置可以并行计算，无需逐个等待采样结果。</p>
+<p>推理时，未知的中间token需要由模型产生。若把MTP作为草稿生成器，基本过程为：主模型提出$\widehat x_{t+1}$；MTP 1结合其embedding提出$\widehat x_{t+2}$；MTP 2再结合$\widehat x_{t+2}$提出$\widehat x_{t+3}$；然后交给主模型验证。实际实现还要维护每个模块的历史状态或KV cache。</p>
+<p>因此，DeepSeek式MTP不是多个未知位置完全独立、一次同时采样。它保留一条较浅的顺序生成链，通过较低成本的草稿计算配合主模型批量验证来争取加速；也可以只用于训练，在推理时丢弃辅助模块。</p>
+<p>因为后续预测以已生成的中间token为条件，这种草稿过程可以定义带依赖的联合分布：</p>
+<p>$Q_{\mathrm{seq}}(y_{1:K+1}\mid c)&#x3D;p^{(0)}(y_1\mid c)\prod_{k&#x3D;1}^{K}p^{(k)}(y_{k+1}\mid c,y_{1:k})$。</p>
+<p>这里各$p^{(k)}$由顺序模块及其状态实现。它能够表达位置依赖，但不保证等于主模型完整自回归分布，也仍有teacher forcing与实际草稿前缀不同的问题。</p>
+<p><strong>把Soft-MTP连接接入这个模型</strong></p>
+<p>先按原架构计算所有$M^{(k)}$与最终归一化后的$h^{(k)}$，再构造$\widetilde h^{(0)}$。梯度路由只连接到用于NTP输出的表示，不把增广后的NTP表示重新输入MTP模块。</p>
+<p>以一对对齐位置为例，完整计算可以写成：</p>
+<p>$a&#x3D;N_{\nu_0}(H_{t+k}),\qquad b&#x3D;N_{\nu_k}(M_t^{(k)})$。</p>
+<p>$\widetilde a&#x3D;a+s_k[\operatorname{sg}(b)-b]$。</p>
+<p>$q&#x3D;\operatorname{softmax}(W\widetilde a),\qquad p&#x3D;\operatorname{softmax}(Wb)$。</p>
+<p>NTP损失读取$q$，MTP损失读取$p$，原有状态$M^{(k)}$继续用于后续模块。没有新增Transformer层，也没有额外执行一轮主模型。</p>
+<p>共享主干收到的完整梯度可以概括为：</p>
+<p>$\nabla_\theta\mathcal L&#x3D;\sum_j\frac1T(J_{j,\theta}^{(0)})^\top W^\top(p_j^{(0)}-y_j)+\sum_{k&#x3D;1}^{K}\sum_{t&#x3D;1}^{T-k}\frac{\lambda}{K(T-k)}(J_{t,\theta}^{(k)})^\top W^\top(p_t^{(k)}-p_{t+k}^{(0)})$。</p>
+<p>其中$J_{t,\theta}^{(k)}&#x3D;\partial h_t^{(k)}&#x2F;\partial\theta$包含从共享主干到第$k$级输出的全部顺序依赖。对较早MTP模块的参数，同样需要累加本级和所有依赖它的后续级的梯度贡献。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><h3 id="核心思路"><a href="#核心思路" class="headerlink" title="核心思路"></a>核心思路</h3><p>这里对Soft-MTP对核心思路做一个总结</p>
+<p>1.普通MTP用真实token做交叉熵监督，但作为草稿生成器，它还需要接近自己的NTP验证器。<br>2.普通交叉熵对MTP隐藏表示的梯度可以精确分成自蒸馏梯度与残差：$W^\top(p-y)&#x3D;W^\top(p-q)+W^\top(q-y)$。<br>3.残差同时包含老师误差的纠正和标签采样波动。论文希望在老师足够有效时，通过舍弃残差改善优化，并使草稿更贴近验证器。<br>4.两条分支共享线性输出层，且对齐到相同标签，因此可以利用已有NTP交叉熵梯度，将负残差送到MTP表示。<br>5.使用$\operatorname{sg}(b)-b$构造前向为零、反向为负的连接，在不额外建模老师词表分布的情况下，恢复隐藏空间中的KL梯度。<br>6.共享输出矩阵仍由真实标签交叉熵训练；MTP模块及其上游的辅助路径接受KL自蒸馏监督。</p>
+<p>最关键的区别是：<strong>Soft-MTP同时设计了监督目标和监督到达不同参数的方式。</strong>“隐藏表示向老师学习”和“词表输出层继续拟合真实数据”是这套方法的两个组成部分。</p>
+<h3 id="值得借鉴的trick和技术"><a href="#值得借鉴的trick和技术" class="headerlink" title="值得借鉴的trick和技术"></a>值得借鉴的trick和技术</h3><p><strong>1.先研究梯度的组成，再决定是否要修改损失</strong></p>
+<p>这里通过加减一个老师分布，发现普通交叉熵中已经隐含一个有用的KL梯度。类似思路可以用于多任务学习、辅助预测或自蒸馏：把当前梯度与希望得到的梯度写出来，检查差值是否能由现有计算恢复。</p>
+<p>不过，分解出两项并不能直接证明其中某项有害。还需要测量它们的信噪比、方向关系，以及真实训练结果。</p>
+<p><strong>2.利用零值连接控制反向传播</strong></p>
+<p>对任意中间量$u$，表达式$\operatorname{sg}(u)-u$前向为零，反向对$u$的局部导数为$-I$。它可以在不改变当前前向数值的情况下，给另一条路径增加指定符号和权重的梯度。</p>
+<p>Soft-MTP与一般straight-through技巧的区别在于：它恢复的目标梯度有明确代数依据。它不是靠一个任意近似梯度替代未知梯度。使用这类技巧时，应明确写出预期的反向公式，并逐参数核对，而不是仅检查前向损失是否正常。</p>
+<p><strong>3.在低维表示空间复用高维输出空间中的计算</strong></p>
+<p>词表分布是$V$维，隐藏表示是$d$维，通常$V$远大于$d$。共享$W$把两个交叉熵梯度带到同一个表示空间，使它们可以直接相减。复用已经算出的梯度，避免了为蒸馏额外保存完整词表概率。</p>
+<p>可以考虑迁移到共享分类器的多分支模型、中间层预测或其他自蒸馏任务。但必须检查共享线性映射、标签对齐和损失权重等前提；若老师本身没有相应交叉熵计算，额外建立它就不再是免费的。</p>
+<p><strong>4.对输出层和表示层采用不同监督</strong></p>
+<p>让表示层学老师、输出层学数据，是一种值得借鉴的职责划分。论文认为，共享输出层若也只追随自己的老师分布，可能通过弱化某些读出方向来降低师生差异；保留真实标签监督有助于维持读出能力，并用有效秩实验提供了支持。[3，§6.3]</p>
+<p>这是一种经验上有效的设计，不意味着硬标签监督绝对不会发生退化，也不意味着所有模型都必须如此划分。</p>
+<p><strong>5.位置与归一化是数学设计的一部分</strong></p>
+<p>位置$t$的第$k$个MTP输出必须配对NTP位置$t+k$；反向路由比例必须与实际损失系数对应。偏移一位、漏掉有效标签数或用错归一化位置，都可能让代码能运行、损失能下降，却不再实现论文声称的KL梯度。</p>
+<p><strong>6.把梯度层面的结论与优化器层面的结论分开</strong></p>
+<p>在固定前向计算图上，反向传播对输出端梯度是线性的，所以分解可以通过Jacobian传到上游参数。但Adam、Muon等优化器还包含状态、归一化或其他非线性操作，不能因此说“最终参数更新也能按相同比例拆成两个独立优化器更新”。</p>
+<h3 id="不足与适用边界"><a href="#不足与适用边界" class="headerlink" title="不足与适用边界"></a>不足与适用边界</h3><p><strong>1.老师可能不准，残差也可能包含有用信号。</strong>训练早期、罕见模式、分布偏移或较弱模型中，老师误差可能较大。删除残差会失去部分纠错能力。“规模变大后老师通常更好”是合理动机和本文实验趋势，但不是对所有token和所有分布的保证。</p>
+<p><strong>2.并未解决Meta式独立边缘的联合建模限制。</strong>Soft-MTP改善的是训练梯度，没有给Meta式并行分支增加显式的未来token依赖。如果独立采样仍采用边缘乘积，前面的总相关性误差仍可能存在。DeepSeek式结构本来保留顺序依赖，其限制则包括浅层近似能力和训练、推理上下文不一致。</p>
+<p><strong>3.并非全模型的精确KL最小化。</strong>上游收到KL辅助梯度，而输出矩阵仍收到硬标签交叉熵。若某个应用要求所有参数都严格优化KL，不能直接拿Soft-MTP替换而不检查输出层的行为。</p>
+<p><strong>4.更高接受率不自动等于更高实际速度。</strong>接受率与TV直接相关，而KL只是训练替代目标；端到端速度还受模块串行成本、验证批量、KV cache、硬件和解码实现影响。论文报告相对于普通MTP的五域平均速度增益约为$1.4%$–$1.5%$，不是新增数倍加速；表中约$1.7$–$1.9$倍的数字，是整个投机解码相对于自回归基线的加速比。[3，表2]</p>
+<p><strong>5.实验范围仍有限，收益也不是所有指标都一致。</strong>主要实验规模为167M至1.2B，预训练数据约31.5B tokens，主要采用$K&#x3D;3$的DeepSeek式模块。论文还做了Meta式、权重和预测长度实验，但这些不能直接代替更大模型、不同语料和不同训练阶段的验证。[3，§6及附录C]</p>
+<p>例如，1.2B下Soft-MTP的零样本平均准确率为$57.31$，普通MTP为$56.80$，约提高$0.51$个百分点；显式KL-MTP在数学微调指标上仍优于Soft-MTP。因此，更准确的结论是“在所测设置中总体改善，且成本接近普通MTP”，而不是所有指标全面优于所有替代方法。[3，表3、表6]</p>
+<p><strong>6.训练成本优势有比较对象和工程条件。</strong>优势主要相对于朴素显式KL，以及已经使用MTP和融合交叉熵的训练流程。高效定制KL内核可能缩小开销差距；跨设备或序列分片时，还需要保证对齐隐藏表示及其梯度能够到达正确位置。</p>
+<p><strong>7.机制证据还可以更深入。</strong>论文的梯度信噪比、隐藏状态方向探测和输出有效秩分析支持其解释，但不能单独证明所有下游收益都由同一个机制导致。值得补充老师质量的受控扰动、训练阶段划分、跨随机种子的方差，以及罕见token或长程依赖上的细分分析。</p>
+<h3 id="可以考虑的变式及代价"><a href="#可以考虑的变式及代价" class="headerlink" title="可以考虑的变式及代价"></a>可以考虑的变式及代价</h3><p>以下是基于前面公式推导出的替代方案和研究思路；其中显式KL是论文已有对照，其他条目应视为需要实验验证的变式，不能当成本文已经证明有效的方法。</p>
+<p><strong>1.只消除一部分残差，连续控制偏差—方差取舍</strong></p>
+<p>引入$\eta\in[0,1]$，构造：</p>
+<p>$\widetilde a&#x3D;a+\eta s[\operatorname{sg}(b)-b]$。</p>
+<p>忽略共同的损失缩放，MTP表示接收：</p>
+<p>$g_\eta&#x3D;g_{\mathrm{hard}}-\eta g_{\mathrm{res}}&#x3D;g_{\mathrm{KL}}+(1-\eta)g_{\mathrm{res}}$。</p>
+<p>展开可得：</p>
+<p>$g_\eta&#x3D;W^\top\left[p-\big((1-\eta)y+\eta q\big)\right]$。</p>
+<p>所以，它在表示层等价于使用混合目标$(1-\eta)y+\eta q$：$\eta&#x3D;0$恢复普通MTP，$\eta&#x3D;1$恢复Soft-MTP，中间值保留部分真实标签纠错信号。</p>
+<p>在固定老师的单维分析中，设硬标签梯度方差为$\sigma^2$，全Soft梯度偏差为$b$，则：</p>
+<p>$\operatorname{MSE}(g_\eta)&#x3D;(1-\eta)^2\sigma^2+\eta^2b^2$。</p>
+<p>对$\eta$求导，可以得到该理想化条件下的最优值：</p>
+<p>$\eta^*&#x3D;\frac{\sigma^2}{\sigma^2+b^2}$。</p>
+<p>它解释了一个直观原则：标签噪声越大越倾向老师；老师误差越大越应保留硬标签。现实中$\sigma^2$和$b$通常不能直接知道，所以该公式主要用于理解取舍，不能当成现成可用的自动调参规则。</p>
+<p>实现上可以用固定$\eta$，或随训练阶段、预测距离调整$\eta$。若$\eta$由网络或置信度计算，通常应先停止其梯度，才能保留上面的简单推导；否则会新增其他梯度项。置信度高也不等于老师一定准确。</p>
+<p><strong>2.显式KL，但仍分开控制输出层与表示层</strong></p>
+<p>可以显式计算$D_{\mathrm{KL}}(\operatorname{sg}(q)|p)$，使用自动微分的停止梯度将输出层与表示层分开。对单个位置，一种与Soft-MTP局部参数梯度对应的构造是：</p>
+<p>$\ell_{\mathrm{split}}&#x3D;\operatorname{CE}(y,\operatorname{softmax}(Wa))+\operatorname{CE}(y,\operatorname{softmax}(W\operatorname{sg}(b)))+D_{\mathrm{KL}}(\operatorname{sg}(q)|\operatorname{softmax}(\operatorname{sg}(W)b))$。</p>
+<p>第二项只让输出投影学习MTP硬标签，第三项只让学生表示接收KL梯度；老师分布在第三项中完整停止梯度。在相同位置、权重和参数使用方式下，可以得到前面希望的梯度划分，但前向损失数值与Soft-MTP不同，而且显式分布及重复计算的成本更大。</p>
+<p>这种写法更适合作为机制对照或小规模验证。若只把普通MTP交叉熵替换成显式KL、同时允许$W$接受KL梯度，得到的是论文的KL-MTP对照，而不是上述参数级别的匹配版本。</p>
+<p><strong>3.改变老师、蒸馏目标或计算方式</strong></p>
+<table>
+<thead>
+<tr>
+<th>可以替代的环节</th>
+<th>变式</th>
+<th>潜在收益</th>
+<th>代价与限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>使用当前NTP老师</td>
+<td>EMA老师或冻结的更强老师</td>
+<td>更稳定或更高质量的监督</td>
+<td>额外模型状态或前向；若输出矩阵不同，简单梯度抵消不再成立</td>
+</tr>
+<tr>
+<td>正向KL目标</td>
+<td>温度化KL</td>
+<td>调整分布平滑度和尾部知识的权重</td>
+<td>需要新的温度对应梯度，不能直接复用温度1的CE梯度</td>
+</tr>
+<tr>
+<td>正向KL目标</td>
+<td>TV或接受率相关目标</td>
+<td>更贴近单位置接受概率</td>
+<td>TV不光滑；需要处理词表分布，且不保证实际延迟最优</td>
+</tr>
+<tr>
+<td>完整老师分布</td>
+<td>top-k软标签</td>
+<td>在显式蒸馏流程中减少存储或传输</td>
+<td>截断尾部概率并引入近似；相对于Soft-MTP未必更省</td>
+</tr>
+<tr>
+<td>完整老师分布</td>
+<td>老师argmax伪标签</td>
+<td>目标简单、存储小</td>
+<td>丢失概率结构，更可能强化老师的过度自信</td>
+</tr>
+<tr>
+<td>复用CE梯度</td>
+<td>定制融合KL内核</td>
+<td>可直接支持更灵活的蒸馏定义</td>
+<td>内核复杂、维护成本高，可能需要重算老师logits</td>
+</tr>
+<tr>
+<td>输出层继续更新</td>
+<td>冻结共享$W$后蒸馏表示</td>
+<td>对剩余学生表示参数，可更直接比较KL行为</td>
+<td>限制词表读出的适应能力；冻结策略需要单独验证</td>
+</tr>
+<tr>
+<td>全程真实前缀训练</td>
+<td>加入模型生成的草稿前缀</td>
+<td>缩小teacher forcing与推理的差异</td>
+<td>增加生成与验证成本，训练分布也会改变</td>
+</tr>
+</tbody></table>
+<p>以温度为例，若$p_\tau&#x3D;\operatorname{softmax}(Wb&#x2F;\tau)$、$q_\tau&#x3D;\operatorname{softmax}(Wa&#x2F;\tau)$，则：</p>
+<p>$\nabla_bD_{\mathrm{KL}}(\operatorname{sg}(q_\tau)|p_\tau)&#x3D;\frac1\tau W^\top(p_\tau-q_\tau)$。</p>
+<p>若损失再乘常用的$\tau^2$，梯度变成$\tau W^\top(p_\tau-q_\tau)$。原来温度1的NTP交叉熵只提供$W^\top(q-y)$，不能直接代替所需的温度化老师梯度。</p>
+<p><strong>4.如果目标是改善联合生成，需要另外改变建模结构</strong></p>
+<p>对Meta式独立分支，可以考虑引入共享随机潜变量、显式的顺序条件、树状候选，或多轮迭代修正。它们分别通过共享随机性、前序token条件、多候选覆盖或反复交互，增加未来位置之间的协调机会。</p>
+<p>这些改动可能减少不一致组合，但会增加训练难度、采样轮数、候选数量或验证成本。它们解决的是联合依赖问题；Soft-MTP解决的是已有架构的辅助梯度优化问题。两者可以结合，但需要分别验证收益来源。</p>
+<p>若先做一个最容易解释的补充实验，可以固定模型结构和数据，只比较$\eta\in{0,0.25,0.5,0.75,1}$，同时记录NTP困惑度、MTP与验证器的KL&#x2F;TV、接受长度和实际解码耗时。这样可以检验“是否必须删除全部残差”，并观察最佳取舍是否随训练阶段和预测距离变化。</p>
+<h3 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h3><ol>
+<li>Gloeckle等，2024，<a target="_blank" rel="noopener" href="https://proceedings.mlr.press/v235/gloeckle24a.html"><em>Better &amp; Faster Large Language Models via Multi-token Prediction</em></a>。Meta式并行MTP与共享主干、独立预测分支的来源。</li>
+<li>DeepSeek-AI，<a target="_blank" rel="noopener" href="https://arxiv.org/html/2412.19437v2#S2.SS2"><em>DeepSeek-V3 Technical Report</em>，§2.2</a>。顺序MTP、输入融合及因果依赖的来源。</li>
+<li>Jayden Teoh，2026，<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.38331"><em>Multi-Token Prediction Done Right</em></a>。本文以提供的Soft-MTP.pdf版本为依据，重点对应§4–6和附录A、B。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/JaydenTeoh/Soft-MTP">Soft-MTP官方代码仓库</a>。可结合其中的损失函数与梯度检查代码理解实现。</li>
+</ol>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

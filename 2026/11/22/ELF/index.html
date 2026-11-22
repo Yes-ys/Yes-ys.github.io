@@ -1,0 +1,504 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>ELF [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>ELF</h1>
+			<h2 id="ELF"><a href="#ELF" class="headerlink" title="ELF"></a>ELF</h2><p>ELF的整体数学模型，是在连续空间中生成文本表示，再将最终表示转换成token。</p>
+<p>定义如下基本符号：</p>
+<ul>
+<li>$\mathbf s&#x3D;(s_1,\ldots,s_L)$：一条真实文本的token序列。</li>
+<li>$L$：序列长度。</li>
+<li>$\mathcal V$：词表，每个$s_i\in\mathcal V$。</li>
+<li>$E$：将文本编码成连续表示的编码器，包含表示归一化。</li>
+<li>$\mathbf x&#x3D;E(\mathbf s)\in\mathbb R^{L\times d}$：真实文本对应的干净表示。</li>
+<li>$d$：每个位置的表示维度。</li>
+<li>$\mathbf z_t\in\mathbb R^{L\times d}$：时间$t$的连续状态。</li>
+<li>$f_\theta$：参数为$\theta$的共享网络。</li>
+<li>$W\in\mathbb R^{|\mathcal V|\times d}$：将连续表示映射到词表logits的可训练矩阵。</li>
+</ul>
+<p>ELF的生成模型可以整体写成：</p>
+<p>$\mathbf z_0 \sim \mathcal N(\mathbf0,\mathbf I),$</p>
+<p>$\frac{d\mathbf z_t}{dt} &#x3D; \frac{ f_\theta(\mathbf z_t,t,\mathrm{denoise})-\mathbf z_t }{ 1-t }, \qquad 0\leq t&lt;1,$</p>
+<p>$\mathbf h &#x3D; f_\theta(\mathbf z_1,1,\mathrm{decode}),$</p>
+<p>$\widehat s_i &#x3D; \operatorname*{argmax}_{v\in\mathcal V} [W\mathbf h_i]_v, \qquad i&#x3D;1,\ldots,L.$</p>
+<p>其中：</p>
+<ul>
+<li>$\mathcal N(\mathbf0,\mathbf I)$：标准高斯分布；将整个状态展平后，$\mathbf I$是$Ld$维单位矩阵。</li>
+<li>$\mathrm{denoise}$：去噪模式标签。</li>
+<li>$\mathrm{decode}$：解码模式标签。</li>
+<li>$\mathbf h\in\mathbb R^{L\times d}$：解码模式输出的连续表示。</li>
+<li>$\mathbf h_i$：第$i$个位置的表示。</li>
+<li>$v$：词表中的一个候选token。</li>
+<li>$[W\mathbf h_i]_v$：第$i$个位置上，候选token$v$的logit。</li>
+<li>$\widehat s_i$：最终生成的第$i$个token。</li>
+</ul>
+<p>这组公式描述了完整生成过程，采样初始噪声，由网络定义的速度场推动连续状态演化，得到终点表示，再经过共享网络的解码模式和词表投影，得到文本。</p>
+<p>这个整体模型可以划分为表示空间、连续流、离散解码三个部分</p>
+<h3 id="表示空间"><a href="#表示空间" class="headerlink" title="表示空间"></a>表示空间</h3><p>给定训练文本：</p>
+<p>$\mathbf s&#x3D;(s_1,\ldots,s_L),$</p>
+<p>通过编码器得到：</p>
+<p>$\mathbf x&#x3D;E(\mathbf s).$</p>
+<p>当训练文本发生变化时，$\mathbf x$也随之变化，从而形成真实文本在连续空间中的表示分布。记这个分布为：</p>
+<p>$p_{\mathrm{emb}},$</p>
+<p>其中下标$\mathrm{emb}$表示embedding，即连续表示。</p>
+<p>因此，连续生成部分的目标是：将高斯噪声分布转换为接近$p_{\mathrm{emb}}$的分布。</p>
+<p>论文默认使用冻结的T5-small编码器，输出每个位置512维的上下文表示。同一个位置的表示包含该token及其周围文本的信息。</p>
+<h3 id="连续流"><a href="#连续流" class="headerlink" title="连续流"></a>连续流</h3><p>为了构造训练目标，采样：</p>
+<p>$\mathbf x\sim p_{\mathrm{emb}}, \qquad \boldsymbol\epsilon\sim\mathcal N(\mathbf0,\mathbf I),$</p>
+<p>其中$\boldsymbol\epsilon$与$\mathbf x$独立，且形状相同。</p>
+<p>定义中间状态：</p>
+<p>$\mathbf z_t &#x3D; t\mathbf x+(1-t)\boldsymbol\epsilon.$</p>
+<p>于是：</p>
+<p>$\mathbf z_0&#x3D;\boldsymbol\epsilon, \qquad \mathbf z_1&#x3D;\mathbf x.$</p>
+<p>对于固定的一对$(\mathbf x,\boldsymbol\epsilon)$，这是一条线性插值路径，它的速度为：</p>
+<p>$\mathbf v_{\mathrm{pair}} &#x3D; \frac{d\mathbf z_t}{dt} &#x3D; \mathbf x-\boldsymbol\epsilon.$</p>
+<p>下标$\mathrm{pair}$表示：这是当前这对数据与噪声所对应的路径速度。</p>
+<p>从整个分布来看，记$p_t$为上述随机构造得到的$\mathbf z_t$的分布。其对应的边缘速度场可以写为：</p>
+<p>$\mathbf u^*(\mathbf z,t) &#x3D; \mathbb E[ \mathbf x-\boldsymbol\epsilon \mid \mathbf z_t&#x3D;\mathbf z ].$</p>
+<p>其中：</p>
+<ul>
+<li>$\mathbf z$：一个给定的状态取值。</li>
+<li>$\mathbb E[\cdot\mid\mathbf z_t&#x3D;\mathbf z]$：在当前状态为$\mathbf z$的条件下取平均。</li>
+<li>$\mathbf u^*$：希望模型学习的理想速度场。</li>
+<li>上标$*$：表示理想目标。</li>
+</ul>
+<p>这个速度场把各条训练路径的信息汇总成了一个规则，在时间$t$到达状态$\mathbf z$时，应该怎样继续运动。网络学习近似这个规则，生成时通过求解ODE使用它。</p>
+<h3 id="离散解码"><a href="#离散解码" class="headerlink" title="离散解码"></a>离散解码</h3><p>对连续生成的终点$\mathbf z_1$，计算：</p>
+<p>$\mathbf h&#x3D;f_\theta(\mathbf z_1,1,\mathrm{decode}).$</p>
+<p>随后，每个位置通过词表投影得到：</p>
+<p>$\boldsymbol\ell_i&#x3D;W\mathbf h_i,$</p>
+<p>其中$\boldsymbol\ell_i\in\mathbb R^{|\mathcal V|}$表示该位置的词表logits。</p>
+<p>对应的token概率为：</p>
+<p>$\pi_i(v) &#x3D; \frac{\exp(\ell_{i,v})} {\sum_{a\in\mathcal V}\exp(\ell_{i,a})}.$</p>
+<p>这里：</p>
+<ul>
+<li>$\pi_i(v)$：第$i$个位置预测token$v$的概率。</li>
+<li>$a$：在词表上求和使用的候选token索引。</li>
+<li>$\ell_{i,v}$：logits向量中对应$v$的分量。</li>
+</ul>
+<p>这些概率用于构造训练时的交叉熵。论文生成时选择概率最大的token：</p>
+<p>$\widehat s_i&#x3D;\arg\max_{v\in\mathcal V}\pi_i(v).$</p>
+<p>因此，这三个部分在整体模型中的分工是：</p>
+<ul>
+<li>表示空间：定义真实文本在连续空间中的目标分布。</li>
+<li>连续流：将噪声逐渐转换成目标分布中的表示。</li>
+<li>离散解码：将生成的表示转换成最终token序列。</li>
+</ul>
+<hr>
+<h2 id="网络的使用"><a href="#网络的使用" class="headerlink" title="网络的使用"></a>网络的使用</h2><p>网络直接参数化“干净表示预测”和“解码表示”，速度场由预测结果计算得到。</p>
+<p>考虑去噪模式。</p>
+<p>定义：</p>
+<p>$D_\theta(\mathbf z,t) &#x3D; f_\theta(\mathbf z,t,\mathrm{denoise}).$</p>
+<p>这里$D_\theta$只是共享网络在去噪模式下的简写，其输出是干净表示预测。</p>
+<p>由插值公式：</p>
+<p>$\mathbf z_t&#x3D;t\mathbf x+(1-t)\boldsymbol\epsilon$</p>
+<p>可得：</p>
+<p>$\mathbf x-\mathbf z_t &#x3D; (1-t)(\mathbf x-\boldsymbol\epsilon).$</p>
+<p>所以：</p>
+<p>$\mathbf x-\boldsymbol\epsilon &#x3D; \frac{\mathbf x-\mathbf z_t}{1-t}.$</p>
+<p>对当前状态取条件期望：</p>
+<p>$\mathbf u^*(\mathbf z,t) &#x3D; \frac{ \mathbb E[\mathbf x\mid\mathbf z_t&#x3D;\mathbf z]-\mathbf z }{ 1-t }.$</p>
+<p>这说明，学习速度场可以通过学习下面的条件均值来完成：</p>
+<p>$D^*(\mathbf z,t) &#x3D; \mathbb E[\mathbf x\mid\mathbf z_t&#x3D;\mathbf z].$</p>
+<p>其中$D^*$表示基础平方误差目标下的理想干净表示预测器。</p>
+<p>于是，网络的参数化关系为：</p>
+<p>$D_\theta(\mathbf z,t)\approx D^*(\mathbf z,t),$</p>
+<p>$\mathbf u_\theta(\mathbf z,t) &#x3D; \frac{D_\theta(\mathbf z,t)-\mathbf z}{1-t} \approx \mathbf u^*(\mathbf z,t).$</p>
+<p>这里$\mathbf u_\theta$是实际用于生成的模型速度场。</p>
+<p>然后考虑解码模式：</p>
+<p>$H_\theta(\mathbf z) &#x3D; f_\theta(\mathbf z,1,\mathrm{decode}).$</p>
+<p>$H_\theta$是共享网络在解码模式下的简写。它产生连续表示，随后由$W$得到token概率。</p>
+<p>整体参数化关系如下：</p>
+<ul>
+<li>干净训练表示$\mathbf x$通过$E(\mathbf s)$得到，默认编码器冻结。</li>
+<li>中间状态$\mathbf z_t$通过$t\mathbf x+(1-t)\boldsymbol\epsilon$得到，插值公式固定。</li>
+<li>干净表示预测$D_\theta$由共享网络的去噪模式得到，参数为$\theta$。</li>
+<li>模型速度场$\mathbf u_\theta$通过$(D_\theta-\mathbf z)&#x2F;(1-t)$计算，由$D_\theta$参数化。</li>
+<li>解码表示$H_\theta$由共享网络的解码模式得到，使用同一组参数$\theta$。</li>
+<li>token概率通过$\operatorname{softmax}(W H_\theta)$计算，涉及参数$\theta,W$。</li>
+</ul>
+<p>这里的模式标签通过可学习的控制token输入网络。共享参数根据不同模式输入，产生适合相应任务的表示。</p>
+<hr>
+<h2 id="训练使用两个任务：学习连续流，以及学习从连续表示恢复token。"><a href="#训练使用两个任务：学习连续流，以及学习从连续表示恢复token。" class="headerlink" title="训练使用两个任务：学习连续流，以及学习从连续表示恢复token。"></a>训练使用两个任务：学习连续流，以及学习从连续表示恢复token。</h2><p>先说明基础训练，再接入self-conditioning和CFG。</p>
+<h3 id="去噪任务通过速度匹配，训练连续生成过程。"><a href="#去噪任务通过速度匹配，训练连续生成过程。" class="headerlink" title="去噪任务通过速度匹配，训练连续生成过程。"></a>去噪任务通过速度匹配，训练连续生成过程。</h3><p>一次去噪训练首先进行：</p>
+<p>$\mathbf s\sim p_{\mathrm{text}}, \qquad \mathbf x&#x3D;E(\mathbf s), \qquad \boldsymbol\epsilon\sim\mathcal N(\mathbf0,\mathbf I).$</p>
+<p>其中$p_{\mathrm{text}}$表示训练文本的分布。</p>
+<p>随后采样时间$t$，构造：</p>
+<p>$\mathbf z_t&#x3D;t\mathbf x+(1-t)\boldsymbol\epsilon.$</p>
+<p>论文使用logit-normal时间采样。具体写作：</p>
+<p>$\xi\sim\mathcal N(-1.5,0.8^2), \qquad t&#x3D;\operatorname{sigmoid}(\xi),$</p>
+<p>其中$\xi$是采样得到的标量，</p>
+<p>$\operatorname{sigmoid}(\xi)&#x3D;\frac{1}{1+\exp(-\xi)}.$</p>
+<p>运行网络：</p>
+<p>$\widehat{\mathbf x}_\theta&#x3D;D_\theta(\mathbf z_t,t),$</p>
+<p>并计算预测速度：</p>
+<p>$\mathbf u_\theta(\mathbf z_t,t) &#x3D; \frac{\widehat{\mathbf x}_\theta-\mathbf z_t}{1-t}.$</p>
+<p>训练目标是让它接近当前数据—噪声对的速度：</p>
+<p>$\mathcal L_{\mathrm{FM}} &#x3D; \mathbb E_{\mathbf s,t,\boldsymbol\epsilon} \left[ \left| \mathbf u_\theta(\mathbf z_t,t) - (\mathbf x-\boldsymbol\epsilon) \right|_F^2 \right].$</p>
+<p>这里：</p>
+<ul>
+<li>$\mathcal L_{\mathrm{FM}}$：Flow Matching损失。</li>
+<li>$\mathbb E_{\mathbf s,t,\boldsymbol\epsilon}$：对训练文本、时间和噪声的采样取平均。</li>
+<li>$|\cdot|_F^2$：矩阵所有元素的平方之和。</li>
+</ul>
+<p>代入速度的参数化：</p>
+<p>$\mathbf u_\theta-(\mathbf x-\boldsymbol\epsilon) &#x3D; \frac{\widehat{\mathbf x}_\theta-\mathbf z_t}{1-t} - \frac{\mathbf x-\mathbf z_t}{1-t} &#x3D; \frac{\widehat{\mathbf x}_\theta-\mathbf x}{1-t}.$</p>
+<p>因此：</p>
+<p>$\mathcal L_{\mathrm{FM}} &#x3D; \mathbb E_{\mathbf s,t,\boldsymbol\epsilon} \left[ \frac{1}{(1-t)^2} \left| \widehat{\mathbf x}_\theta-\mathbf x \right|_F^2 \right].$</p>
+<p>这个损失的意义是：通过监督干净表示预测，让网络构造出的速度接近正确速度，从而学会推动连续分布演化。</p>
+<p>在基础目标下，平方误差回归的理想解就是前面定义的条件均值$D^*$。</p>
+<h3 id="解码任务通过token交叉熵，训练连续表示到文本的映射。"><a href="#解码任务通过token交叉熵，训练连续表示到文本的映射。" class="headerlink" title="解码任务通过token交叉熵，训练连续表示到文本的映射。"></a>解码任务通过token交叉熵，训练连续表示到文本的映射。</h3><p>对同一条训练文本，仍然先计算：</p>
+<p>$\mathbf x&#x3D;E(\mathbf s).$</p>
+<p>然后对每个位置构造受损表示：</p>
+<p>$\widetilde{\mathbf z}_i &#x3D; \rho_i\mathbf x_i+ (1-\rho_i)\boldsymbol\eta_i.$</p>
+<p>其中：</p>
+<ul>
+<li>$\rho_i\in(0,1)$：第$i$个位置保留干净表示的程度。</li>
+<li>$\boldsymbol\eta_i$：该位置的高斯扰动，包含实现中的噪声缩放。</li>
+<li>$\widetilde{\mathbf z}_i$：受损后的表示。</li>
+<li>$\widetilde{\mathbf z}$：由所有位置的受损表示组成的矩阵。</li>
+</ul>
+<p>论文对不同位置独立采样$\rho_i$，使各位置具有不同的扰动程度。</p>
+<p>接着运行解码模式：</p>
+<p>$\mathbf h&#x3D;H_\theta(\widetilde{\mathbf z}),$</p>
+<p>计算词表概率：</p>
+<p>$\pi_i(v) &#x3D; [\operatorname{softmax}(W\mathbf h_i)]_v,$</p>
+<p>并优化：</p>
+<p>$\mathcal L_{\mathrm{CE}} &#x3D; \mathbb E_{\mathbf s,\widetilde{\mathbf z}} \left[ -\frac1L\sum_{i&#x3D;1}^{L} \log\pi_i(s_i) \right].$</p>
+<p>其中：</p>
+<ul>
+<li>$\mathcal L_{\mathrm{CE}}$：token交叉熵损失。</li>
+<li>$\pi_i(s_i)$：模型分配给第$i$个位置真实token的概率。</li>
+<li>期望覆盖训练文本及其随机扰动。</li>
+</ul>
+<p>这个损失的意义是：让共享网络与词表投影层共同学会，从存在误差的连续表示中恢复正确文本。</p>
+<p>这直接服务于生成的最后一步，因为连续流得到的终点表示也可能带有生成误差。</p>
+<h3 id="两个任务通过共享参数联合训练。"><a href="#两个任务通过共享参数联合训练。" class="headerlink" title="两个任务通过共享参数联合训练。"></a>两个任务通过共享参数联合训练。</h3><p>论文默认以80%的概率选择去噪任务，以20%的概率选择解码任务。基础训练的期望目标可以写为：</p>
+<p>$\mathcal L_{\mathrm{base}} &#x3D; 0.8,\mathcal L_{\mathrm{FM}} + 0.2,\mathcal L_{\mathrm{CE}}.$</p>
+<p>其中$\mathcal L_{\mathrm{base}}$表示接入引导机制前的基础目标。</p>
+<p>在一个batch中，不同样本可以使用不同任务。计算对应损失后，通过反向传播更新：</p>
+<ul>
+<li>共享网络参数$\theta$；</li>
+<li>解码任务使用的词表投影矩阵$W$。</li>
+</ul>
+<p>默认编码器$E$保持冻结。基础去噪训练通过随机采样一个时间点构造监督。</p>
+<h3 id="Self-conditioning为去噪网络增加“已有预测”这一输入。"><a href="#Self-conditioning为去噪网络增加“已有预测”这一输入。" class="headerlink" title="Self-conditioning为去噪网络增加“已有预测”这一输入。"></a>Self-conditioning为去噪网络增加“已有预测”这一输入。</h3><p>将去噪网络扩展为：</p>
+<p>$D_\theta(\mathbf z_t,t,\mathbf c,\omega).$</p>
+<p>这里新增：</p>
+<ul>
+<li>$\mathbf c\in\mathbb R^{L\times d}$：self-conditioning提示。</li>
+<li>$\omega$：CFG引导强度。</li>
+</ul>
+<p>$\mathbf c$与当前状态沿特征维拼接，再经过投影输入网络；$\omega$通过控制信息输入网络。</p>
+<p>训练时，先计算无self-conditioning的预测：</p>
+<p>$\widehat{\mathbf x}^{\mathrm u} &#x3D; D_\theta(\mathbf z_t,t,\mathbf0,\omega).$</p>
+<p>再将它作为提示：</p>
+<p>$\mathbf c &#x3D; \operatorname{sg}(\widehat{\mathbf x}^{\mathrm u}),$</p>
+<p>$\widehat{\mathbf x}^{\mathrm c} &#x3D; D_\theta(\mathbf z_t,t,\mathbf c,\omega).$</p>
+<p>其中：</p>
+<ul>
+<li>上标$\mathrm u$：self-conditioning输入为零。</li>
+<li>上标$\mathrm c$：使用self-conditioning。</li>
+<li>$\operatorname{sg}$：stop-gradient，保留数值并停止梯度通过该量传播。</li>
+</ul>
+<p>对应的两路速度为：</p>
+<p>$\mathbf u_\theta^{\mathrm u} &#x3D; \frac{\widehat{\mathbf x}^{\mathrm u}-\mathbf z_t}{1-t},$</p>
+<p>$\mathbf u_\theta^{\mathrm c} &#x3D; \frac{\widehat{\mathbf x}^{\mathrm c}-\mathbf z_t}{1-t}.$</p>
+<p>论文以50%的概率选择有self-conditioning的训练分支，其余选择零提示分支。</p>
+<h3 id="Training-time-CFG调整去噪分支的回归目标，使网络学会直接给出引导后的预测。"><a href="#Training-time-CFG调整去噪分支的回归目标，使网络学会直接给出引导后的预测。" class="headerlink" title="Training-time CFG调整去噪分支的回归目标，使网络学会直接给出引导后的预测。"></a>Training-time CFG调整去噪分支的回归目标，使网络学会直接给出引导后的预测。</h3><p>对于有self-conditioning的分支，目标为：</p>
+<p>$\mathbf y &#x3D; \operatorname{sg} \left[ \mathbf x-\boldsymbol\epsilon + \left(1-\frac1\omega\right) \left( \mathbf u_\theta^{\mathrm c} - \mathbf u_\theta^{\mathrm u} \right) \right].$</p>
+<p>这里$\mathbf y$是修正后的速度回归目标。</p>
+<p>对应损失为：</p>
+<p>$\mathcal L_{\mathrm{guided}} &#x3D; \mathbb E \left[ \left| \mathbf u_\theta^{\mathrm c}-\mathbf y \right|_F^2 \right].$</p>
+<p>期望覆盖训练样本、噪声、时间和引导强度的采样。零提示分支继续使用基础速度目标$\mathbf x-\boldsymbol\epsilon$。</p>
+<p>因此，实际去噪训练包含两种情况：</p>
+<ul>
+<li>无self-conditioning分支：输入提示为全零，速度监督目标为$\mathbf x-\boldsymbol\epsilon$。</li>
+<li>有self-conditioning分支：输入提示为停止梯度的已有预测，速度监督目标为CFG修正后的$\mathbf y$。</li>
+</ul>
+<p>这项修正的作用，是把引导效果学进网络，使生成时可以通过输入$\omega$控制引导强度。</p>
+<p>解码任务继续使用token交叉熵，其self-conditioning输入为零。</p>
+<hr>
+<h2 id="训练完成后，生成过程依次完成初始化、连续更新和最终解码。"><a href="#训练完成后，生成过程依次完成初始化、连续更新和最终解码。" class="headerlink" title="训练完成后，生成过程依次完成初始化、连续更新和最终解码。"></a>训练完成后，生成过程依次完成初始化、连续更新和最终解码。</h2><p>下面把self-conditioning和训练中学到的CFG一起写入生成过程。</p>
+<p>首先指定：</p>
+<p>$0&#x3D;t_0&lt;t_1&lt;\cdots&lt;t_N&#x3D;1.$</p>
+<p>其中：</p>
+<ul>
+<li>$N$：连续生成的更新步数。</li>
+<li>$t_k$：第$k$个时间点。</li>
+<li>$k$：生成步骤索引。</li>
+<li>$\Delta t_k&#x3D;t_{k+1}-t_k$：第$k$步的时间跨度。</li>
+</ul>
+<p>同时选择引导强度$\omega$。</p>
+<h3 id="初始化状态和self-conditioning。"><a href="#初始化状态和self-conditioning。" class="headerlink" title="初始化状态和self-conditioning。"></a>初始化状态和self-conditioning。</h3><p>$\mathbf z_{t_0}\sim\mathcal N(\mathbf0,\mathbf I), \qquad \mathbf c_0&#x3D;\mathbf0.$</p>
+<p>这里$\mathbf c_0$是第一步使用的self-conditioning提示。</p>
+<h3 id="在每个时间点预测干净表示。"><a href="#在每个时间点预测干净表示。" class="headerlink" title="在每个时间点预测干净表示。"></a>在每个时间点预测干净表示。</h3><p>对于$k&#x3D;0,\ldots,N-1$：</p>
+<p>$\widehat{\mathbf x}<em>k &#x3D; D_\theta( \mathbf z</em>{t_k}, t_k, \mathbf c_k, \omega ).$</p>
+<p>其中$\widehat{\mathbf x}_k$表示第$k$步的干净表示预测。</p>
+<p>将预测转换为速度：</p>
+<p>$\mathbf u_k &#x3D; \frac{ \widehat{\mathbf x}<em>k-\mathbf z</em>{t_k} }{ 1-t_k }.$</p>
+<p>这里$\mathbf u_k$是当前步骤使用的速度。</p>
+<h3 id="通过Euler更新连续状态。"><a href="#通过Euler更新连续状态。" class="headerlink" title="通过Euler更新连续状态。"></a>通过Euler更新连续状态。</h3><p>$\mathbf z_{t_{k+1}} &#x3D; \mathbf z_{t_k} + \Delta t_k,\mathbf u_k.$</p>
+<p>等价地：</p>
+<p>$\mathbf z_{t_{k+1}} &#x3D; \mathbf z_{t_k} + \frac{\Delta t_k}{1-t_k} \left( \widehat{\mathbf x}<em>k-\mathbf z</em>{t_k} \right).$</p>
+<p>同时保存本步预测，供下一步使用：</p>
+<p>$\mathbf c_{k+1}&#x3D;\widehat{\mathbf x}_k.$</p>
+<p>因此，每一步都使用：</p>
+<ul>
+<li>当前连续状态；</li>
+<li>当前时间；</li>
+<li>上一轮预测；</li>
+<li>指定的引导强度。</li>
+</ul>
+<p>网络据此产生新的预测，再推动状态向前演化。</p>
+<h3 id="到达-t-N-1-后，使用解码模式得到文本。"><a href="#到达-t-N-1-后，使用解码模式得到文本。" class="headerlink" title="到达$t_N&#x3D;1$后，使用解码模式得到文本。"></a>到达$t_N&#x3D;1$后，使用解码模式得到文本。</h3><p>将self-conditioning输入设为零，调用同一个共享网络的decode模式。用扩展后的记号表示：</p>
+<p>$\mathbf h &#x3D; f_\theta( \mathbf z_1, 1, \mathrm{decode}, \mathbf0, \omega ).$</p>
+<p>随后：</p>
+<p>$\boldsymbol\ell_i&#x3D;W\mathbf h_i,$</p>
+<p>$\widehat s_i &#x3D; \operatorname*{argmax}<em>{v\in\mathcal V}\ell</em>{i,v}, \qquad \widehat{\mathbf s} &#x3D; (\widehat s_1,\ldots,\widehat s_L).$</p>
+<p>$\widehat{\mathbf s}$就是最终生成的token序列。按照上述算法，连续更新完成后，模型再进行一次解码前向。</p>
+<p>对于翻译、摘要等条件生成任务，再把输入文本的干净表示放到目标序列前面。训练与生成过程中，这部分条件表示保持固定，待生成部分按照上述过程演化；双向注意力让目标位置能够利用输入文本的信息。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

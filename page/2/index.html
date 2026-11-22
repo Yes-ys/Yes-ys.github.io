@@ -141,6 +141,120 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/11/22/From-ddpm-to-vae-and-vdm/">
+
+      <div class="item-title">From ddpm to vae and vdm</div>
+      
+      <time datetime="2026-11-22T08:34:42.000Z">
+        2026-11-22
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>1.整体数学模型在学习的过程中注意到这三种方法都是DDPM那套考虑正向加噪分布，训练反向去噪的基本框架，VAE引入了潜变量，VDM进一步考虑了多层潜变量的情况，这里做一个统一的整理、对比 VAE、DDPM与VDM可以统一理解为：定义一条从先验到数据的生成链，用辅助分布构造ELBO，再训练网络确定生成链中的条件分布。 1.1生成模型统一记观测数据为$x$，潜变量为$h_1,\ldots,h_K$，并令$h_0&amp;#x3D;x$。其中，$K$是潜变量层数。 整个生成模型定义为： $p(x,h_{1:K})&amp;#x3D;p(h_K)\prod_{k&amp;#x3D;1}...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/22/Plaid/">
+
+      <div class="item-title">Plaid</div>
+      
+      <time datetime="2026-11-22T08:15:33.000Z">
+        2026-11-22
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>PlaidPlaid的整体目标，是通过连续隐变量定义离散文本的概率。 设一段文本经过分词后表示为： $x&amp;#x3D;(x^{(1)},\ldots,x^{(L)}).$ 其中： $x$：完整的token序列； $L$：序列长度； $x^{(i)}$：第$i$个位置的token； $\mathcal V&amp;#x3D;{1,\ldots,V}$：词表，$V$是词表大小。 我们希望学习一个分布： $p_\Theta(x),$ 使真实文本获得较高的概率。这里，$\Theta$表示模型全部的可学习参数，稍后进一步划分。 Plaid为文本引入一条连续隐变量轨迹。取： ...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/22/VDM/">
+
+      <div class="item-title">VDM</div>
+      
+      <time datetime="2026-11-22T08:09:14.855Z">
+        2026-11-22
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>完整数学模型一些基本符号我们用$x$表示一张干净图像。将所有空间位置和颜色通道展开后，它包含$D$个标量，因此$D$就是图像中的标量总数。真实数据分布记为$p_{\mathrm{data}}(x)$，训练集提供来自这一分布的图像样本。 扩散时间记为$t\in[0,1]$，从低噪声端$0$走向高噪声端$1$；时间$t$对应的连续潜变量记为$z_t\in\mathbb R^D$。将时间区间划分为$T$步后，用$i&amp;#x3D;0,\ldots,T$索引各个时间点，并令$t_i&amp;#x3D;i&amp;#x2F;T$。整条潜变量轨迹记为$\mathbf z&amp;#x3D;(z...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/15/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBLafa/">
+
+      <div class="item-title">论文精读Lafa</div>
+      
+      <time datetime="2026-11-14T23:00:12.000Z">
+        2026-11-15
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>Lafa工作方式Lafa从预训练的自回归语言模型出发，让同一个Transformer同时具有两种能力：读取干净文本前缀并预测下一个token；读取前缀和一个连续带噪块，并行预测块内多个位置的干净token。它由此支持多步flow生成、flow map生成，以及同模型自推测解码。 Lafa采用逐块自回归规定生成的外部顺序，块内flow负责一次提出多个token。 普通AR将续写分解为$p(\mathbf y\mid\mathbf c)&amp;#x3D;\prod_{i&amp;#x3D;1}^{M}p(y^i\mid\mathbf c,y^{&amp;lt;i})$。其中，$\...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/14/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBSoft-MTP/">
+
+      <div class="item-title">论文精读Soft-MTP</div>
+      
+      <time datetime="2026-11-14T09:18:05.000Z">
+        2026-11-14
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>Soft-MTP本文整理经典MTP的概率含义，以及Soft-MTP如何通过改变梯度传播方式实现自蒸馏。核心参考为《Multi-Token Prediction Done Right》，结合Meta式并行MTP、DeepSeek式顺序MTP和前面的讨论展开。 这里记录一些全文统一使用的基础符号： 设完整训练文本为$x_{1:T+1}$，模型输入为$x_{1:T}$，预先右移的监督标签为$y_t&amp;#x3D;\operatorname{onehot}(x_{t+1})$。共有$K$个辅助MTP分支，加上NTP分支，总计$K+1$个预测分支。分支编号$k&amp;#x3...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/10/26/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBFlashMap/">
+
+      <div class="item-title">论文精读FlashMap</div>
+      
+      <time datetime="2026-10-26T11:35:12.000Z">
+        2026-10-26
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>DFlash训练方法该方法在训练时使用的损失函数，是让模型在每个位置分别做分类然后用交叉熵来进行衡量 对于一条具体的训练样本是这样做的： 假设：目标模型生成了序列$y^*_{1:K}$，对应第$k$个位置的正确标签就是$y^*_k$ 交叉熵为：$l_k &amp;#x3D; -\sum_{v\in \mathcal{V}} \bf{1}{y^*_k &amp;#x3D; v} \log q_k(v|c) &amp;#x3D; -\log q_k(y^*_k|c)$ 其中 $\bf{1}{y^*_k &amp;#x3D; v}$是独热编码，对应的是一个$1\times |\mathcal...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/10/25/2026/CME296-Lecture3/">
 
       <div class="item-title">CME296-Lecture3</div>
@@ -210,120 +324,6 @@
       
       <div class="article-digest">
         <p>大四秋季学期选修英语口译时的课程记录 lesson1口译的类型 旅游口译 会议口译 商务口译 法庭口译 外交口译 按照口译的工作方式 交替传译 consecutive interpreting 领导讲话 停顿 翻译员翻译 重复该过程 同声传译 simultaneous interpreting 在听到源语言语句中的第二个词开始时 就翻译第一个词 基本同步 视译 sight interpreting 看到一个材料（稿子 大纲 主题 或多或少的文字信息） 进行翻译 耳语式传译 whispered interpreting 同声传译的一种 多人会议只有一个非母...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/09/22/2026/Diffusion%20Model%20%E5%85%A5%E9%97%A8/">
-
-      <div class="item-title">Diffusion Model 入门</div>
-      
-      <time datetime="2026-09-22T08:00:07.000Z">
-        2026-09-22
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>这篇帖子用来记录我入门diffusion model Diffusion &amp;amp; Large Vision Modelgoal of this class: to understand how this image generation models work and what makes them work so well understand paradigm behind how we generate images learn how image generation models are trained &amp;amp; used prerequ...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/09/16/2026/Talk%20of%20Zjucs/">
-
-      <div class="item-title">Talk of Zjucs</div>
-      
-      <time datetime="2026-09-16T06:54:02.000Z">
-        2026-09-16
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>p1： 各位老师大家好，我是来自中国海洋大学的杨子程同学，应面试要求，我准备在两个地方用英语口语进行陈述，其一是用英语做一个简要的自我介绍，其二是用英语讲解我的一段科研经历。 那么 OK Let’s start my simple self-introduction Good afternoon, professors. My name is Yang Zicheng, a senior student in Computer Science at Ocean University of China. My GPA is 3.92 out of 4, r...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/09/06/2026/%E6%96%B0%E7%94%9F%E5%AE%A3%E8%AE%B2/">
-
-      <div class="item-title">新生宣讲</div>
-      
-      <time datetime="2026-09-06T14:03:19.000Z">
-        2026-09-06
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>爱特 学业基础最终推免成绩 &amp;#x3D; 前6学期的平均成绩（课程成绩*学分&amp;#x2F;sum（学分））+ 保研加分（竞赛，白名单国家级最高奖和次高奖、科研，发论文独立一作）（2～6） 大一主要抓学习+尝试一些竞赛 学习： 数学课程：高数，1门6个学分； 上课笔记+课后作业独立完成+考试之前把往年题都做了 物理课程，同理 专业课程，内容非常多，很难完全掌握：上课可以稍微留心一下老师重点强调 特别是邻近期末的时候 竞赛： 两种类型 一种是长期备赛（也不一定）最后就像考试一样短时间完成，类似算法竞赛之类（蓝桥杯、天梯赛、icpc、ccpc），数学建模（美赛、...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/09/03/2026/nju%20code%20task/">
-
-      <div class="item-title">nju code task</div>
-      
-      <time datetime="2026-09-03T13:55:12.000Z">
-        2026-09-03
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>动态规划使用最小代价爬楼梯class Solution &amp;#123; public: int minCostClimbingStairs(vector&amp;lt;int&amp;gt;&amp;amp; cost) &amp;#123; int dp0 = 0,dp1 = 0,dpi = 0; for(int i = 2;i &amp;lt;= cost.size();i++)&amp;#123; dpi = min(dp0 + cost[i-2],dp1 + cost[i-1]); dp0 = dp1; dp1 = dpi; &amp;#125; return dpi; &amp;#125; &amp;#125;; 动...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/08/26/2026/njucs%20online%20task/">
-
-      <div class="item-title">njucs online task</div>
-      
-      <time datetime="2026-08-26T00:54:03.000Z">
-        2026-08-26
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>C&amp;#x2F;C++基础核心指针：存放内存地址的变量。解引用（）：通过地址取到那间“屋子”里的值。取地址（&amp;amp;）：获取变量在内存中的门牌号。指针的类型：决定了指针加减 1 时跳过多少个字节（int 跳 4 字节，double* 跳 8 字节）。 数组指针指针数组 int *p[5]：[ ] 优先级高于 *，所以 p 是一个数组，里面有 5 个 int* 指针。数组指针 int (*p)[5]：(*p) 说明 p 是个指针，它指向一个包含 5 个 int 元素的整个数组，[5]实际上是类型声明的一部分。 注意点： 指针数组每个元素是指向该数组元素的指...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/08/07/2026/%E5%8F%AF%E5%BE%AE%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1/">
-
-      <div class="item-title">可微算法设计</div>
-      
-      <time datetime="2026-08-07T08:22:46.000Z">
-        2026-08-07
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>自动微分与自动微分并列的有三种微分方式，一起说明 手工微分：运用求导法则，求解出原始函数的导函数，然后手工编写到计算机中； 符号微分：通过求导法则对原始函数进行展开，但是并不手工展开，而是利用计算机的递归进行展开； 优点：严格按照求导法则展开，得到的解析结果是精确的 缺点：完全使用计算机递归处理，最终会出现函数表达式的膨胀 数值微分：使用有限差分近似求解，即利用导函数的定义；</p>
       </div>
       
 

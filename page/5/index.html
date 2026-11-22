@@ -141,6 +141,120 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/03/24/2026/leetcode-hot-100/">
+
+      <div class="item-title">leetcode-hot-100</div>
+      
+      <time datetime="2026-03-24T13:40:57.000Z">
+        2026-03-24
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>这一部分开始记录简洁的记录思路 滑动窗口无重复字符的最长子串思路： 使用滑动窗口，外循环l指针遍历每一个字符，内循环r指针向前增加当前窗口的长度直到出现重复字符； 维护一个哈希表来判断是否有重复字符出现，r指针每次遍历到对应的字符则将其加入哈希表，l指针离开时将其从哈希表删除 维护ans为，每次窗口停止增长时，当前窗口的最大长度； 注意： 虽然有双重循环，但是时间复杂度是O(N)，因为l、r本质上都是“独立地”遍历了一次字符串； 找到字符串中所有字母异位词思路： 根据参考字符串p的长度，维护一个滑动窗口，遍历字符串即可； 维护两个哈希表，一个存储p的所有...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/03/23/2026/%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6-md/">
+
+      <div class="item-title">注意力机制</div>
+      
+      <time datetime="2026-03-23T12:43:19.000Z">
+        2026-03-23
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>注意力提示（相关基本概念）注意力的双组件框架 非自主性提示，来自吸引你注意力的物品本身客观自带的突出的特点； 自主性提示，来自你的大脑对你当前注意力的控制； 双组件的神经网络表示 非自主性提示 例如要想将选择偏向于感官输入，则可以简单地使用参数化的全连接层，甚至是非参数化的最大汇聚层或平均汇聚层。 当然，这称不上注意力，所以实际上只有自主性提示才称得上我们在深度学习中提到的“注意力” 自主性提示（在注意力机制背景下，称为查询），它作为“神经网络”的工作流程大致如下 1）注意力机制通过注意力汇聚（attention pooling）将选择引导至感官输入（s...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/03/23/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%EF%BC%9AMISA/">
+
+      <div class="item-title">论文精读与复现：MISA</div>
+      
+      <time datetime="2026-03-23T08:31:35.000Z">
+        2026-03-23
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>专业词汇fusion：融合，具体来说，它是将来自不同模态（即文本、视觉、音频）的特征或表示合并成一个联合的、更具信息量的特征向量的过程。这个联合向量随后被用于执行最终的任务（如情感分类或回归）。 utterances：多模态领域中，它指视频中说话者一次连续的、完整的语言表达。简单来说，就是视频中的一句或一段话。当说话者开始说话到停顿或切换话题之间的这段内容，就是一个 utterance。 注意，在本篇论文中utterance不只是一段语言、而是而是一个“小视屏” 其中有 low-level features from language visual mo...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/03/19/2026/%E7%BC%93%E8%A7%A3%E8%BF%87%E6%8B%9F%E5%90%88%E7%9A%84%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/">
+
+      <div class="item-title">缓解过拟合的原理与实战</div>
+      
+      <time datetime="2026-03-19T12:18:23.000Z">
+        2026-03-19
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>过拟合在模型训练的过程中会呈现随着训练epoch的增加，模型开始是在训练集和测试集上的表现同步变好，再训练到一定程度之后模型在训练集上的效果变好的同时在测试集上的表现却变差。这就是过拟合。 在多项式回归中， 我们可以通过调整拟合多项式的阶数来限制模型的容量。 实际上，限制特征的数量是缓解过拟合的一种常用技术。 一些理论： 多项式对多变量数据的自然扩展是单项式（变量幂的乘积），多项式就是很多单项式求和 单项式的阶数是其中幂的和，例如$x_1x_2^2$的阶数是3 给定k个变量，随着阶数d的增加，阶数为d的项个数为$C^{k-1+d}_{k-1}$（因此阶数...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/03/17/2026/%E5%A4%9A%E5%B1%82%E6%84%9F%E7%9F%A5%E6%9C%BA/">
+
+      <div class="item-title">多层感知机</div>
+      
+      <time datetime="2026-03-17T09:19:53.000Z">
+        2026-03-17
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>简单线性模型的局限在最简单的单层神经网络中，我们会使用线性模型。其中涉及仿射变换的线性是一个很强的假设。 线性意味着单调假设： 任何特征的增大都会导致模型输出的增大（如果对应的权重为正）， 或者导致模型输出的减小（如果对应的权重为负）。 但是线性模型可能是正确的，但也可能会出错： 例如，如果我们试图预测一个人是否会偿还贷款。 我们可以认为，在其他条件不变的情况下， 收入较高的申请人比收入较低的申请人更有可能偿还贷款。 但是，虽然收入与还款概率存在单调性，但它们不是线性相关的。 收入从0增加到5万，可能比从100万增加到105万带来更大的还款可能性。 处理...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/03/16/2026/Pytorch%E7%9A%84%E8%87%AA%E5%8A%A8%E6%B1%82%E5%AF%BC%E6%9C%BA%E5%88%B6/">
+
+      <div class="item-title">Pytorch的自动求导机制</div>
+      
+      <time datetime="2026-03-16T03:24:47.000Z">
+        2026-03-16
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>这篇blog用来记录学习Pytorch关于自动求导的官方文档时了解到的一些东西 官方文档参考连接Pytorch_Autograd_mechanics 反向传播时对于计算图上各种函数的处理 If the function is differentiable and thus a gradient exists at the current point, use it. If the function is convex (at least locally), use the sub-gradient of minimum norm. 补充sub-gradi...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/03/16/2026/%E7%9F%A9%E9%98%B5%E6%B1%82%E5%AF%BC/">
 
       <div class="item-title">矩阵求导</div>
@@ -210,120 +324,6 @@
       
       <div class="article-digest">
         <p>如何引用文献 使用谷歌学术、百度学术等平台查阅自己要引用的文献； 找到对应的Texbib文件； 复制粘贴到自己的bib文件中； 使用bib文件引用文献</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/02/08/2026/%E6%88%90%E4%B8%BA%E7%A0%94%E7%A9%B6%E7%94%9F%E7%9A%84%E6%94%BB%E7%95%A5%E7%A7%98%E7%B1%8D/">
-
-      <div class="item-title">夏令营准备</div>
-      
-      <time datetime="2026-02-08T03:09:07.000Z">
-        2026-02-08
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>保研需要准备的材料用来展示实力的 简历 个人陈述 推荐信、自荐信 自我介绍（ppt、中文口述、英文口述） 套磁信 用来证明你展示的实力是真的 证件照、学生证、身份证 在学证明、排名证明、历年成绩单 获奖证书、科研文章证明 英语成绩 英语自我介绍英文口语回答（精简、自然、适配面试、可直接背诵） Talking about my strengths, firstly, I have a solid theoretical foundation and strong interest in artificial intelligence. I have sys...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/02/07/2026/%E5%A4%96%E6%98%9F%E4%BA%BAx14%E5%B1%8F%E7%BA%BF%E6%9B%B4%E6%8D%A2/">
-
-      <div class="item-title">外星人x14屏线更换</div>
-      
-      <time datetime="2026-02-07T03:30:50.000Z">
-        2026-02-07
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>自己的windows本由于外星人x14的模具通病问题，用久了之后屏线折损了，屏幕无法亮起。这个问题是自己对着相关攻略贴多般对照检查出来的，屏线也买好了。苦于动手能力较差，一直不敢对照攻略贴上手更换。近日去电脑城维修，对方一边说可能不是屏线的问题（实则他什么都还没测），要拆主板很麻烦（x14主板是倒扣的，但是我看的许多攻略贴没有一篇拆主板的），总之感觉不靠谱且想多收我费（甚至想给我换屏幕）。遂决定自己动手，在那之前写这篇blog来记录理论上的完整更换流程。 维修步骤与注意事项拆机步骤 拆笔记本后盖，一共有6个螺丝钉； 螺丝拆下来之后如果后盖比较紧，可以用拆...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/01/27/2026/MathModel-Algorithm/">
-
-      <div class="item-title">MathModel-Algorithm</div>
-      
-      <time datetime="2026-01-27T07:31:46.000Z">
-        2026-01-27
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>这篇blog用来记录数学建模中常用的算法，针对不同问题进行叙述 数据预处理常用算法速览 拉格朗日插值法和牛顿插值法：补足数据中的缺失值； 正态分布$3\sigma$原则、箱型图：检测数据中的异常值； 标准差法、极值差法、功效系数法：对数据进行归一化处理； 独热编码、标签编码：数据中存在分类变量； 等宽法、等频法、聚类方法：连续变量离散化； PCA主成分分析、T-SNE降维算法、UMAP降维法：数据变量维度过高，需要对数据进行降维处理； 应用背景举例好理解的例子直接给出问题，一些可能不好直接理解的例子给出简单的解释。现有的方法体系足够丰富，关键在于提出？问...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/01/27/2026/26%E5%AF%92%E5%81%87%E7%AE%97%E6%B3%95%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E8%A7%84%E5%88%92/">
-
-      <div class="item-title">26Algo-Exercises</div>
-      
-      <time datetime="2026-01-27T03:47:49.000Z">
-        2026-01-27
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>这篇blog写在大三秋季学期结束后的第一天，这个寒假打算再重新系统性地练习一下算法。虽然过去三年里我在零散地学习中已经有了一定的基础，但是我和乐乐会按照这个路线一起学习，所以整个路线设计还是以稳固基础为主。目标是在完成整个路线的学习后，对于暴力类题目能够得心应手、并掌握一些简单的优化思路 bg：C++这次使用的语言是C++，在开始正是学习算法之前，我们要先掌握针对算法所必须的C++语言知识，具体如下。 基本的数据类型与用法（int、bool、char、double、数组） 基本的控制结构（顺序、选择、条件分支、循环） 基本的函数调用（从习惯使用solve...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/01/26/2026/%E5%85%B3%E4%BA%8Ehexo%E7%9A%84%E4%BD%BF%E7%94%A8/">
-
-      <div class="item-title">关于hexo的使用</div>
-      
-      <time datetime="2026-01-26T07:29:02.000Z">
-        2026-01-26
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>这篇blog用来记录关于hexo的使用，因为虽然我已经写了2年博客了，一直在用hexo d、hexo g、hexo new p...，博客目录管理目前也是一片混乱 整个blog项目结构这部分是ai写的，我自己改了一点点，总之就是方便自己熟悉博客项目的结构 _config.yml: 站点的主配置文件，这里配置了网站标题、作者、语言、URL、永久链接格式以及主题选择等核心信息。 _config.butterfly.yml: Butterfly 主题的特定配置文件（通常用于覆盖 themes/butterfly/_config.yml 中的默认配置，方便升级主...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/01/26/2026/%E8%BD%AF%E5%B7%A5%E6%9C%9F%E6%9C%AB/">
-
-      <div class="item-title">软工期末</div>
-      
-      <time datetime="2026-01-25T16:13:20.000Z">
-        2026-01-26
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>ch1软件的生命周期123 45 67 8 增量模型的优点1 2 螺旋模型的优点1 23 敏捷过程1 2 3 4 ch2可行性研究的过程14 235 678 系统流程图的定义1 系统流程图的基本符号，处理、输入输出、数据流 数据流图的基本符号，数据的源点&amp;#x2F;终点、数据的变换、数据的存储、数据流 数据流图的注意事项1 2 数据存储与数据流的异同12 数据流图的基本要点1 数据字典的组成12 3 4 数据字典的用途1 2 ch3需求分析的任务12 3 4 与用户沟通获取需求的方式1 2 3 4 层次方框图的定义1 从哪些方面验证软件需求的正确性1 2...</p>
       </div>
       
 

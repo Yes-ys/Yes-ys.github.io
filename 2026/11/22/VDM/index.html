@@ -1,0 +1,442 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>VDM [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>VDM</h1>
+			<h2 id="完整数学模型"><a href="#完整数学模型" class="headerlink" title="完整数学模型"></a>完整数学模型</h2><h3 id="一些基本符号"><a href="#一些基本符号" class="headerlink" title="一些基本符号"></a>一些基本符号</h3><p>我们用$x$表示一张干净图像。将所有空间位置和颜色通道展开后，它包含$D$个标量，因此$D$就是图像中的标量总数。真实数据分布记为$p_{\mathrm{data}}(x)$，训练集提供来自这一分布的图像样本。</p>
+<p>扩散时间记为$t\in[0,1]$，从低噪声端$0$走向高噪声端$1$；时间$t$对应的连续潜变量记为$z_t\in\mathbb R^D$。将时间区间划分为$T$步后，用$i&#x3D;0,\ldots,T$索引各个时间点，并令$t_i&#x3D;i&#x2F;T$。整条潜变量轨迹记为$\mathbf z&#x3D;(z_{t_0},\ldots,z_{t_T})$。</p>
+<p>模型中需要学习的参数分为两类：$\theta$表示去噪网络的参数，$\phi$表示噪声日程的全部参数。</p>
+<p>其中，$z_0$是低噪声潜变量，$z_1$是高噪声潜变量；$\mathbb R^D$表示$D$维实数向量空间。</p>
+<h3 id="生成联合分布"><a href="#生成联合分布" class="headerlink" title="生成联合分布"></a>生成联合分布</h3><p>VDM通过一个先验分布、一组反向转移和一个末端解码分布，定义生成联合分布：</p>
+<p>$p_{\theta,\phi}(x,\mathbf z)&#x3D;p(z_1)\prod_{i&#x3D;1}^{T}p_{\theta,\phi}(z_{t_{i-1}}\mid z_{t_i}),p_\phi(x\mid z_0).$</p>
+<p>这个联合分布按照生成顺序连接了三个环节。首先，先验分布$p(z_1)$提供初始噪声，作为生成过程的起点。接着，每一步反向转移$p_{\theta,\phi}(z_{t_{i-1}}\mid z_{t_i})$根据当前潜变量产生较低噪声的潜变量，使状态逐步接近数据。最后，末端解码分布$p_\phi(x\mid z_0)$将低噪声潜变量转换为最终图像。</p>
+<p>其中，$\prod$表示连乘，$\mid$表示以右侧变量为条件。整个联合分布采用马尔可夫结构：每一步生成只依赖当前潜变量。</p>
+<p>把所有潜变量积分掉，得到图像的模型分布：</p>
+<p>$p_{\theta,\phi}(x)&#x3D;\int p_{\theta,\phi}(x,\mathbf z),d\mathbf z.$</p>
+<p>其中，$d\mathbf z$表示对整条轨迹中的全部潜变量积分。</p>
+<p>训练希望真实图像在模型下获得较高的概率，对应最大化：</p>
+<p>$\mathbb E_{x\sim p_{\mathrm{data}}}\left[\log p_{\theta,\phi}(x)\right].$</p>
+<p>其中，$\mathbb E$表示期望，$\sim$表示从相应分布中抽样，$\log$表示自然对数。训练时，通过数据集上的样本平均估计对数据分布的期望。</p>
+<h3 id="用于训练的前向分布"><a href="#用于训练的前向分布" class="headerlink" title="用于训练的前向分布"></a>用于训练的前向分布</h3><p>为了训练上述生成模型，VDM定义前向加噪轨迹分布：</p>
+<p>$q_\phi(\mathbf z\mid x)&#x3D;q_\phi(z_0\mid x)\prod_{i&#x3D;1}^{T}q_\phi(z_{t_i}\mid z_{t_{i-1}}).$</p>
+<p>它从已知图像$x$出发构造带噪潜变量，为生成模型提供可计算的训练参照。</p>
+<p><strong>前向分布$q_\phi$与生成分布$p_{\theta,\phi}$共同组成VDM的变分建模框架。</strong></p>
+<h2 id="模型的四个组成部分"><a href="#模型的四个组成部分" class="headerlink" title="模型的四个组成部分"></a>模型的四个组成部分</h2><p>整个数学模型按照类似DDPM的框架可以划分为4个组成部分，下面依次说明。</p>
+<h3 id="前向加噪：构造训练输入与条件后验"><a href="#前向加噪：构造训练输入与条件后验" class="headerlink" title="前向加噪：构造训练输入与条件后验"></a>前向加噪：构造训练输入与条件后验</h3><h4 id="任意时刻的带噪分布"><a href="#任意时刻的带噪分布" class="headerlink" title="任意时刻的带噪分布"></a>任意时刻的带噪分布</h4><p>任意时间$t$的条件分布定义为：</p>
+<p>$q_\phi(z_t\mid x)&#x3D;\mathcal N(\alpha_t x,\sigma_t^2I).$</p>
+<p>等价的采样操作是：</p>
+<p>$z_t&#x3D;\alpha_t x+\sigma_t\epsilon,\qquad\epsilon\sim\mathcal N(0,I).$</p>
+<p>这里，$\mathcal N$表示高斯分布，括号中的两个参数依次为均值和协方差；$I$是$D\times D$单位矩阵。因此，$\epsilon\sim\mathcal N(0,I)$表示抽取一个$D$维标准高斯噪声向量。系数$\alpha_t&gt;0$控制原图信号的缩放，$\sigma_t&gt;0$是噪声标准差，控制加入噪声的幅度。</p>
+<p>日程参数$\phi$决定各个时刻的$\alpha_t$与$\sigma_t$。在VP设置下：</p>
+<p>$\alpha_t^2+\sigma_t^2&#x3D;1.$</p>
+<p>定义信噪比：</p>
+<p>$r(t)&#x3D;\dfrac{\alpha_t^2}{\sigma_t^2}.$</p>
+<p>其中，$r(t)$随$t$单调递减，表示潜变量中的数据信息逐渐减弱。</p>
+<h4 id="两个时刻之间的前向转移"><a href="#两个时刻之间的前向转移" class="headerlink" title="两个时刻之间的前向转移"></a>两个时刻之间的前向转移</h4><p>取$0\le s&lt;t\le1$，其中$s$是较早、噪声较低的时刻。定义：</p>
+<p>$a_{t\mid s}&#x3D;\dfrac{\alpha_t}{\alpha_s},\qquad v_{t\mid s}&#x3D;\sigma_t^2-a_{t\mid s}^2\sigma_s^2.$</p>
+<p>其中，$a_{t\mid s}$是从$z_s$到$z_t$的缩放系数，$v_{t\mid s}$是该段转移中新加入的噪声方差。</p>
+<p>前向转移为：</p>
+<p>$q_\phi(z_t\mid z_s)&#x3D;\mathcal N(a_{t\mid s}z_s,v_{t\mid s}I).$</p>
+<p><strong>这一部分服务整体模型的方式：</strong></p>
+<ul>
+<li><p>使用$q_\phi(z_t\mid x)$直接构造任意噪声水平下的训练输入。</p>
+</li>
+<li><p>使用$q_\phi(z_t\mid z_s)$定义完整潜变量轨迹，以及训练所需的条件后验。</p>
+</li>
+</ul>
+<h3 id="先验分布：提供生成起点"><a href="#先验分布：提供生成起点" class="headerlink" title="先验分布：提供生成起点"></a>先验分布：提供生成起点</h3><p>VDM采用标准高斯先验：</p>
+<p>$p(z_1)&#x3D;\mathcal N(0,I).$</p>
+<p>生成时，首先从该分布抽取$z_1$。</p>
+<p>前向过程的高噪声端为：</p>
+<p>$q_\phi(z_1\mid x)&#x3D;\mathcal N(\alpha_1x,\sigma_1^2I).$</p>
+<p>训练通过先验损失调整高噪声端，使其与标准高斯先验匹配，将训练中的高噪声状态与生成时的初始状态连接起来。</p>
+<h3 id="反向转移：逐步生成图像内容"><a href="#反向转移：逐步生成图像内容" class="headerlink" title="反向转移：逐步生成图像内容"></a>反向转移：逐步生成图像内容</h3><h4 id="已知原图时的条件后验"><a href="#已知原图时的条件后验" class="headerlink" title="已知原图时的条件后验"></a>已知原图时的条件后验</h4><p>给定训练图像$x$和带噪状态$z_t$，前向过程提供可计算的条件后验：</p>
+<p>$q_\phi(z_s\mid z_t,x)&#x3D;\mathcal N\left(\mu_q(z_t,x;s,t),\tau_{s,t}^2I\right).$</p>
+<p>后验均值为：</p>
+<p>$\mu_q(z_t,x;s,t)&#x3D;\dfrac{a_{t\mid s}\sigma_s^2}{\sigma_t^2}z_t+\dfrac{\alpha_sv_{t\mid s}}{\sigma_t^2}x.$</p>
+<p>每个坐标的后验方差为：</p>
+<p>$\tau_{s,t}^2&#x3D;\dfrac{\sigma_s^2v_{t\mid s}}{\sigma_t^2}.$</p>
+<p>其中，$\mu_q$表示条件后验的均值，$\tau_{s,t}^2$表示条件方差，分号后的$s,t$标明转移的两个时刻。</p>
+<p>该分布描述：对于训练图像$x$，当前状态为$z_t$时，较低噪声状态$z_s$应如何分布。</p>
+<h4 id="用网络预测构造生成转移"><a href="#用网络预测构造生成转移" class="headerlink" title="用网络预测构造生成转移"></a>用网络预测构造生成转移</h4><p>引入干净图像预测：</p>
+<p>$\widehat x_{\theta,\phi}(z_t,t).$</p>
+<p>它表示模型根据$z_t$及当前噪声水平，对干净图像作出的估计。</p>
+<p>将预测代入后验均值公式，得到反向转移均值：</p>
+<p>$\mu_{\theta,\phi}(z_t;s,t)&#x3D;\dfrac{a_{t\mid s}\sigma_s^2}{\sigma_t^2}z_t+\dfrac{\alpha_sv_{t\mid s}}{\sigma_t^2}\widehat x_{\theta,\phi}(z_t,t).$</p>
+<p>由此定义生成模型中的反向转移：</p>
+<p>$p_{\theta,\phi}(z_s\mid z_t)&#x3D;\mathcal N\left(\mu_{\theta,\phi}(z_t;s,t),\tau_{s,t}^2I\right).$</p>
+<p><strong>训练去噪网络，就是学习反向转移的均值；日程决定转移中的缩放系数和方差。</strong></p>
+<h3 id="末端解码：将连续潜变量转换为离散像素"><a href="#末端解码：将连续潜变量转换为离散像素" class="headerlink" title="末端解码：将连续潜变量转换为离散像素"></a>末端解码：将连续潜变量转换为离散像素</h3><p>我们用$\mathcal A$表示一个像素通道的合法取值集合，例如经过缩放的256个灰度级。用$j\in{1,\ldots,D}$索引图像中的标量坐标，$x_j$和$z_{0,j}$分别表示$x$和$z_0$的第$j$个分量。</p>
+<p>计算某个候选像素值的概率时，用$c\in\mathcal A$表示当前考察的值；对所有候选值进行归一化时，用$b\in\mathcal A$作为遍历这些取值的求和变量。</p>
+<p>原始图像VDM使用按坐标分解的解码分布：</p>
+<p>$p_\phi(x\mid z_0)&#x3D;\prod_{j&#x3D;1}^{D}p_\phi(x_j\mid z_{0,j}).$</p>
+<p>对于候选像素值$c$：</p>
+<p>$p_\phi(x_j&#x3D;c\mid z_{0,j})&#x3D;\dfrac{\exp\left[-\dfrac{(z_{0,j}-\alpha_0c)^2}{2\sigma_0^2}\right]}{\sum_{b\in\mathcal A}\exp\left[-\dfrac{(z_{0,j}-\alpha_0b)^2}{2\sigma_0^2}\right]}.$</p>
+<p>其中，$\exp$表示指数函数，$\sum$表示求和。</p>
+<p>该公式为每个候选像素值分配概率，并在全部合法取值上归一化，完成生成联合分布中的最后一项$p_\phi(x\mid z_0)$。</p>
+<h2 id="神经网络参数化哪些部分"><a href="#神经网络参数化哪些部分" class="headerlink" title="神经网络参数化哪些部分"></a>神经网络参数化哪些部分</h2><p>VDM需要学习的核心包括去噪网络和噪声日程网络。</p>
+<h3 id="噪声日程网络"><a href="#噪声日程网络" class="headerlink" title="噪声日程网络"></a>噪声日程网络</h3><p>日程描述时间与加噪系数之间的映射：</p>
+<p>$t\longmapsto(\alpha_t,\sigma_t).$</p>
+<p>VDM使用负对数信噪比参数化日程：</p>
+<p>$\gamma_\phi(t)&#x3D;-\log r(t).$</p>
+<p>根据$\gamma_\phi(t)$计算：</p>
+<p>$\sigma_t^2&#x3D;\dfrac{1}{1+\exp[-\gamma_\phi(t)]},\qquad\alpha_t^2&#x3D;1-\sigma_t^2.$</p>
+<p>采样公式中的$\sigma_t$与$\alpha_t$分别取上述平方值的正平方根。</p>
+<p>为了分别学习端点与中间形状，可以写成：</p>
+<p>$\gamma_\phi(t)&#x3D;\gamma_0+(\gamma_1-\gamma_0)\dfrac{h_\eta(t)-h_\eta(0)}{h_\eta(1)-h_\eta(0)}.$</p>
+<p>其中，$\gamma_0&#x3D;\gamma_\phi(0)$表示低噪声端的负对数信噪比，$\gamma_1&#x3D;\gamma_\phi(1)$表示高噪声端的负对数信噪比，二者满足$\gamma_0&lt;\gamma_1$。</p>
+<p>函数$h_\eta$是一个单调递增、输出为标量的网络，其参数$\eta$控制日程的中间形状。端点参数与形状参数合在一起，构成全部日程参数$\phi&#x3D;(\gamma_0,\gamma_1,\eta)$。</p>
+<p><strong>日程网络确定整个模型的加噪强度、反向转移系数、反向方差和训练权重。</strong></p>
+<h3 id="去噪网络"><a href="#去噪网络" class="headerlink" title="去噪网络"></a>去噪网络</h3><p>实际采用的网络输出是噪声预测：</p>
+<p>$\widehat\epsilon_\theta\left(z_t,\gamma_\phi(t)\right).$</p>
+<p>网络输入包括带噪图像$z_t$与表示当前噪声水平的标量$\gamma_\phi(t)$，输出是与图像同维度的$D$维向量。所有时间点共享参数$\theta$。</p>
+<p>通过噪声预测计算干净图像预测：</p>
+<p>$\widehat x_{\theta,\phi}(z_t,t)&#x3D;\dfrac{z_t-\sigma_t\widehat\epsilon_\theta(z_t,\gamma_\phi(t))}{\alpha_t}.$</p>
+<p>再将$\widehat x_{\theta,\phi}$代入$\mu_{\theta,\phi}$，得到完整的反向高斯转移。</p>
+<p>网络输出与生成分布的连接为：</p>
+<p>$\widehat\epsilon_\theta\longrightarrow\widehat x_{\theta,\phi}\longrightarrow\mu_{\theta,\phi}\longrightarrow p_{\theta,\phi}(z_s\mid z_t).$</p>
+<h3 id="参数与模型组成的对应关系"><a href="#参数与模型组成的对应关系" class="headerlink" title="参数与模型组成的对应关系"></a>参数与模型组成的对应关系</h3><p>在前向分布$q_\phi$中，日程参数$\phi$决定均值的缩放和噪声方差，从而确定各个时刻的加噪分布。生成起点的先验$p(z_1)$则采用固定的标准高斯分布。</p>
+<p>在反向转移$p_{\theta,\phi}(z_s\mid z_t)$中，两类参数共同发挥作用：去噪网络参数$\theta$决定网络给出的预测，日程参数$\phi$决定如何将预测转化为转移均值，以及该转移采用的方差。到达低噪声端后，解码分布$p_\phi(x\mid z_0)$由该端点的参数和前面给出的归一化公式计算。</p>
+<h2 id="训练目标与训练过程"><a href="#训练目标与训练过程" class="headerlink" title="训练目标与训练过程"></a>训练目标与训练过程</h2><h3 id="整体训练目标：负ELBO"><a href="#整体训练目标：负ELBO" class="headerlink" title="整体训练目标：负ELBO"></a>整体训练目标：负ELBO</h3><p>ELBO表示图像对数似然的变分下界，其定义为：</p>
+<p>$\operatorname{ELBO}(x)&#x3D;\mathbb E_{q_\phi(\mathbf z\mid x)}\left[\log\dfrac{p_{\theta,\phi}(x,\mathbf z)}{q_\phi(\mathbf z\mid x)}\right].$</p>
+<p>它满足：</p>
+<p>$\operatorname{ELBO}(x)\le\log p_{\theta,\phi}(x).$</p>
+<p>VDM通过最小化负ELBO训练生成模型。对有限步模型，总损失定义为：</p>
+<p>$\mathcal L_{\mathrm{total}}(x)&#x3D;-\operatorname{ELBO}(x)&#x3D;\mathcal L_{\mathrm{prior}}(x)+\mathcal L_{\mathrm{recon}}(x)+\mathcal L_T(x).$</p>
+<p>这三项对应同一个负ELBO的分解：</p>
+<p>先验损失$\mathcal L_{\mathrm{prior}}$约束高噪声端与生成先验之间的连接，计算方式是求这两个高斯分布之间的KL散度。重建损失$\mathcal L_{\mathrm{recon}}$约束低噪声端与观测图像之间的连接，计算时先抽取$z_0$，再求原图在解码分布下的负对数概率。扩散损失$\mathcal L_T$则约束中间各步反向转移，最终可以写成带权重的去噪误差。</p>
+<p>以下各项均依赖当前模型参数，为简洁省略参数自变量。</p>
+<h3 id="先验损失：连接生成起点"><a href="#先验损失：连接生成起点" class="headerlink" title="先验损失：连接生成起点"></a>先验损失：连接生成起点</h3><p>先验损失为：</p>
+<p>$\mathcal L_{\mathrm{prior}}(x)&#x3D;D_{\mathrm{KL}}\left(q_\phi(z_1\mid x),\Vert,p(z_1)\right).$</p>
+<p>其中，$D_{\mathrm{KL}}$表示KL散度，衡量两个分布之间的差异。</p>
+<p>代入高斯分布后，得到解析表达式：</p>
+<p>$\mathcal L_{\mathrm{prior}}(x)&#x3D;\dfrac12\left[\alpha_1^2|x|_2^2+D\left(\sigma_1^2-1-\log\sigma_1^2\right)\right].$</p>
+<p>其中，$|\cdot|_2^2$表示所有坐标的平方和。</p>
+<p><strong>含义：</strong>推动训练图像经过前向加噪后，在高噪声端与生成起点的标准高斯分布匹配。</p>
+<p><strong>计算：</strong>读取图像$x$，计算日程终点的$\alpha_1,\sigma_1$，直接代入公式。</p>
+<h3 id="重建损失：连接生成终点与观测图像"><a href="#重建损失：连接生成终点与观测图像" class="headerlink" title="重建损失：连接生成终点与观测图像"></a>重建损失：连接生成终点与观测图像</h3><p>重建损失为：</p>
+<p>$\mathcal L_{\mathrm{recon}}(x)&#x3D;\mathbb E_{q_\phi(z_0\mid x)}[-\log p_\phi(x\mid z_0)].$</p>
+<p>计算时，抽取低噪声端的标准高斯噪声$\epsilon_0$，并构造$z_0$：</p>
+<p>$\epsilon_0\sim\mathcal N(0,I),\qquad z_0&#x3D;\alpha_0x+\sigma_0\epsilon_0.$</p>
+<p>一次采样给出的损失估计为：</p>
+<p>$\widehat{\mathcal L}<em>{\mathrm{recon}}(x)&#x3D;-\sum</em>{j&#x3D;1}^{D}\log p_\phi(x_j\mid z_{0,j}).$</p>
+<p>其中，损失上的帽子表示随机采样得到的估计量。每个条件概率通过“末端解码：将连续潜变量转换为离散像素”一节的解码公式计算。</p>
+<p><strong>含义：</strong>给定低噪声潜变量$z_0$，解码分布应为原始图像中的实际像素值分配较高概率。</p>
+<p><strong>计算：</strong>采样$z_0$，逐坐标计算真实像素值的负对数概率，然后求和。</p>
+<h3 id="扩散损失：学习中间各步反向转移"><a href="#扩散损失：学习中间各步反向转移" class="headerlink" title="扩散损失：学习中间各步反向转移"></a>扩散损失：学习中间各步反向转移</h3><p>有限步扩散损失为：</p>
+<p>$\mathcal L_T(x)&#x3D;\sum_{i&#x3D;1}^{T}\mathbb E_{q_\phi(z_{t_i}\mid x)}D_{\mathrm{KL}}\left(q_\phi(z_{t_{i-1}}\mid z_{t_i},x),\Vert,p_{\theta,\phi}(z_{t_{i-1}}\mid z_{t_i})\right).$</p>
+<p>每一项对应生成链中的一个反向转移：</p>
+<ul>
+<li><p>$q_\phi(z_{t_{i-1}}\mid z_{t_i},x)$提供已知原图时的训练参照。</p>
+</li>
+<li><p>$p_{\theta,\phi}(z_{t_{i-1}}\mid z_{t_i})$是模型需要学好的反向转移。</p>
+</li>
+<li><p>KL散度衡量二者之间的差异。</p>
+</li>
+</ul>
+<p>对相邻时刻$s&#x3D;t_{i-1},t&#x3D;t_i$，两个高斯分布具有相同方差。代入均值与方差后：</p>
+<p>$D_{\mathrm{KL}}\left(q_\phi(z_s\mid z_t,x),\Vert,p_{\theta,\phi}(z_s\mid z_t)\right)&#x3D;\dfrac{|\mu_q(z_t,x;s,t)-\mu_{\theta,\phi}(z_t;s,t)|<em>2^2}{2\tau</em>{s,t}^2}.$</p>
+<p>进一步化简为：</p>
+<p>$D_{\mathrm{KL}}\left(q_\phi(z_s\mid z_t,x),\Vert,p_{\theta,\phi}(z_s\mid z_t)\right)&#x3D;\dfrac12[r(s)-r(t)]|x-\widehat x_{\theta,\phi}(z_t,t)|_2^2.$</p>
+<p><strong>含义：</strong>概率分布之间的匹配转换为带权重的干净图像预测误差。降低去噪误差，就能改善各步反向转移的匹配。</p>
+<h3 id="连续时间扩散损失"><a href="#连续时间扩散损失" class="headerlink" title="连续时间扩散损失"></a>连续时间扩散损失</h3><p>将时间网格不断细化，有限步扩散损失$\mathcal L_T$的连续时间极限记为$\mathcal L_\infty$。采用噪声预测参数化后：</p>
+<p>$\mathcal L_\infty(x)&#x3D;\mathbb E_{t\sim\mathcal U(0,1),,\epsilon\sim\mathcal N(0,I)}\left[\dfrac12\gamma_\phi’(t)\left|\epsilon-\widehat\epsilon_\theta(z_t,\gamma_\phi(t))\right|_2^2\right].$</p>
+<p>这里，$\mathcal U(0,1)$表示时间区间上的均匀分布，因此$t$从该区间均匀抽取。再抽取标准高斯噪声$\epsilon$，构造本次训练输入$z_t&#x3D;\alpha_tx+\sigma_t\epsilon$；同一个$\epsilon$也作为噪声预测的监督目标。</p>
+<p>日程对时间的导数记为$\gamma_\phi’(t)&#x3D;d\gamma_\phi(t)&#x2F;dt$。公式中的$\gamma_\phi’(t)&#x2F;2$是由变分目标确定的训练权重，用来对当前噪声水平下的预测误差加权。</p>
+<p>连续时间训练使用$\mathcal L_\infty$接替总损失中的$\mathcal L_T$。每次抽取时间和噪声，即可计算一次随机损失估计：</p>
+<p>$\ell_{\mathrm{diff}}&#x3D;\dfrac12\gamma_\phi’(t)\left|\epsilon-\widehat\epsilon_\theta(z_t,\gamma_\phi(t))\right|_2^2.$</p>
+<p>其中，$\ell_{\mathrm{diff}}$是针对一次$x,t,\epsilon$抽样得到的标量。</p>
+<h3 id="不同参数的训练目标"><a href="#不同参数的训练目标" class="headerlink" title="不同参数的训练目标"></a>不同参数的训练目标</h3><p>去噪网络参数$\theta$通过最小化平均负ELBO来学习，使各步反向转移更好地匹配训练参照。日程端点$\gamma_0,\gamma_1$同样通过最小化平均负ELBO来学习，用于调整完整的噪声范围，以及低噪声端与数据、高噪声端与先验之间的连接。</p>
+<p>日程形状参数$\eta$的目标是最小化$\mathbb E[\ell_{\mathrm{diff}}^2]$，即随机扩散损失估计的二阶矩。这个目标用于降低损失估计的方差，提高训练效率。</p>
+<p>上述二阶矩目标中的期望覆盖训练图像、时间和高斯噪声。</p>
+<p>在连续时间下，固定端点与按噪声水平定义的去噪函数后，中间日程形状控制训练样本在不同噪声水平上的分配。因此，VDM使用损失估计的二阶矩学习形状参数。</p>
+<h3 id="一次训练更新的计算流程"><a href="#一次训练更新的计算流程" class="headerlink" title="一次训练更新的计算流程"></a>一次训练更新的计算流程</h3><p><strong>步骤1：抽取训练图像。</strong></p>
+<p>从数据集中取图像$x$。</p>
+<p><strong>步骤2：抽取时间和噪声。</strong></p>
+<p>$t\sim\mathcal U(0,1),\qquad\epsilon,\epsilon_0\sim\mathcal N(0,I).$</p>
+<p>两份噪声独立抽取，分别用于中间时刻的扩散损失和低噪声端的重建损失。</p>
+<p><strong>步骤3：计算日程。</strong></p>
+<p>计算时间$0,t,1$处的信号系数、噪声标准差，以及日程导数$\gamma_\phi’(t)$。</p>
+<p><strong>步骤4：构造训练潜变量。</strong></p>
+<p>$z_t&#x3D;\alpha_tx+\sigma_t\epsilon,\qquad z_0&#x3D;\alpha_0x+\sigma_0\epsilon_0.$</p>
+<p><strong>步骤5：运行去噪网络。</strong></p>
+<p>$\widehat\epsilon_\theta(z_t,\gamma_\phi(t)).$</p>
+<p><strong>步骤6：计算总损失估计。</strong></p>
+<p>$\widehat{\mathcal L}<em>{\mathrm{total}}(x)&#x3D;\mathcal L</em>{\mathrm{prior}}(x)-\log p_\phi(x\mid z_0)+\ell_{\mathrm{diff}}.$</p>
+<p><strong>步骤7：反向传播并更新参数。</strong></p>
+<ul>
+<li><p>对一个批次的总损失取平均，计算对$\theta,\gamma_0,\gamma_1$的梯度并更新。</p>
+</li>
+<li><p>对每个样本的$\ell_{\mathrm{diff}}^2$取批平均，计算对$\eta$的梯度并更新。</p>
+</li>
+</ul>
+<p>去噪网络参数$\theta$通过扩散损失接受训练信号；日程端点通过完整负ELBO接受训练信号；日程形状通过二阶矩目标接受训练信号。</p>
+<h2 id="训练完成后的图像生成"><a href="#训练完成后的图像生成" class="headerlink" title="训练完成后的图像生成"></a>训练完成后的图像生成</h2><h3 id="固定参数并选定采样网格"><a href="#固定参数并选定采样网格" class="headerlink" title="固定参数并选定采样网格"></a>固定参数并选定采样网格</h3><p>固定训练好的$\theta$和$\phi$，选定采样步数$T$，使用时间点：</p>
+<p>$t_i&#x3D;\dfrac{i}{T},\qquad i&#x3D;0,\ldots,T.$</p>
+<p>连续时间训练得到的模型，通过这条有限步反向链执行采样。</p>
+<h3 id="从先验抽取初始状态"><a href="#从先验抽取初始状态" class="headerlink" title="从先验抽取初始状态"></a>从先验抽取初始状态</h3><p>$z_1\sim\mathcal N(0,I).$</p>
+<h3 id="逐步执行反向转移"><a href="#逐步执行反向转移" class="headerlink" title="逐步执行反向转移"></a>逐步执行反向转移</h3><p>依次执行$i&#x3D;T,T-1,\ldots,1$。在每一步中，令：</p>
+<p>$t&#x3D;t_i,\qquad s&#x3D;t_{i-1}.$</p>
+<p>已知当前状态$z_t$，按以下顺序计算。</p>
+<p><strong>步骤1：计算当前转移所需的日程系数。</strong></p>
+<p>根据日程得到$\alpha_s,\sigma_s,\alpha_t,\sigma_t$，再计算：</p>
+<p>$a_{t\mid s}&#x3D;\dfrac{\alpha_t}{\alpha_s},\qquad v_{t\mid s}&#x3D;\sigma_t^2-a_{t\mid s}^2\sigma_s^2.$</p>
+<p><strong>步骤2：运行噪声预测网络。</strong></p>
+<p>$\widehat\epsilon_\theta(z_t,\gamma_\phi(t)).$</p>
+<p><strong>步骤3：计算干净图像预测。</strong></p>
+<p>$\widehat x_{\theta,\phi}(z_t,t)&#x3D;\dfrac{z_t-\sigma_t\widehat\epsilon_\theta(z_t,\gamma_\phi(t))}{\alpha_t}.$</p>
+<p><strong>步骤4：计算反向转移均值与方差。</strong></p>
+<p>$\mu_{\theta,\phi}(z_t;s,t)&#x3D;\dfrac{a_{t\mid s}\sigma_s^2}{\sigma_t^2}z_t+\dfrac{\alpha_sv_{t\mid s}}{\sigma_t^2}\widehat x_{\theta,\phi}(z_t,t).$</p>
+<p>$\tau_{s,t}^2&#x3D;\dfrac{\sigma_s^2v_{t\mid s}}{\sigma_t^2}.$</p>
+<p><strong>步骤5：采样下一状态。</strong></p>
+<p>$\xi_i\sim\mathcal N(0,I).$</p>
+<p>$z_s&#x3D;\mu_{\theta,\phi}(z_t;s,t)+\tau_{s,t}\xi_i.$</p>
+<p>其中，$\xi_i$是当前步骤中新抽取的独立标准高斯噪声，$\tau_{s,t}$是转移方差的正平方根。</p>
+<p>执行完全部反向转移后，得到低噪声潜变量$z_0$。</p>
+<h3 id="解码并输出图像"><a href="#解码并输出图像" class="headerlink" title="解码并输出图像"></a>解码并输出图像</h3><p>对每个坐标$j&#x3D;1,\ldots,D$，使用“末端解码：将连续潜变量转换为离散像素”一节的解码公式计算候选像素概率，然后抽样：</p>
+<p>$x_j\sim p_\phi(x_j\mid z_{0,j}).$</p>
+<p>将生成的各个$x_j$按照原始空间位置与颜色通道排列，得到最终图像$x$。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>
