@@ -1,0 +1,350 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读LangFlow [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读LangFlow</h1>
+			<h2 id="LangFlow"><a href="#LangFlow" class="headerlink" title="LangFlow"></a>LangFlow</h2><h3 id="模型处理的对象"><a href="#模型处理的对象" class="headerlink" title="模型处理的对象"></a>模型处理的对象</h3><p>数据是离散token序列$\mathbf x&#x3D;(x^{(1)},\ldots,x^{(L)})$，$L$是序列长度，$x^{(i)}\in{1,\ldots,V}$是第$i$个位置的token，$V$是词表大小。词表通过一个可学习的嵌入矩阵$\mathbf E\in\mathbb R^{V\times D}$映射到连续空间，$D$是嵌入维度，论文取768；记$\mathbf e_k$为$\mathbf E$的第$k$行，即token $k$的嵌入向量。</p>
+<p>一个序列的干净嵌入是$\mathbf z&#x3D;(\mathbf e_{x^{(1)}},\ldots,\mathbf e_{x^{(L)}})\in\mathbb R^{L\times D}$，它构成生成模型的目标分布。论文在定理里写$\mathbf E^\top\mathbf x$，那里的$\mathbf x$指序列的one-hot编码，$\mathbf E^\top\mathbf x$与这里的$\mathbf z$是同一个对象。</p>
+<p>模型输出$\widehat{\mathbf x}_\theta(\mathbf z_\gamma,\gamma)\in\mathbb R^{L\times V}$，其第$(i,k)$项近似$\Pr(x^{(i)}&#x3D;k\mid\mathbf z_\gamma)$，即在给定带噪嵌入下第$i$个位置是第$k$类token的后验概率。输出形式与离散扩散和自回归语言模型一致，因此网络结构可以与MDLM、Duo完全共用。</p>
+<h3 id="γ-path：把时间轴换写成噪声比"><a href="#γ-path：把时间轴换写成噪声比" class="headerlink" title="γ-path：把时间轴换写成噪声比"></a>γ-path：把时间轴换写成噪声比</h3><p>Flow Matching的标准形式是仿射高斯路径$z_t&#x3D;\alpha_t z+\sigma_t\epsilon$，$\epsilon\sim\mathcal N(\mathbf 0,\mathbf I)$，其中$\alpha_t$从0升到1，$\sigma_t$从1降到0。问题在于目标和动力学都被绑定在这套具体调度上。</p>
+<p>论文引入对数噪声信号比$\gamma_t&#x3D;\log(\sigma_t^2&#x2F;\alpha_t^2)$。在通常情形下$\dot\alpha_t&gt;0$、$\dot\sigma_t&lt;0$，所以$\gamma_t$严格单调递减，并在$t\in[0,1]$与$\gamma\in\mathbb R\cup{\pm\infty}$之间建立双射。由于$\alpha_0&#x3D;0$、$\sigma_1&#x3D;0$，两端点分别对应纯噪声（$t&#x3D;0$、$\gamma&#x3D;+\infty$）和干净数据（$t&#x3D;1$、$\gamma&#x3D;-\infty$）。换元之后边缘分布保持不变，训练目标只相差一个雅可比因子$|\dot\gamma_t|$。</p>
+<p>在方差保持路径$\alpha_\gamma^2+\sigma_\gamma^2&#x3D;1$的约束下，路径可以直接写成$\gamma$的函数：</p>
+<p>$\mathbf z_\gamma&#x3D;\alpha_\gamma\mathbf z+\sigma_\gamma\epsilon,\qquad\epsilon\sim\mathcal N(\mathbf 0,\mathbf I)$。</p>
+<p>其中</p>
+<p>$\sigma_\gamma^2&#x3D;\operatorname{sigmoid}(\gamma),\qquad\alpha_\gamma^2&#x3D;1-\sigma_\gamma^2&#x3D;\operatorname{sigmoid}(-\gamma)$。</p>
+<p>这个$\gamma$路径称为VP路径。信噪比在$\gamma$坐标下有闭式：$\text{SNR}&#x3D;\alpha_\gamma^2&#x2F;\sigma_\gamma^2&#x3D;e^{-\gamma}$。论文全程用$\gamma$作为时间条件变量，而不是$t$。</p>
+<h3 id="隐变量链与训练目标"><a href="#隐变量链与训练目标" class="headerlink" title="隐变量链与训练目标"></a>隐变量链与训练目标</h3><p>沿$\gamma$路径，隐变量链是$\mathbf x\to\mathbf z\to\mathbf z_\gamma$。给定带噪状态$\mathbf z_\gamma$，token序列的条件分布由终点后验$p(\mathbf x\mid\mathbf z_\gamma)$给出。模型用逐位置因子化的方式逼近这个后验：定义变分族$q_\theta(\mathbf x\mid\mathbf z_\gamma,\gamma)&#x3D;\prod_{i&#x3D;1}^L q_\theta^{(i)}(x^{(i)}\mid\mathbf z_\gamma,\gamma)$，每个因子由模型预测参数化，即$q_\theta^{(i)}(x^{(i)}&#x3D;k\mid\mathbf z_\gamma,\gamma)&#x3D;\hat x_\theta^{(i,k)}(\mathbf z_\gamma,\gamma)$。</p>
+<p>训练目标定义为</p>
+<p>$\mathcal L_{\mathrm{CE}}(\theta)&#x3D;\mathbb E_{\gamma\sim\pi}[\ell_{\mathrm{CE}}(\gamma)]$。</p>
+<p>其中</p>
+<p>$\ell_{\mathrm{CE}}(\gamma)&#x3D;\mathbb E\left[-\frac1L\sum_{i&#x3D;1}^L\log\hat x_\theta^{(i,x^{(i)})}(\mathbf z_\gamma,\gamma)\right]$。</p>
+<p>$\pi(\gamma)$是噪声采样分布，它的具体形式由后面的信息均匀原则确定。</p>
+<p>这个目标与KL散度只差一个加性常数：</p>
+<p>$\mathbb E\left[-\log\hat x_\theta^{(i,x^{(i)})}(\mathbf z_\gamma,\gamma)\mid\mathbf z_\gamma\right]&#x3D;\mathcal D_{\mathrm{KL}}\left(P(x^{(i)}\mid\mathbf z_\gamma)|\widehat{\mathbf x}_\theta^{(i)}(\mathbf z_\gamma,\gamma)\right)+\mathcal H\left(x^{(i)}\mid\mathbf z_\gamma\right)$。</p>
+<p>这里$P(x^{(i)}\mid\mathbf z_\gamma)$是真实后验，$\mathcal H(x^{(i)}\mid\mathbf z_\gamma)$是后验熵。由于熵项与模型参数无关，逐位置因子化预测目标的唯一最优解是$\widehat{\mathbf x}_\theta^{(i)}&#x3D;P(x^{(i)}\mid\mathbf z_\gamma)$，即训练在收敛意义上做的是后验匹配。</p>
+<p>由预测概率可以确定性地还原连续去噪器：</p>
+<p>$\widehat{\mathbf z}<em>\theta^{(i)}(\mathbf z_\gamma,\gamma)&#x3D;\sum</em>{k&#x3D;1}^V\hat x_\theta^{(i,k)}(\mathbf z_\gamma,\gamma),\mathbf e_k&#x3D;\mathbf E^\top\widehat{\mathbf x}_\theta^{(i)}(\mathbf z_\gamma,\gamma)$。</p>
+<p>这是整个模型的关键接口：模型在token空间被优化，连续去噪器由概率向量加权得到，无需额外训练。</p>
+<h3 id="速度场与去噪器"><a href="#速度场与去噪器" class="headerlink" title="速度场与去噪器"></a>速度场与去噪器</h3><p>Flow Matching学习速度场$\mathbf u_t(\mathbf z_t)$，通过常微分方程$\mathrm d\mathbf z_t&#x3D;\mathbf u_t(\mathbf z_t),\mathrm dt$把先验$p_{\mathrm{prior}}&#x3D;\mathcal N(\mathbf 0,\mathbf I)$搬运到数据分布。边缘速度场由条件速度场边缘化得到，$\mathbf u_t(\mathbf z_t)&#x3D;\mathbb E[\mathbf u_t(\mathbf z_t\mid\mathbf z)\mid\mathbf z_t]$。仿射路径对应的条件速度场是</p>
+<p>$\mathbf u_t(\mathbf z_t\mid\mathbf z)&#x3D;\dot\sigma_t\frac{\mathbf z_t-\alpha_t\mathbf z}{\sigma_t}+\dot\alpha_t\mathbf z$。</p>
+<p>真实的边缘速度场无法解析计算，实践中用神经网络$\mathbf v_\theta(\mathbf z_t,t)$近似，并用条件流匹配目标训练：$\mathcal L_{\mathrm{FM}}(\theta)&#x3D;\int_0^1\mathbb E[|\mathbf v_\theta(\mathbf z_t,t)-\mathbf u_t(\mathbf z_t)|^2],\mathrm dt$，它与条件版本只差一个与$\theta$无关的常数。</p>
+<p>因为$\mathbf u_t(\mathbf z_t\mid\mathbf z)$关于$\mathbf z$是线性的，速度网络可以等价地用去噪器参数化：$\mathbf v_\theta(\mathbf z_t,t)&#x3D;\mathbf u_t(\mathbf z_t\mid\widehat{\mathbf z}_\theta(\mathbf z_t,t))$。</p>
+<p>在$\gamma$坐标下这个关系写成</p>
+<p>$\mathbf v_\theta(\mathbf z_\gamma,\gamma)&#x3D;\frac{\dot\sigma_\gamma}{\sigma_\gamma}\mathbf z_\gamma+\frac{\dot\alpha_\gamma\sigma_\gamma-\alpha_\gamma\dot\sigma_\gamma}{\sigma_\gamma}\widehat{\mathbf z}_\theta(\mathbf z_\gamma,\gamma)$。</p>
+<p>进一步化简为</p>
+<p>$\mathbf v_\theta(\mathbf z_\gamma,\gamma)&#x3D;\frac{\dot\sigma_\gamma}{\sigma_\gamma}\mathbf z_\gamma-\frac{\alpha_\gamma}{2}\widehat{\mathbf z}_\theta(\mathbf z_\gamma,\gamma)$。</p>
+<p>化简的依据是：$\gamma&#x3D;\log(\sigma_\gamma^2&#x2F;\alpha_\gamma^2)$两边对$\gamma$求导给出$1&#x3D;2\dot\sigma_\gamma&#x2F;\sigma_\gamma-2\dot\alpha_\gamma&#x2F;\alpha_\gamma$，代入即可得到$(\dot\alpha_\gamma\sigma_\gamma-\alpha_\gamma\dot\sigma_\gamma)&#x2F;\sigma_\gamma&#x3D;-\alpha_\gamma&#x2F;2$。这里的点号是$\gamma$方向的导数，与Flow Matching预备知识中$t$方向的导数相对应。</p>
+<h3 id="conclusion"><a href="#conclusion" class="headerlink" title="conclusion"></a>conclusion</h3><p>这里对上述提到的数学模型做一个整体性的回顾，总结</p>
+<ol>
+<li>符号空间与观测数据：观测是离散的token序列$\mathbf x$，符号空间是词表上的概率单纯形，每个位置取一个$K$维概率向量。生成目标不是token本身而是嵌入序列$\mathbf z$。这一模块负责把离散观测映射到连续空间，并定义”数据分布”的含义：$p_{\mathrm{data}}$是干净嵌入序列$\mathbf z$在训练语料上的经验分布。</li>
+<li>前向加噪过程$q$：加噪过程是$\gamma$路径上的仿射高斯扰动$\mathbf z_\gamma&#x3D;\alpha_\gamma\mathbf z+\sigma_\gamma\epsilon$。$\gamma$由外部给定的分布$\pi(\gamma)$采样，从$\gamma&#x3D;+\infty$（纯噪声）到$\gamma&#x3D;-\infty$（干净数据）单向递减。这一模块提供训练时的输入分布，以及似然评估时需要的前向分布$q_a(\mathbf z_a\mid\mathbf x)&#x3D;\mathcal N(\alpha_a\mathbf E^\top\mathbf x,\sigma_a^2\mathbf I)$，后者扮演变分推断里的编码器。</li>
+<li>反向去噪过程$p_\theta$：反向过程是确定性的概率流常微分方程$\mathrm d\mathbf z_\gamma&#x3D;\mathbf v_\theta(\mathbf z_\gamma,\gamma),\mathrm d\gamma$，速度场由上一节的去噪器关系给出。终端$\gamma&#x3D;a$处的状态$\mathbf z_a$再经一次前向得到token概率分布$P_\theta(\mathbf x\mid\mathbf z_a)&#x3D;\prod_{i&#x3D;1}^L\hat x_\theta^{(i,x^{(i)})}(\mathbf z_a,a)$，扮演解码器。</li>
+<li>联合分布与边缘似然：生成模型定义了一个联合分布：先从$p_b(\mathbf z_b;\theta)&#x3D;\mathcal N(\mathbf 0,\sigma_b^2\mathbf I)$采最噪状态$\mathbf z_b$，沿ODE解到最干净的连续状态$\mathbf z_a$，再按$P_\theta(\mathbf x\mid\mathbf z_a)$离散化。因此$P_\theta(\mathbf x)&#x3D;\int p_a(\mathbf z_a;\theta)P_\theta(\mathbf x\mid\mathbf z_a),\mathrm d\mathbf z_a$，其中$p_a(\mathbf z_a;\theta)$是由生成ODE诱导出的$\gamma&#x3D;a$处的边缘分布，充当变分推断里的先验。</li>
+<li>变分目标：把$\mathbf z_a$当作离散数据$\mathbf x$的隐变量，就得到一个VAE式的下界。似然评估与训练共用同一条链：训练侧最小化交叉熵，评估侧沿同一条ODE轨迹积分得到对数似然的下界。</li>
+</ol>
+<p>四个模块的衔接点集中在两处。第一处是$(\mathbf z_\gamma,\gamma)\mapsto\widehat{\mathbf x}_\theta\mapsto\widehat{\mathbf z}_\theta$这条链，它把符号空间里的概率输出翻译成连续空间里的速度场；第二处是$\gamma$轴，它同时是前向加噪的时间坐标、反向去噪的积分变量、以及似然上界中的积分区间$[a,b]$。$\gamma$轴的选择因此不是超参数，而是连接全部模块的公共坐标。</p>
+<h2 id="网络参数化"><a href="#网络参数化" class="headerlink" title="网络参数化"></a>网络参数化</h2><p>网络$\theta$输出的就是词表上的后验分布$\widehat{\mathbf x}_\theta(\mathbf z_\gamma,\gamma)$，它是被直接参数化的唯一对象。嵌入矩阵$\mathbf E$也是可学习参数，与$\theta$联合优化。</p>
+<p>连续去噪器$\widehat{\mathbf z}_\theta$不是独立的可学习对象，而是由$\widehat{\mathbf x}_\theta$经嵌入期望确定性导出。速度场$\mathbf v_\theta$同样是导出量，由$\widehat{\mathbf z}_\theta$与调度$\alpha_\gamma,\sigma_\gamma$组合而成。</p>
+<p>前向加噪路径由$\alpha_\gamma,\sigma_\gamma$完全决定，它们是$\gamma$的闭式函数，不含可学习参数。噪声采样分布$\pi(\gamma)$的参数$P_\mu,P_\beta,H_{+\infty}$是可学习的，但它们属于调度器，不属于主网络，且与主网络之间用停止梯度隔离。</p>
+<h3 id="输入输出"><a href="#输入输出" class="headerlink" title="输入输出"></a>输入输出</h3><p>输入是带噪嵌入$\mathbf z_\gamma\in\mathbb R^{L\times D}$与标量时间条件$\gamma$，外加自条件输入$\mathbf z_{\mathrm{SC}}$。输出是$\widehat{\mathbf x}_\theta\in\mathbb R^{L\times V}$。</p>
+<p>网络结构是DiT风格的Transformer，12层、隐藏维度768、12个注意力头、约130M参数，配合旋转位置编码和时间条件的自适应LayerNorm。离散扩散基线（AR、SEDD、MDLM、UDLM、Duo）使用完全相同的骨干网络，唯一的差别在输入端是one-hot还是嵌入。</p>
+<h3 id="网络实现"><a href="#网络实现" class="headerlink" title="网络实现"></a>网络实现</h3><p>LangFlow使用的网络和常见的离散扩散基线模型相同，是DiT（12层注意力、12个头、隐藏维度768、128维时间嵌入，配合旋转位置编码，时间条件走自适应LayerNorm注入），在此基础上LangFlow进行了一些针对性的修改，主要有三处。</p>
+<h4 id="改动一：自条件输入的接入"><a href="#改动一：自条件输入的接入" class="headerlink" title="改动一：自条件输入的接入"></a>改动一：自条件输入的接入</h4><p><strong>为什么需要自条件</strong></p>
+<p>LangFlow的消融给出：关掉自条件，LM1B上的生成困惑度从92.3退化到154.2，困惑度从30.0退化到49.0。自条件在这套连续扩散里同时改善似然与样本质量，是连续扩散能追上离散扩散的关键组件，因此骨干上必须为它留出通路。</p>
+<p><strong>Plaid的原始做法</strong></p>
+<p>Plaid把去噪器重参数化为一个不动点递推$y_0:&#x3D;0$，$y_{i+1}:&#x3D;\widehat{\mathbf x}’_\theta(\mathbf z_t,y_i)$，网络因此取两个输入。训练时随机展开这个递推，展开到$y_1$的概率是0.75，展开到$y_2$时把$y_1$、噪声调度与嵌入的梯度截断；评估时固定展开到$y_2$；采样时不在每一步从头解不动点，而是把上一步的预测直接当作下一步的第二个输入。</p>
+<p><strong>为什么还要再改</strong></p>
+<p>LangFlow与MDLM、Duo共享DiT骨干，这套骨干没有为第二个输入预留通道。自条件输入因此通过一个线性投影$W_{\mathrm{SC}}$加到主输入上，同时保留一条零初始化的$W_{\mathrm{in}}\mathbf z_\gamma$支路：</p>
+<p>$\mathbf z_\gamma\leftarrow\mathbf z_\gamma+W_{\mathrm{in}}\mathbf z_\gamma+W_{\mathrm{SC}}\mathbf z_{\mathrm{SC}}$。</p>
+<p>$W_{\mathrm{in}}$与$W_{\mathrm{SC}}$都零初始化，因此训练开始时这一步是恒等作用，网络的行为与未接入自条件时完全一致，新增机制不扰动初始化，也不占用额外容量。</p>
+<p><strong>为什么自条件输入是$\widehat{\mathbf z}$而不是$\widehat{\mathbf x}$</strong></p>
+<p>LangFlow的网络输出是词表上的概率分布，而递推变量需要”干净状态”的连续表示。$\widehat{\mathbf z}_\theta&#x3D;\mathbf E^\top\widehat{\mathbf x}_\theta$正是这个概率分布对应的干净嵌入期望，与ODE采样中使用的去噪器是同一个量，所以递推变量直接复用它，不需要额外定义。</p>
+<h3 id="改动二：嵌入的尺度"><a href="#改动二：嵌入的尺度" class="headerlink" title="改动二：嵌入的尺度"></a>改动二：嵌入的尺度</h3><p><strong>嵌入在扩散语言模型里的特殊地位</strong></p>
+<p>Plaid指出，扩散语言模型中的嵌入不是网络的第一层，不能当作普通参数看待：嵌入之间的距离决定了token在反向过程中被区分开的先后，距离远的token更早可分，距离近的只能等到低噪声阶段才可分。</p>
+<p><strong>为什么先归一化到单位球</strong></p>
+<p>早期连续扩散语言模型用L2重建式目标训练嵌入时会出现病态：把嵌入矩阵置零、去噪器输出置零，就得到损失为零的退化解。Plaid在讨论这一点时指出，先前工作靠手工指定嵌入、启发式正则或加约束来绕开这个问题，而Plaid自身的似然下界是关于嵌入的良定义目标，因此可以放开约束自由学习嵌入。LangFlow源码中被注释掉的段落把单位球限制归给Dieleman等与Gulrajani、Hashimoto的先前工作，给出的直接动机是自由嵌入会通过增大自身范数来压低损失，导致训练不稳、性能变差。</p>
+<p><strong>为什么再乘$\sqrt D$</strong></p>
+<p>VP路径的前提是$\alpha_\gamma^2+\sigma_\gamma^2&#x3D;1$，这句话说的是信号与噪声在每个维度上的方差相等。单位球嵌入的每维信号方差是$1&#x2F;D$，高斯噪声的每维方差是1，两者差$D$倍，VP名义成立而实际不成立。乘上$\sqrt D$之后每维信号方差变成1，与噪声对齐，VP才真正成立。</p>
+<p><strong>这同时省掉了显式预条件</strong></p>
+<p>Plaid的骨干在喂入Transformer之前要把$\mathbf z_t$乘一个随噪声变化的因子，使每个输入维度接近单位方差。LangFlow的源码注释给出了两种约定的等价关系：单位球嵌入下的预条件因子是$\sqrt{\alpha_\gamma^2&#x2F;D+\sigma_\gamma^2}$，而在缩放后的约定下</p>
+<p>$\frac{\alpha_\gamma\mathbf n+\sigma_\gamma\epsilon}{\sqrt{\alpha_\gamma^2&#x2F;D+\sigma_\gamma^2}}&#x3D;\alpha_{\gamma’}\sqrt D,\mathbf n+\sigma_{\gamma’}\epsilon$，</p>
+<p>其中$\sigma_{\gamma’}&#x2F;\alpha_{\gamma’}&#x3D;\sqrt D,\sigma_\gamma&#x2F;\alpha_\gamma$，等价于$\gamma’&#x3D;\gamma+\log D$。也就是说，这一预条件只是把时间条件整体平移一个常数，可以被网络的时间嵌入吸收掉，因此不必单独实现。这一段推演写在arXiv的LaTeX源码里，没有出现在渲染出的论文正文中。</p>
+<h3 id="改动三：逐位置偏置"><a href="#改动三：逐位置偏置" class="headerlink" title="改动三：逐位置偏置"></a>改动三：逐位置偏置</h3><p><strong>为什么需要逐位置偏置</strong></p>
+<p>当网络的输出被解释为每个位置的后验时，最优的logits是$\log q(x^{(i)}\mid\mathbf z_t)$加一个常数，而这一项可以分解</p>
+<p>$\log q(x^{(i)}\mid\mathbf z_t)&#x3D;\log q(\mathbf z_t^{(i)}\mid x^{(i)})+\log q(x^{(i)}\mid\mathbf z_{\ne i}^{(t)})+\text{const}$。</p>
+<p>第一项只依赖当前状态与候选token，不含位置之间的关系，可以闭式算出；第二项才是需要网络承担的部分。Plaid的做法是把第一项作为闭式高斯对数密度算出来直接加到输出上，网络只需估计第二项。LangFlow沿用这个做法，在$\gamma$路径上这一项是</p>
+<p>$\log p(\mathbf z_\gamma^{(i)}\mid x^{(i)})&#x3D;-\frac{|\mathbf z_\gamma^{(i)}-\alpha_\gamma\mathbf e_{x^{(i)}}|^2}{2\sigma_\gamma^2}&#x3D;\frac{\alpha_\gamma}{\sigma_\gamma^2}\mathbf e_{x^{(i)}}^\top\mathbf z_\gamma^{(i)}+\text{const}$，</p>
+<p>被以系数$r$加到该位置的预测logits上。</p>
+<p><strong>为什么$r$要退火</strong></p>
+<p>Plaid的经验是”在前5000步线性退火这个先验有帮助”，LangFlow沿用同样的做法：$r$在前5000次迭代从0线性升到1，之后固定。这个闭式项随噪声水平强烈变化，若在训练一开始就全额加进随机初始化的logits，logit的尺度会被解析项主导，早期梯度的信号配比失衡；退火给网络留出先建立自身输出尺度的空间。</p>
+<p><strong>与损失几何的一致性</strong></p>
+<p>系数$\alpha_\gamma&#x2F;\sigma_\gamma^2$在$\sigma_\gamma$趋近于0时急剧增大，也就是在干净端增强，此时该项退化为按嵌入空间距离择近的分类器。这与前面观察到的”损失在低噪声端$t\in[0.2,1.0]$上几乎为零”在方向上一致。</p>
+<h2 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h2><h3 id="训练算法"><a href="#训练算法" class="headerlink" title="训练算法"></a>训练算法</h3><p>一次训练迭代的完整流程是：</p>
+<ol>
+<li>采样真实序列$\mathbf x\sim p_{\mathrm{data}}$，计算干净嵌入$\mathbf z&#x3D;(\mathbf e_{x^{(1)}},\ldots,\mathbf e_{x^{(L)}})$。</li>
+<li>用低差异采样器取$q&#x3D;\operatorname{clip}(\operatorname{Uniform}(0,1),10^{-5},1-10^{-5})$。</li>
+<li>由逆变换采样得到噪声水平$\gamma&#x3D;\operatorname{stopgrad}(P_\mu-P_\beta\log(-\log q))$。</li>
+<li>计算调度量$\alpha_\gamma&#x3D;\sqrt{\operatorname{sigmoid}(-\gamma)}$、$\sigma_\gamma&#x3D;\sqrt{\operatorname{sigmoid}(\gamma)}$。</li>
+<li>采样带噪嵌入$\mathbf z_\gamma\sim\mathcal N(\alpha_\gamma\mathbf z,\sigma_\gamma^2\mathbf I)$。</li>
+<li>以概率$p_{\mathrm{SC}}$决定是否走自条件分支：走分支时先做一次自条件输入为$\mathbf 0$的前向，得到$\widehat{\mathbf x}$，再计算$\widehat{\mathbf z}^{(i)}&#x3D;\mathbf E^\top\widehat{\mathbf x}^{(i)}$并对其停止梯度；不走分支时直接置$\widehat{\mathbf z}&#x3D;\mathbf 0$。</li>
+<li>以$\widehat{\mathbf z}$作为自条件输入做正式前向，得到$\widehat{\mathbf x}&#x3D;\widehat{\mathbf x}_\theta(\mathbf z_\gamma,\gamma)$。</li>
+<li>计算交叉熵$\mathcal L_{\mathrm{CE}}&#x3D;-\frac1L\sum_{i&#x3D;1}^L\log\hat x^{(i,x^{(i)})}$。</li>
+<li>计算调度拟合损失$\mathcal L_{\mathrm{Scheduler}}&#x3D;(\operatorname{stopgrad}(\mathcal L_{\mathrm{CE}})-H_\gamma)^2$，其中$H_\gamma&#x3D;H_{+\infty}\cdot\exp(-\exp(-(\gamma-P_\mu)&#x2F;P_\beta))$。</li>
+<li>在$\mathcal L_{\mathrm{CE}}+\mathcal L_{\mathrm{Scheduler}}$上做一步优化。</li>
+</ol>
+<p>两个损失共用一次前向，但梯度被两条停止梯度分开：交叉熵只更新$\theta$与$\mathbf E$，调度损失只更新$H_{+\infty},P_\mu,P_\beta$，而$\gamma$本身在第3步就已经停止梯度，因此调度器不会通过改变采样点来影响主模型。</p>
+<h2 id="生成"><a href="#生成" class="headerlink" title="生成"></a>生成</h2><h3 id="采样算法"><a href="#采样算法" class="headerlink" title="采样算法"></a>采样算法</h3><p>ODE采样在有限区间$[a,b]$上进行，而不是整条扩展实轴。$N$步采样把$\gamma_0$放在$b$、$\gamma_N$放在$a$，中间点由预定的离散化给出。初始状态$\mathbf z_{\gamma_0}\sim\mathcal N(\mathbf 0,\sigma_b^2\mathbf I)$。完整流程是：</p>
+<ol>
+<li>对$k&#x3D;0,\ldots,N$构造网格$q&#x3D;\operatorname{clip}(1-k&#x2F;N,10^{-5},1-10^{-5})$，$\gamma_k&#x3D;P_\mu-P_\beta\log(-\log q)$，$\alpha_k&#x3D;\sqrt{\operatorname{sigmoid}(-\gamma_k)}$，$\sigma_k&#x3D;\sqrt{\operatorname{sigmoid}(\gamma_k)}$。</li>
+<li>采样$\mathbf z_0\sim\mathcal N(\mathbf 0,\sigma_0^2\mathbf I)$，置$\widehat{\mathbf z}&#x3D;\mathbf 0$。</li>
+<li>对$k&#x3D;0,\ldots,N-1$，前向得到$\widehat{\mathbf x}&#x3D;\widehat{\mathbf x}_\theta(\mathbf z_k,\gamma_k)$（自条件输入为$\widehat{\mathbf z}$），更新$\widehat{\mathbf z}^{(i)}&#x3D;\mathbf E^\top\widehat{\mathbf x}^{(i)}$，然后做Euler更新</li>
+</ol>
+<p>$\mathbf z_{k+1}&#x3D;\sigma_{k+1}\left(\frac{\mathbf z_k}{\sigma_k}+\left(\frac{\alpha_{k+1}}{\sigma_{k+1}}-\frac{\alpha_k}{\sigma_k}\right)\widehat{\mathbf z}\right)$。</p>
+<ol start="4">
+<li>再做一次前向得到$\widehat{\mathbf x}&#x3D;\widehat{\mathbf x}_\theta(\mathbf z_N,\gamma_N)$，取$x^{(i)}&#x3D;\arg\max\widehat{\mathbf x}^{(i)}$返回序列。</li>
+</ol>
+<p>因为$N$次Euler步各做一次去噪器前向，最后的读出再加一次，NFE $&#x3D;N+1$。NFE $&#x3D;180$对应$N&#x3D;179$，NFE $&#x3D;16$对应$N&#x3D;15$。自条件在采样时复用上一步的预测，不额外增加NFE。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

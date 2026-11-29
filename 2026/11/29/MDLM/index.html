@@ -1,0 +1,385 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读MDLM [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读MDLM</h1>
+			<h2 id="MDLM"><a href="#MDLM" class="headerlink" title="MDLM"></a>MDLM</h2><h3 id="数据表示"><a href="#数据表示" class="headerlink" title="数据表示"></a>数据表示</h3><p>数据是离散token序列$x^{1:L}$，$L$是序列长度即token个数，$x^\ell\in\mathcal V$是第$\ell$个token。单个token用$K$维one-hot向量表示，$K$是词表大小，$\mathcal V&#x3D;{v\in{0,1}^K:\sum_{k&#x3D;1}^K v_k&#x3D;1}$是所有合法one-hot向量的集合，$v_k&#x3D;1$表示取第$k$类。词表最后一类保留为特殊掩码类<code>[MASK]</code>，记作$m\in\mathcal V$，即$m_K&#x3D;1$。</p>
+<p>这里的掩码使前向过程可以连续地把信息从$x$里抹掉。</p>
+<h3 id="隐变量链与变分下界"><a href="#隐变量链与变分下界" class="headerlink" title="隐变量链与变分下界"></a>隐变量链与变分下界</h3><p>MDLM与VDM类似，也使用了隐变量链，并且变分下界展开项基本对应</p>
+<p>前向加噪过程$q$从数据出发、沿连续时间$t\in[0,1]$增大方向生成越来越脏的隐变量序列$z_0,z_1,\ldots,z_1$，$z_t$是时间$t$的隐状态，$t&#x3D;0$对应干净数据、$t&#x3D;1$对应全部被掩码；这是已知过程，不含可学习参数。反向去噪过程$p_\theta$从时间$1$往$0$方向逐步把隐变量还原成数据，$\theta$是网络权重，这是唯一被学习的过程。观测层给出$z_0$与真实数据$x$的联系$p_\theta(x\mid z_0)$，真实数据本身的分布记作$q(x)$。</p>
+<p>把时间离散成$T$步后，三者的乘积给出联合分布：</p>
+<p>$p_\theta(x,z_{1:L})&#x3D;p_\theta(z_1)\cdot\prod_{t&#x3D;1}^T p_\theta(z_{t-1}\mid z_t)\cdot p_\theta(x\mid z_0)$。</p>
+<p>边缘似然是把所有隐变量积分掉：</p>
+<p>$p_\theta(x)&#x3D;\int p_\theta(x,z_{1:L}),dz_{1:L}$。</p>
+<p>因为$p_\theta$是$K$类离散分布的乘积，这个积分没有解析解，训练时需要变分方法。</p>
+<p>引入变分分布$q(z_t\mid x)$，即给定真实数据$x$时隐变量$z_t$的分布。对边缘似然取对数并做Jensen不等式：</p>
+<p>$\log p_\theta(x)\ge \mathbb E_{q(z_{1:L}\mid x)}\left[\log\frac{p_\theta(x,z_{1:L})}{q(z_{1:L}\mid x)}\right]&#x3D;\mathrm{ELBO}(\theta)$。</p>
+<p>负ELBO即要最小化的目标，由三项组成，其中$D_{\mathrm{KL}}$是Kullback-Leibler散度：</p>
+<p>$\mathcal L_{\mathrm{NELBO}}&#x3D;\mathbb E\left[ -\log p_\theta(x\mid z_0) +\sum_{t&#x3D;1}^T D_{\mathrm{KL}}\left(q(z_s\mid z_t,x)|p_\theta(z_s\mid z_t)\right) +D_{\mathrm{KL}}\left(q(z_1\mid x)|p_\theta(z_1)\right) \right]$。</p>
+<p>其中$s&#x3D;(t-1)&#x2F;T$是$t$的前一个时间步。三项分别对应模型的一个接口。重构项$-\log p_\theta(x\mid z_0)$考察观测层能否把$z_0$还原成$x$；扩散项考察反向过程$p_\theta(z_s\mid z_t)$与真实后验$q(z_s\mid z_t,x)$的差距；先验项考察反向链起点$p_\theta(z_1)$与前向终点$q(z_1\mid x)$的差距。</p>
+<p><strong>这三项是整个训练的骨架，后面所有化简都作用在扩散项上。</strong></p>
+<h3 id="前向加噪过程"><a href="#前向加噪过程" class="headerlink" title="前向加噪过程"></a>前向加噪过程</h3><p>前向过程的边缘分布由一个插值形式给出：</p>
+<p>$q(z_t\mid x)&#x3D;\mathrm{Cat}\left(z_t;\ \alpha_t x+(1-\alpha_t)\pi\right)$。</p>
+<p>这里$\mathrm{Cat}(z;\pi)$表示以概率向量$\pi$参数化的$K$类分类分布。$\alpha_t\in[0,1]$是噪声调度，严格递减，$\alpha_0&#x3D;1$、$\alpha_1&#x3D;0$，$t$越大$\alpha_t$越小，保留下来的信息越少。$\pi\in\Delta_K$是信息全部抹掉后信息均匀流向何处，$\Delta_K$是$K$维概率单纯形，一般情形下$\pi$可以是任意分布，掩码扩散中取$\pi&#x3D;m$。</p>
+<p>取$\pi&#x3D;m$时其含义是：每个位置独立地、以概率$1-\alpha_t$被替换成<code>[MASK]</code>，其余概率保留原token。一旦被掩码就永远保持掩码，因此$z_t^\ell\in{x^\ell,m}$，取值只有两种。</p>
+<p>条件转移由边缘一致性反推得到：</p>
+<p>$q(z_t\mid z_s)&#x3D;\mathrm{Cat}\left(z_t;\ \alpha_{t\mid s}z_s+(1-\alpha_{t\mid s})\pi\right),\qquad \alpha_{t\mid s}&#x3D;\frac{\alpha_t}{\alpha_s}$。</p>
+<p>其中$\alpha_{t\mid s}$是区间$s\to t$内保持原token的概率。</p>
+<p>反向后验需要$x$才能算出，训练时$x$已知。当$z_t\neq m$时$z_s$确定等于$z_t$：</p>
+<p>$q(z_s\mid z_t,x)&#x3D;\mathrm{Cat}(z_s;z_t)$。</p>
+<p>当$z_t&#x3D;m$时：</p>
+<p>$q(z_s\mid z_t,x)&#x3D;\mathrm{Cat}\left(z_s;\ \frac{(1-\alpha_s)m+(\alpha_s-\alpha_t)x}{1-\alpha_t}\right)$。</p>
+<p>后者的非零取值只有两个：</p>
+<p>$q(z_s&#x3D;x\mid z_t&#x3D;m,x)&#x3D;\frac{\alpha_s-\alpha_t}{1-\alpha_t},\qquad q(z_s&#x3D;m\mid z_t&#x3D;m,x)&#x3D;\frac{1-\alpha_s}{1-\alpha_t}$。</p>
+<p>直觉上，给定”现在被mask了”，它是在$s\to t$这段区间里才被mask的，$\alpha_s-\alpha_t$正是这段区间内的新mask比例。</p>
+<p>序列级前向在位置间独立，$q(z_t^{1:L}\mid x^{1:L})&#x3D;\prod_{\ell&#x3D;1}^L q(z_t^\ell\mid x^\ell)$；反向过程在给定$z_t^{1:L}$后也按token因子化，$p_\theta(z_s^{1:L}\mid z_t^{1:L})&#x3D;\prod_{\ell&#x3D;1}^L p_\theta(z_s^\ell\mid z_t^{1:L})$。</p>
+<h3 id="反向去噪过程"><a href="#反向去噪过程" class="headerlink" title="反向去噪过程"></a>反向去噪过程</h3><p>反向过程的最优形式就是真实后验，但真实后验条件在$x$上，需要引入去噪网络$x_\theta(z_t,t)$来估计被抹掉的内容，网络输出$x_\theta(z_t,t)\in\Delta_K$是$K$维概率向量。</p>
+<p>把真实后验中的$x$替换成$x_\theta(z_t,t)$即得反向过程。当$z_t\neq m$时：</p>
+<p>$p_\theta(z_s\mid z_t)&#x3D;\mathrm{Cat}(z_s;z_t)$。</p>
+<p>当$z_t&#x3D;m$时：</p>
+<p>$p_\theta(z_s\mid z_t)&#x3D;\mathrm{Cat}\left(z_s;\ \frac{(1-\alpha_s)m+(\alpha_s-\alpha_t)x_\theta(z_t,t)}{1-\alpha_t}\right)$。</p>
+<p>网络在整个反向过程里的角色，就是给后验分布提供一个$x$的估计。</p>
+<h2 id="网络参数化"><a href="#网络参数化" class="headerlink" title="网络参数化"></a>网络参数化</h2><p>网络中只有一个带参数的可学习对象$x_\theta(z_t,t)$，含义是给定带掩码的隐状态$z_t^{1:L}$和时间$t$，输出第$\ell$个位置的干净token是什么的概率分布。</p>
+<p>它是一个encoder-only双向Transformer，输入$z_t^{1:L}\in\mathbb R^{L\times K}$，输出$L$个$K$维概率向量。</p>
+<p>前向过程$q(z_t\mid x)$不学习，由$\alpha_t$和$m$完全确定。真实后验$q(z_s\mid z_t,x)$不学习，训练时用真实$x$直接算出，作为监督信号。噪声调度$\alpha_t$不学习，是手工设定的固定函数。先验$p_\theta(z_1)$不学习，固定为$\mathrm{Cat}(.;m)$。观测层$p_\theta(x\mid z_0)$也不学习，它由carry-over约束使其恒等于1（后面会详细介绍这个约束）。</p>
+<h3 id="SUBS"><a href="#SUBS" class="headerlink" title="SUBS"></a>SUBS</h3><p>网络输出被施加两条硬性替换规则，使$x_\theta$具备两个精确性质。这里$\langle\cdot,\cdot\rangle$是向量内积，两个one-hot之间取内积等于1当且仅当两者相等。</p>
+<p><strong>零掩码概率</strong>要求$\langle x_\theta(z_t,t),m\rangle&#x3D;0$。实现方式是把输出logits中对应<code>[MASK]</code>类的那一维置为$-\infty$，softmax后该类概率为0。</p>
+<p><strong>carry-over unmasking</strong>要求$z_t\neq m$时$x_\theta(z_t,t)&#x3D;z_t$。实现方式是对未被掩码的位置，直接把网络输出替换为该位置的输入token。</p>
+<p>这两条约束合称SUBS，即substitution-based parameterization，因为它们是对网络输出做的替换。两者都是对网络输出做硬替换而不是靠训练学出来的，因此不占用任何模型容量。</p>
+<p><strong>为什么需要零掩码概率</strong></p>
+<p>它首先编码了一个关于数据的事实。训练时作为标签的是干净token，$x^\ell$，真实文本里<code>[MASK]</code>从来不会作为标签出现，所以真值上恒有$\langle x,m\rangle&#x3D;0$。要求网络去预测一个不可能是答案的类别是纯粹的浪费。</p>
+<p>它直接决定采样时会不会吐出字面的<code>[MASK]</code>。反向过程在$z_t&#x3D;m$时给出</p>
+<p>$p_\theta(z_s^\ell&#x3D;m)&#x3D;\frac{(1-\alpha_s)+(\alpha_s-\alpha_t)\langle x_\theta,m\rangle}{1-\alpha_t}$。</p>
+<p>代入零掩码约束，这一项是$(1-\alpha_s)&#x2F;(1-\alpha_t)$，与真实后验$q(z_s&#x3D;m\mid z_t&#x3D;m,x)$完全一致，且与网络无关。在最后一步$s&#x3D;0$、$\alpha_0&#x3D;1$时它变成零，即所有仍被掩码的位置必然被解开。反之若不施加这条约束，最后一步保持掩码的概率恰好是$\langle x_\theta,m\rangle$；网络只要给<code>[MASK]</code>分配了哪怕百分之一的概率，生成的文本里就会有相应比例的位置是字面的<code>[MASK]</code>。</p>
+<p>它还让目标函数可以解析化简。扩散损失里涉及掩码概率的第二个对数项在$\langle x_\theta,m\rangle&#x3D;0$时整个消失，这就是化简链里的RB2。若只靠训练把这一项压到零，模型既要多花容量，梯度上又会多出一路噪声，化简链也就走不通。</p>
+<p><strong>为什么需要carry-over unmasking</strong></p>
+<p>它是Bayes最优的选择。真实后验在$z_t\neq m$时就是确定性的$\mathrm{Cat}(z_s;z_t)$，因为答案已经确定。反向过程若允许改写已解码位置，等于丢掉了已经知道的信息，同时使学到的核偏离真实后验。用一般形式$q(z_s\mid z_t,x&#x3D;x_\theta)$计算时，若$x_\theta$在已解码位置不等于$z_t$，后验就不再退化成点质量，而是一个由网络重新猜出来的分布。</p>
+<p>它让损失只作用在还需要工作的位置上。carry-over下未掩码位置满足$\langle x_\theta(z_t,t),x\rangle&#x3D;1$，对数项恒为零，梯度全部来自尚未解出的位置。这正是论文观察到训练NLL曲线方差远低于SEDD的来源，也是化简链里RB1能去掉指示项$\langle z_t,m\rangle$的前提。</p>
+<p>它是半自回归与缓存加速的前提。半自回归把已生成的前缀作为非掩码输入，只有carry-over才能保证它在新一轮的每一步都被原样复制，前缀因此是一个受保护的固定区。缓存加速同理：只有在已解码位置不会被改写时，才可能出现”这一步没有任何新位置被解开、于是$z_s&#x3D;z_t$、网络输出可以复用”的情况，从而跳过重复的前向计算。</p>
+<h3 id="网络的输入输出"><a href="#网络的输入输出" class="headerlink" title="网络的输入输出"></a>网络的输入输出</h3><p>输入张量是$z_t^{1:L}\in\mathbb R^{L\times K}$，可以是一one-hot也可以先做词嵌入。附加输入是时间$t$，通过时间嵌入注入；论文实测这一项影响极小，可以省略。输出张量是$L$个$\Delta_K$上的向量。参数量级上，LM1B实验为110M，OWT实验约170M。架构上采用Peebles与Xie的diffusion transformer配合rotary positional embeddings，实际实现沿用Lou等的Transformer配置，12层、hidden维度768、12个头。</p>
+<h2 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h2><h3 id="训练算法"><a href="#训练算法" class="headerlink" title="训练算法"></a>训练算法</h3><p>训练循环的每一步是：</p>
+<ol>
+<li>采样一条真实样本$x^{1:L}\sim q(x)$。</li>
+<li>采样一个时间$t\sim U[0,1]$。</li>
+<li>用前向过程造带掩码输入$z_t^\ell\sim\mathrm{Cat}(\cdot;\ \alpha_t x^\ell+(1-\alpha_t)m)$。</li>
+<li>计算网络前向$x_\theta(z_t^{1:L},t)$。</li>
+<li>对下式的梯度做一步下降：</li>
+</ol>
+<p>$\nabla_\theta\left[\frac{\alpha’<em>t}{1-\alpha_t}\sum</em>{\ell&#x3D;1}^L\log\langle x^\ell_\theta(z_t^{1:L},t),x^\ell\rangle\right]$。</p>
+<p>其中$\alpha’_t$是$\alpha_t$对时间的导数，$z_t^{1:L}$的生成完全由前向过程决定，$x_\theta$的输出只通过被掩码位置的交叉熵接收梯度。</p>
+<h3 id="损失函数的化简链"><a href="#损失函数的化简链" class="headerlink" title="损失函数的化简链"></a>损失函数的化简链</h3><p>负ELBO的三项各有不同命运。先验项$D_{\mathrm{KL}}(q(z_1\mid x)|p_\theta(z_1))$等于零，因为两者都等于$\mathrm{Cat}(.;m)$。重构项$-\log p_\theta(x\mid z_0)$等于零，因为carry-over使$x_\theta(x,0)&#x3D;x$，从而$p_\theta(x\mid x)&#x3D;1$。只有扩散项保留，它是唯一对$\theta$有梯度的项。</p>
+<p>扩散项的化简分四步。</p>
+<p>第一步，把KL按$z_t&#x3D;x$与$z_t&#x3D;m$两种情形展开。未掩码时$q(z_s\mid z_t&#x3D;x,x)&#x3D;p_\theta(z_s\mid z_t&#x3D;x)&#x3D;\mathrm{Cat}(z_s;x)$，KL恰为零；已掩码时经各分量概率的代入化简，得到未化简形式：</p>
+<p>$\mathcal L_{\mathrm{diff}}&#x3D;\mathbb E_q\left[\sum_{t&#x3D;1}^T\left{ \frac{\alpha_s-\alpha_t}{1-\alpha_t}\log\frac{\alpha_t\langle x_\theta,m\rangle+(1-\alpha_t)}{(1-\alpha_t)\langle x_\theta,x\rangle} +\frac{1-\alpha_s}{1-\alpha_t}\log\frac{(1-\alpha_s)(\alpha_t\langle x_\theta,m\rangle+1-\alpha_t)}{(1-\alpha_t)(\alpha_s\langle x_\theta,m\rangle+1-\alpha_s)} \right}\langle z_t,m\rangle\right]$。</p>
+<p>第二步是RB2，代入零掩码约束$\langle x_\theta,m\rangle&#x3D;0$。第一项化简为$-\log\langle x_\theta,x\rangle$，第二项化为$\log 1&#x3D;0$而整项消失：</p>
+<p>$\mathcal L_{\mathrm{RB2}}&#x3D;\mathbb E_q\left[\sum_{t&#x3D;1}^T\frac{\alpha_t-\alpha_s}{1-\alpha_t}\log\langle x_\theta(z_t,t),x\rangle\cdot\langle z_t,m\rangle\right]$。</p>
+<p>第三步是RB1。由carry-over，$z_t&#x3D;x$时$\log\langle x_\theta(z_t,t),x\rangle&#x3D;\log\langle x,x\rangle&#x3D;0$，指示项$\langle z_t,m\rangle$的作用已经包含在内，可以去掉：</p>
+<p>$\mathcal L_{\mathrm{NELBO}}&#x3D;\mathbb E_{q,t}\left[-\log p_\theta(x\mid z_0)+\sum_{t&#x3D;1}^T\frac{\alpha_t-\alpha_s}{1-\alpha_t}\log\langle x_\theta(z_t,t),x\rangle\right]$。</p>
+<p>第四步是连续时间极限。令$T\to\infty$，用$\lim_{T\to\infty}(\alpha_t-\alpha_s)&#x2F;T&#x3D;\alpha’_t$，离散求和变为积分：</p>
+<p>$\mathcal L^\infty_{\mathrm{NELBO}}&#x3D;\mathbb E_q\left[\int_0^1\frac{\alpha’_{t’}}{1-\alpha_t}\log\langle x_\theta(z_t,t),x\rangle,dt\right]$。</p>
+<p>序列版本把内积换成对$L$个位置求和：</p>
+<p>$\mathcal L^\infty_{\mathrm{NELBO}}&#x3D;\mathbb E_q\left[\int_0^1\frac{\alpha’<em>{t’}}{1-\alpha_t}\sum</em>{\ell&#x3D;1}^L\log\langle x^\ell_\theta(z_t^{1:L},t),x^\ell\rangle,dt\right]$。</p>
+<p>符号上，$\alpha’_t&lt;0$因为$\alpha_t$递减，$\log\langle x_\theta,x\rangle\le0$，两者相乘非负，所以损失非负。</p>
+<h3 id="损失函数的四层意义"><a href="#损失函数的四层意义" class="headerlink" title="损失函数的四层意义"></a>损失函数的四层意义</h3><p><strong>变分意义</strong> $\mathcal L^\infty_{\mathrm{NELBO}}$是$-\log p_\theta(x)$的上界，也就是$\log p_\theta(x)$的下界。最小化它等价于最大化边缘似然的对数，也就是最大化模型给真实文本的概率。</p>
+<p><strong>逐token意义</strong> 在时间$t$、给定带掩码上下文$z_t^{1:L}$后，模型对每个被掩码位置$\ell$预测其原始token$x^\ell$，损失就是该预测的交叉熵$\mathrm{CE}_\ell&#x3D;-\log\langle x^\ell_\theta(z_t^{1:L},t),x^\ell\rangle$。未被掩码的位置已经给出答案，贡献为零。所以每个训练步做的是在一个随机的掩码水平下完成一次MLM式完形填空。</p>
+<p><strong>混合意义</strong> 把掩码率写成时间的函数$p(t)&#x3D;1-\alpha_t$，则$dp&#x3D;-\alpha’_t,dt$。记$\mu(t)&#x3D;\mathbb E[-\log p_\theta(x^\ell\mid z_t)\mid z_t^\ell&#x3D;m]$，它是在掩码率$t$下的逐token交叉熵。代入序列版本有：</p>
+<p>$\mathbb E_{q(z_t\mid x)}\left[\sum_\ell\log\langle x^\ell_\theta,x^\ell\rangle\right]&#x3D;-L,p(t),\mu(t)$。</p>
+<p>因此：</p>
+<p>$\mathcal L^\infty_{\mathrm{NELBO}}&#x3D;\mathbb E\left[\int_0^1(-\alpha’<em>t)L,\mu(t)dt\right]&#x3D;L\cdot\mathbb E</em>{p\sim U[0,1]}[\mu(p)]$。</p>
+<p>即损失等于序列长度乘以在掩码率$p$上均匀分布的MLM损失。这直接给出MDLM与BERT的关系：BERT用固定15%掩码率，MDLM对所有掩码率取平均。</p>
+<p><strong>加权意义</strong> 权重$\frac{\alpha’_t}{1-\alpha_t}$乘上$dt$等于$dp$，所以换元到$p$之后权重恰好是均匀的$dp$。这个权重是把时间轴重新参数化为掩码率轴的雅可比因子，它让各掩码率按$p$的均匀分布加权，同时它的数值大小也决定梯度尺度，因此$\alpha_t$的选取会影响训练稳定性。论文实验用的是log-linear调度$\sigma(t)&#x3D;-\log(1-t)$即$\alpha_t&#x3D;1-t$，此时权重取正值就是$1&#x2F;t$，恰好是掩码率的倒数。</p>
+<h2 id="生成"><a href="#生成" class="headerlink" title="生成"></a>生成</h2><h3 id="采样算法"><a href="#采样算法" class="headerlink" title="采样算法"></a>采样算法</h3><p>训练完成后模型里只剩反向去噪过程是可执行的，生成任务是从$z_1$全掩码出发，反复执行反向链，最终到达$z_0$，$z_0$就是生成的文本。</p>
+<ol>
+<li>初始化$z^{1:L}$为全掩码，等价于先验$p_\theta(z_1)&#x3D;\mathrm{Cat}(.;m)$。</li>
+<li>时间从$1$递减到$0$，在每个时间步$t$令$s&#x3D;t-1&#x2F;T$，先做网络前向得到$x_\theta(z^{1:L},t)$。</li>
+<li>对每个位置$\ell$，若$z^\ell\neq m$则令$z_s^\ell&#x3D;z^\ell$，这由carry-over保证原样保留；否则从$p_\theta(z_s^\ell\mid z^{1:L})$采样。</li>
+<li>令$z\leftarrow z_s$，进入下一个时间步。</li>
+<li>全部时间步结束后输出$z^{1:L}$。</li>
+</ol>
+<h3 id="每一步的采样分布"><a href="#每一步的采样分布" class="headerlink" title="每一步的采样分布"></a>每一步的采样分布</h3><p>当$z^\ell&#x3D;m$时，采样分布来自反向过程：</p>
+<p>$p_\theta(z_s^\ell&#x3D;z)&#x3D;\frac{(1-\alpha_s)m+(\alpha_s-\alpha_t)x^\theta_\ell(z^{1:L},t)}{1-\alpha_t}$。</p>
+<p>这是一个只在${m,x^\ell}$两个值上有支撑的分类分布：</p>
+<p>$P(z_s^\ell&#x3D;m)&#x3D;\frac{1-\alpha_s}{1-\alpha_t},\qquad P(z_s^\ell&#x3D;x^\ell)&#x3D;\frac{(\alpha_s-\alpha_t)\langle x^\theta_\ell(z^{1:L},t),x^\ell\rangle}{1-\alpha_t}$。</p>
+<p>保持掩码的概率$(1-\alpha_s)&#x2F;(1-\alpha_t)$完全由调度决定，与网络无关；被解开时写入哪个token则由网络的预测分布$x_\theta$决定。网络置信度高时质量集中在argmax上，置信度低时质量摊到多个候选上，因此低置信度的位置更可能写出一个不好的token，而不会因为过度自信写入错误答案。</p>
+<p>被解开的概率$\frac{\alpha_s-\alpha_t}{1-\alpha_t}$在早期步接近零、在最后一步接近一，因此早期步几乎不解掩码，后期步几乎全部解开。在最后一步$s&#x3D;0$时保持掩码的概率为零，所有位置必然被解码，输出中不会出现残留的<code>[MASK]</code>。</p>
+<h3 id="半自回归生成"><a href="#半自回归生成" class="headerlink" title="半自回归生成"></a>半自回归生成</h3><p>标准采样只能在预先给定的$L$个位置上生成，要继续往后生成$L’$个token可以做如下处理，$L’$是新增token的个数。</p>
+<ol>
+<li>取已生成序列的最后$L-L’$个token作为前缀。</li>
+<li>把$z^{L-L’:L}$的初值设为该前缀，而不是掩码。</li>
+<li>正常执行反向采样，carry-over约束保证前缀在每一步都被原样复制，不被改写。</li>
+<li>输出已有$L$个token与新生成的$L’$个token的拼接。</li>
+<li>重复上述过程即可无限延展。</li>
+</ol>
+<p>关键在于carry-over约束，它让非掩码位置成为一个受保护的固定区，前缀因此能在新一轮生成中稳定保留。</p>
+<p><em>实测生成2048个token，用GPT-2评估生成困惑度，SSD-LM为35.43、每条序列耗时2473.9秒，MDLM为27.18、每条序列耗时89.3秒，质量更好且快约25到30倍。</em></p>
+<h3 id="关于生成质量"><a href="#关于生成质量" class="headerlink" title="关于生成质量"></a>关于生成质量</h3><p>回到负ELBO，训练时最小化的正是扩散项$D_{\mathrm{KL}}(q(z_s\mid z_t,x)|p_\theta(z_s\mid z_t))$，它意味着学到的反向过程$p_\theta(z_s\mid z_t)$逼近前向过程的真实后验$q(z_s\mid z_t,x)$。真实后验就是给定当前带掩码状态、把时间退回一步的正确答案。因此采样时每一步执行的都是近似正确的逆过程，而ELBO的紧度决定了生成样本的似然质量。训练目标与生成过程之间的这根链条是整个模型自洽性的来源。</p>
+<h2 id="一些补充知识"><a href="#一些补充知识" class="headerlink" title="一些补充知识"></a>一些补充知识</h2><h3 id="Cat"><a href="#Cat" class="headerlink" title="Cat"></a>Cat</h3><p>Cat是categorical的缩写，即分类分布。$\mathrm{Cat}(z;\pi)$读作”$z$服从一个以概率向量$\pi$为参数的分类分布”，形式化地$P_{z\sim\mathrm{Cat}(\pi)}(z&#x3D;v)&#x3D;\pi_v$对每个$v\in\mathcal V$成立。</p>
+<p><strong>论文中的三种用法</strong> 一是插值扩散的一般形式$\mathrm{Cat}(z_t;\alpha_t x+(1-\alpha_t)\pi)$。二是退化分布$\mathrm{Cat}(z_s;z_t)$，它表示概率全部集中在$z_t$上即$P(z_s&#x3D;z_t)&#x3D;1$，是单点分布而不是普通的$K$类分布；这里$z_t$本身就是一个one-hot向量，直接充当概率向量用。三是掩码特化$\mathrm{Cat}(z_t;\alpha_t x+(1-\alpha_t)m)$。</p>
+<p><strong>一个具体例子</strong> 设$K&#x3D;3$，词表是${\texttt{A},\texttt{B},\texttt{[MASK]}}$，$m&#x3D;(0,0,1)^\top$，数据token是$\texttt{B}$即$x&#x3D;(0,1,0)^\top$，取$\alpha_t&#x3D;0.7$。此时：</p>
+<p>$\alpha_t x+(1-\alpha_t)m&#x3D;0.7\cdot(0,1,0)^\top+0.3\cdot(0,0,1)^\top&#x3D;(0,\ 0.7,\ 0.3)^\top$。</p>
+<p>于是$z_t$以0.7的概率是$\texttt{B}$、0.3的概率是<code>[MASK]</code>、以0的概率是$\texttt{A}$。这就是整个前向过程的全部内容。</p>
+<p><strong>结合one-hot理解</strong> 在D3PM里前向过程被写成矩阵连乘$q(z_t\mid x)&#x3D;\mathrm{Cat}(z_t;\bar Q_tx)&#x3D;\mathrm{Cat}(z_t;Q_tQ_{t-1}\cdots Q_1x)$，其中$Q_t$是$K$维转移矩阵、$\bar Q_t&#x3D;Q_tQ_{t-1}\cdots Q_1$是它们的连乘。这里$x$必须是$K$维列向量才能让$Q_t$左乘它，而$Q_tx$的每一行是转移概率，本身就是合法的概率向量。one-hot表示让整个离散扩散可以写成$\mathbb R^K$上的线性代数。更进一步，one-hot让概率混合变成向量的凸组合，$\alpha_t x+(1-\alpha_t)\pi$的左边是以概率$\alpha_t$取$x$指示的类，右边是以概率$1-\alpha_t$取$\pi$指示的类。</p>
+<h3 id="MDLM与DDPM的关系"><a href="#MDLM与DDPM的关系" class="headerlink" title="MDLM与DDPM的关系"></a>MDLM与DDPM的关系</h3><p>MDLM与DDPM的骨架同构，因为两者共用同一个变分扩散模板，都是隐变量模型加ELBO最大化，都用”前向破坏、反向复原”来构造似然。差异集中在状态空间与前向核、反向分布族与参数化、网络输出与损失这三处。</p>
+<h4 id="前向核的差别"><a href="#前向核的差别" class="headerlink" title="前向核的差别"></a>前向核的差别</h4><p>DDPM的状态是连续向量$z_t\in\mathbb R^d$，$d$是数据维度，前向核是高斯加噪$q(z_t\mid x)&#x3D;\mathcal N(\sqrt{\bar\alpha_t}x,(1-\bar\alpha_t)I)$，$\mathcal N$表示高斯分布。它的噪声是一个独立加性变量$\epsilon\in\mathbb R^d$，破坏方式是扰动，每个维度每步都被加一点噪声；干净信号始终残留，$z_t$里始终含$\sqrt{\bar\alpha_t}x$；$t&#x3D;1$时分布是高斯，不塌缩。</p>
+<p>MDLM的状态是离散的$z_t^\ell\in{x^\ell,m}$，前向核是掩码替换$q(z_t\mid x)&#x3D;\mathrm{Cat}(\cdot;\alpha_t x+(1-\alpha_t)m)$。它没有独立的噪声变量，噪声就是把token替换成<code>[MASK]</code>，破坏方式是擦除，每个位置以概率$1-\alpha_t$被整个抹掉；干净信号不残留，被掩码位置的干净token完全消失；$t&#x3D;1$时精确塌缩到$\mathrm{Cat}(.;m)$。</p>
+<p>这一条导致后面全部分歧。因为干净信号不残留，MDLM的反向过程必须从零预测内容，而DDPM的反向过程可以逐步修正。</p>
+<p>一个精确的记号对应是：MDLM的$\alpha_t$对应DDPM的$\bar\alpha_t&#x3D;\prod_{s\le t}\alpha_s$，即累积保留系数。MDLM直接使用累计未掩码概率这个量，DDPM使用逐步$\alpha_s$的连乘。</p>
+<h4 id="反向分布与网络输出的差别"><a href="#反向分布与网络输出的差别" class="headerlink" title="反向分布与网络输出的差别"></a>反向分布与网络输出的差别</h4><p>DDPM的反向核是$p_\theta(z_s\mid z_t)&#x3D;\mathcal N(\mu_\theta(z_t,t),\sigma_t^2I)$，$\mu_\theta$是网络给出的均值、$\sigma_t^2$是固定方差，方差取自前向后验$\tilde\beta_t$。网络输出是$\epsilon_\theta(z_t,t)\in\mathbb R^d$，语义是”噪声是什么”。</p>
+<p>MDLM的反向核是分类分布$p_\theta(z_s\mid z_t)&#x3D;q(z_s\mid z_t,x&#x3D;x_\theta(z_t,t))$，方差由后验结构隐式确定，支撑集只有${m,x^\ell}$两个点。网络输出是$x_\theta(z_t,t)\in\Delta_K$，语义是”被遮住的内容是什么”。</p>
+<p>DDPM的反向核是单峰高斯，天然无法表达token级的多模态不确定性；MDLM的反向核是分类分布，天然携带这种不确定性。</p>
+<h4 id="损失化简是同一个机制"><a href="#损失化简是同一个机制" class="headerlink" title="损失化简是同一个机制"></a>损失化简是同一个机制</h4><p>两者都从同一个KL出发，都用固定反向方差这一招把它化简，但化简出来的东西不同。</p>
+<p>DDPM的扩散项是$D_{\mathrm{KL}}(\mathcal N(\mu_q,\tilde\beta_tI)|\mathcal N(\mu_\theta,\tilde\beta_tI))$。方差固定使KL变成两个均值之差的平方，化简为L2噪声预测损失：</p>
+<p>$L_{\mathrm{simple}}&#x3D;\mathbb E_{t,x_0,\epsilon}\left[\left|\epsilon-\epsilon_\theta(\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon,t)\right|^2\right]$。</p>
+<p>MDLM的扩散项是$D_{\mathrm{KL}}(q(z_s\mid z_t,x)|p_\theta(z_s\mid z_t))$。两侧都是只有${m,x}$两个支撑点的分类分布，KL退化成一个对数比值；再用吸收态结构与SUBS的两条约束把该比值里剩余的掩码概率项解析归零，化简为加权交叉熵，即前面训练一节给出的连续时间目标。</p>
+<p><strong>DDPM的L2和MDLM的加权CE是同一个技巧在两种状态空间上的两个实例</strong>，都是把反向方差固定住、让KL塌缩成一个简单散度。差别在于DDPM的化简靠高斯的解析性质，MDLM的化简靠吸收态这个离散结构。如果把MDLM换成一般的离散噪声过程，例如uniform noise，就拿不到这个简化，这也是D3PM的目标函数比MDLM复杂得多的原因。</p>
+<h4 id="其它差别"><a href="#其它差别" class="headerlink" title="其它差别"></a>其它差别</h4><p><strong>噪声调度的作用</strong> DDPM里$\alpha_t$的形状是核心工程问题，linear与cosine的选择会显著影响质量。MDLM里负ELBO对$\alpha_t$的函数形式不变，做换元$\gamma&#x3D;\log(1-\alpha_t)$即可看出损失只依赖诱导变量$\gamma$，实测四种调度的每比特困惑度都是3.30，只有方差不同，log-linear方差最小。这个差别有来源，DDPM的损失是L2，其权重依赖$\alpha_t$的具体形状；MDLM的权重$\frac{\alpha’_t}{1-\alpha_t}dt$恰好是换到掩码率坐标时的雅可比，换完之后自动变成均匀的$dp$。</p>
+<p><strong>长度</strong> DDPM是固定维度，MDLM天然变长，靠半自回归处理。</p>
+<p><strong>加速方式</strong> DDPM用DDIM做确定性与跳步，MDLM用缓存跳步，机制不同但目标一致。</p>
+<p><strong>与encoder-only模型的关系</strong> DDPM没有直接对应，MDLM有，因为它的目标就是掩码率上的MLM混合，所以BERT直接获得生成能力。</p>
+<p><strong>采样</strong> DDPM每步是$z_{t-1}&#x3D;\frac{1}{\sqrt{\alpha_t}}\left(z_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(z_t,t)\right)+\sigma_t\epsilon$，MDLM每步是按置信度解掩码并保留其余位置。</p>
+<h4 id="谱系"><a href="#谱系" class="headerlink" title="谱系"></a>谱系</h4><p>Sohl-Dickstein等的score matching工作给出了连续版本的框架，Ho等由此发展出DDPM。离散方向的对应工作则是Austin等的D3PM，它给出一般转移矩阵$Q_t$与通用目标；Lou等的SEDD在D3PM之上引入CTMC理论与concrete score；MDLM是D3PM的吸收态特例，取$Q_{t\mid s}&#x3D;\alpha_{t\mid s}I+(1-\alpha_{t\mid s})\mathbf 1m^\top$即得，并在吸收态上把目标函数化简到MLM混合这个最朴素的形式，同时补齐工程实现。</p>
+<p>论文自己的说法是masked diffusion是D3PM的严格子集，且实现细节对最终性能贡献最大——把公认表现差的D3PM用同样配方重写，困惑度从76.9降到接近最好水平。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

@@ -141,7 +141,64 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
-    <div class="recent-post-item" data-href="/2026/11/22/From-ddpm-to-vae-and-vdm/">
+    <div class="recent-post-item" data-href="/2026/11/29/LangFlow/">
+
+      <div class="item-title">论文精读LangFlow</div>
+      
+      <time datetime="2026-11-28T23:00:12.000Z">
+        2026-11-29
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>LangFlow模型处理的对象数据是离散token序列$\mathbf x&amp;#x3D;(x^{(1)},\ldots,x^{(L)})$，$L$是序列长度，$x^{(i)}\in{1,\ldots,V}$是第$i$个位置的token，$V$是词表大小。词表通过一个可学习的嵌入矩阵$\mathbf E\in\mathbb R^{V\times D}$映射到连续空间，$D$是嵌入维度，论文取768；记$\mathbf e_k$为$\mathbf E$的第$k$行，即token $k$的嵌入向量。 一个序列的干净嵌入是$\mathbf z&amp;#x3D;(\mat...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/29/MDLM/">
+
+      <div class="item-title">论文精读MDLM</div>
+      
+      <time datetime="2026-11-28T23:00:12.000Z">
+        2026-11-29
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>MDLM数据表示数据是离散token序列$x^{1:L}$，$L$是序列长度即token个数，$x^\ell\in\mathcal V$是第$\ell$个token。单个token用$K$维one-hot向量表示，$K$是词表大小，$\mathcal V&amp;#x3D;{v\in{0,1}^K:\sum_{k&amp;#x3D;1}^K v_k&amp;#x3D;1}$是所有合法one-hot向量的集合，$v_k&amp;#x3D;1$表示取第$k$类。词表最后一类保留为特殊掩码类[MASK]，记作$m\in\mathcal V$，即$m_K&amp;#x3D;1$。 这里的掩码使前向过程...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/22/2026/ELF/">
+
+      <div class="item-title">ELF</div>
+      
+      <time datetime="2026-11-22T08:45:50.000Z">
+        2026-11-22
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>ELFELF的整体数学模型，是在连续空间中生成文本表示，再将最终表示转换成token。 定义如下基本符号： $\mathbf s&amp;#x3D;(s_1,\ldots,s_L)$：一条真实文本的token序列。 $L$：序列长度。 $\mathcal V$：词表，每个$s_i\in\mathcal V$。 $E$：将文本编码成连续表示的编码器，包含表示归一化。 $\mathbf x&amp;#x3D;E(\mathbf s)\in\mathbb R^{L\times d}$：真实文本对应的干净表示。 $d$：每个位置的表示维度。 $\mathbf z_t\in\ma...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/22/2026/From-ddpm-to-vae-and-vdm/">
 
       <div class="item-title">From ddpm to vae and vdm</div>
       
@@ -160,7 +217,7 @@
 
     
     
-    <div class="recent-post-item" data-href="/2026/11/22/Plaid/">
+    <div class="recent-post-item" data-href="/2026/11/22/2026/Plaid/">
 
       <div class="item-title">Plaid</div>
       
@@ -179,7 +236,7 @@
 
     
     
-    <div class="recent-post-item" data-href="/2026/11/22/VDM/">
+    <div class="recent-post-item" data-href="/2026/11/22/2026/VDM/">
 
       <div class="item-title">VDM</div>
       
@@ -198,7 +255,7 @@
 
     
     
-    <div class="recent-post-item" data-href="/2026/11/15/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBLafa/">
+    <div class="recent-post-item" data-href="/2026/11/15/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBLafa/">
 
       <div class="item-title">论文精读Lafa</div>
       
@@ -217,7 +274,7 @@
 
     
     
-    <div class="recent-post-item" data-href="/2026/11/14/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBSoft-MTP/">
+    <div class="recent-post-item" data-href="/2026/11/14/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBSoft-MTP/">
 
       <div class="item-title">论文精读Soft-MTP</div>
       
@@ -273,68 +330,11 @@
     </div>
 
     
-    
-    <div class="recent-post-item" data-href="/2026/10/18/2026/CME296-Lecture2/">
-
-      <div class="item-title">CME296-Lecture2</div>
-      
-      <time datetime="2026-10-18T05:06:04.000Z">
-        2026-10-18
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>Generation Paradigm (Score Match)MotivationScore Match is a new way to make generation paradigm different from diffusion Goal: to sample a new img from the distribution of data set $p_{data}$ a common strategy: sample from an easy distribution and recover the img that we want to ...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/10/11/2026/CME296-Lecture1/">
-
-      <div class="item-title">CME296-Lecture1</div>
-      
-      <time datetime="2026-10-11T07:53:34.000Z">
-        2026-10-11
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>Introductiongoal of this class: to understand how this image generation models work and what makes them work so well understand paradigm behind how we generate images learn how image generation models are trained &amp;amp; used constitute of this class: these things are belong to gen...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/09/23/2026/%E8%8B%B1%E8%AF%AD%E5%8F%A3%E8%AF%91/">
-
-      <div class="item-title">英语口译</div>
-      
-      <time datetime="2026-09-23T05:27:36.000Z">
-        2026-09-23
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>大四秋季学期选修英语口译时的课程记录 lesson1口译的类型 旅游口译 会议口译 商务口译 法庭口译 外交口译 按照口译的工作方式 交替传译 consecutive interpreting 领导讲话 停顿 翻译员翻译 重复该过程 同声传译 simultaneous interpreting 在听到源语言语句中的第二个词开始时 就翻译第一个词 基本同步 视译 sight interpreting 看到一个材料（稿子 大纲 主题 或多或少的文字信息） 进行翻译 耳语式传译 whispered interpreting 同声传译的一种 多人会议只有一个非母...</p>
-      </div>
-      
-
-    </div>
-
-    
   </div>
   
 
   <div id="recent-posts-paginator">
-    <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/10/">10</a><a class="extend next" rel="next" href="/page/3/"> </a>
+    <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/">11</a><a class="extend next" rel="next" href="/page/3/"> </a>
   </div>
 
  </div>
@@ -723,7 +723,7 @@
 </aside>
 
 <!-- <div id="paginator"> -->
-<!--   <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/10/">10</a><a class="extend next" rel="next" href="/page/3/"> </a> -->
+<!--   <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/">11</a><a class="extend next" rel="next" href="/page/3/"> </a> -->
 <!-- </div> -->
 
     <script type="text/x-mathjax-config">
