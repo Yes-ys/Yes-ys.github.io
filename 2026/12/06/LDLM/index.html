@@ -1,0 +1,343 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读LDLM [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读LDLM</h1>
+			<h2 id="LDLM"><a href="#LDLM" class="headerlink" title="LDLM"></a>LDLM</h2><p>潜在扩散语言模型LDLM的核心贡献包括潜在编码器、扩散模型、解码器联合训练，让去噪目标直接塑造潜在空间，并给出让这种联合训练生效的四项配方。</p>
+<p><strong>它把”文本→潜在表示→扩散去噪→解码回文本”这条链路上的四个可训练模块放进同一个目标$L&#x3D;L_{\mathrm{diff}}+L_h+L_w$里联合优化，其中$L_h$与$L_{\mathrm{diff}}$的梯度都会到达潜在编码器$E_z^\theta$，因此潜在空间的几何结构由去噪目标直接决定。</strong></p>
+<h3 id="两段式编码"><a href="#两段式编码" class="headerlink" title="两段式编码"></a>两段式编码</h3><p>数据是定长的离散token序列$w&#x3D;(w_1,\dots,w_n)\in\mathcal V^n$，$n$是序列长度，$\mathcal V$是词表，$w_i$是第$i$个位置的token。高斯扩散定义在连续变量上，所以模型先把$w$映射到连续潜在表示，再在潜在空间里做扩散，最后把潜在表示解码回token。</p>
+<p>第一段用冻结的预训练token编码器$E_h$（GPT-2 small）提取上下文化的隐状态：</p>
+<p>$h&#x3D;E_h(w)$。</p>
+<p>$h\in\mathbb R^{n\times d_h}$，$d_h$是GPT-2的隐藏维度768，论文取倒数第三层的输出，并用数据集统计量把每个维度归一化到零均值、单位方差。</p>
+<p>第二段用可训练的潜在编码器$E_z^\theta$把$h$重塑到扩散潜在空间：</p>
+<p>$z_0&#x3D;E_z^\theta(h)$。</p>
+<p>$z_0\in\mathbb R^{n\times d}$，$d$是潜在维度，论文取768，潜在向量的个数等于序列长度$n$。$E_h$提供序列级的上下文信息，$E_z^\theta$负责把这个表示变成既可解码又适合扩散的形状。论文正文里这两个模块写作$\mathcal E_{\mathbf h}$与$\mathcal E_{\mathbf z}^{\theta}$，这里简写为$E_h$与$E_z^\theta$。</p>
+<h3 id="潜在空间里的连续扩散"><a href="#潜在空间里的连续扩散" class="headerlink" title="潜在空间里的连续扩散"></a>潜在空间里的连续扩散</h3><p>扩散过程作用在$z_0$上，$z_0$可以看作从潜在数据分布$p_{\mathrm{data}}$里采出的干净样本，$p_{\mathrm{data}}$是$E_z^\theta(E_h(w))$在$w$遍历语料时诱导出的分布。前向过程沿时间$t\in[0,1]$加高斯噪声：</p>
+<p>$z_t&#x3D;\sqrt{\bar\alpha_t},z_0+\sqrt{1-\bar\alpha_t},\epsilon,\qquad t\sim U[0,1],\ \epsilon\sim\mathcal N(0,I)$。</p>
+<p>$t&#x3D;0$对应干净潜在表示，$t&#x3D;1$对应纯噪声。$\bar\alpha_t$是噪声调度，随$t$单调递减，$\bar\alpha_0&#x3D;1$、$\bar\alpha_1&#x3D;0$；$I$是单位矩阵，$\mathcal N(0,I)$是标准多元高斯分布，$U[0,1]$是$[0,1]$上的均匀分布。论文采用COSMOS的tangent噪声调度，$d&#x3D;3$。</p>
+<p>反向过程由去噪网络$\hat z_\theta(z_t,t)$给出，它从带噪观测$z_t$预测干净潜在表示$z_0$，训练目标是：</p>
+<p>$L_{\mathrm{diff}}&#x3D;\mathbb E_{z_0,t,\epsilon}\left[\left|\hat z_\theta(z_t,t)-z_0\right|^2\right]$。</p>
+<p>这是$z_0$-prediction形式的去噪损失，$|\cdot|$是欧氏范数，$\mathbb E$是对$z_0$、$t$、$\epsilon$三个随机量取期望。论文另外使用self-conditioning，去噪网络以0.5的概率额外条件在上一步对$z_0$的估计上。</p>
+<h3 id="两段式解码"><a href="#两段式解码" class="headerlink" title="两段式解码"></a>两段式解码</h3><p>解码也分两段。训练时先给潜在解码器的输入加高斯噪声：</p>
+<p>$\tilde z_0&#x3D;z_0+\sigma_{\mathrm{dec}}\epsilon$。</p>
+<p>$\sigma_{\mathrm{dec}}$是解码器输入噪声的标准差，$\epsilon\sim\mathcal N(0,I)$。然后潜在解码器$D_h^\theta$把$\tilde z_0$映回token编码器的隐状态空间：</p>
+<p>$\hat h&#x3D;D_h^\theta(\tilde z_0)$。</p>
+<p>最后token解码器$D_w^\theta$把$\hat h$转成token：</p>
+<p>$w&#x3D;D_w^\theta(\hat h)$。</p>
+<p>论文正文里这两个模块写作$\mathcal D_{\mathbf h}^{\theta}$与$\mathcal D_{\mathbf w}^{\theta}$。</p>
+<h3 id="联合分布与变分下界"><a href="#联合分布与变分下界" class="headerlink" title="联合分布与变分下界"></a>联合分布与变分下界</h3><p>把上面的链路写成概率模型。观测是$(w,h)$，因为$h$是$w$的确定性函数，两者可以一起当作增广观测。隐变量是$z_0$与$\tilde z_0$。生成模型是：</p>
+<p>$p_\theta(w,h,\tilde z_0,z_0)&#x3D;p_\theta(z_0),r(\tilde z_0\mid z_0),p_\theta(h\mid\tilde z_0),p_\theta(w\mid\tilde z_0)$。</p>
+<p>$p_\theta(z_0)$是潜在先验，由扩散模型表示；$r(\tilde z_0\mid z_0)&#x3D;\mathcal N(\tilde z_0;z_0,\sigma_{\mathrm{dec}}^2I)$是解码器输入的加噪核；$p_\theta(h\mid\tilde z_0)&#x3D;\mathcal N\left(h;D_h^\theta(\tilde z_0),\sigma_{\mathrm{rec}}^2I\right)$是隐状态似然，$\sigma_{\mathrm{rec}}$是固定的似然噪声尺度；$p_\theta(w\mid\tilde z_0)&#x3D;\prod_{i&#x3D;1}^n\mathrm{Cat}\left(w_i;\mathrm{softmax}(\ell_i(\tilde z_0))\right)$是token似然，$\ell(\tilde z_0)&#x3D;D_w^\theta(D_h^\theta(\tilde z_0))$是token解码器输出的logits，$\mathrm{Cat}$是分类分布。</p>
+<p>编码器本身是确定性的，$q_\theta(z_0\mid w)&#x3D;\delta\left(z_0-\mu_\theta(w)\right)$，其中$\mu_\theta(w)&#x3D;E_z^\theta(E_h(w))$，$\delta$是Dirac delta。确定性后验与连续先验之间的KL散度是无穷大，ELBO无法定义，所以引入固定噪声松弛：</p>
+<p>$q_\theta^\tau(z_0\mid w)&#x3D;\mathcal N\left(z_0;\mu_\theta(w),\tau^2I\right)$。</p>
+<p>$\tau&gt;0$是固定常数，不参与训练。变分后验取$q_\theta(z_0,\tilde z_0\mid w)&#x3D;q_\theta^\tau(z_0\mid w),r(\tilde z_0\mid z_0)$。于是ELBO为：</p>
+<p>$L_{\mathrm{ELBO}}&#x3D;\mathbb E_{q_\theta^\tau(z_0\mid w),r(\tilde z_0\mid z_0)}\left[\log p_\theta(w\mid\tilde z_0)+\log p_\theta(h\mid\tilde z_0)\right]-\mathrm{KL}\left(q_\theta^\tau(z_0\mid w),|,p_\theta(z_0)\right)$。</p>
+<p>加噪核$r$在分子与分母里同时出现并消掉，这就是解码器输入噪声既出现在训练里、又不改变下界结构的原因。</p>
+<h3 id="整个数学模型的组成"><a href="#整个数学模型的组成" class="headerlink" title="整个数学模型的组成"></a>整个数学模型的组成</h3><ol>
+<li><strong>符号空间与观测数据</strong>: $w$、$\mathcal V$、$n$、$h$与数据分布。这是模型的两端，输入端$w$提供监督信号，$h$是冻结token编码器给出的中间观测，输出端$\hat w$是模型生成的文本。$h$作为增广观测进入似然，是$L_h$这一项存在的依据。</li>
+<li><strong>两段式编码过程</strong>: $h&#x3D;E_h(w)$与$z_0&#x3D;E_z^\theta(h)$。它决定潜在空间的位置与几何，是整个模型里唯一能改变”扩散在什么空间里发生”的模块。扩散损失通过$z_0$回传到$E_z^\theta$，去噪难度因此直接塑造潜在表示；重构损失也回传到$E_z^\theta$，潜在表示同时被要求可解码。联合训练的全部收益与全部困难都集中在这一模块。</li>
+<li><strong>潜在空间的前向加噪过程</strong>: 内容是$z_t&#x3D;\sqrt{\bar\alpha_t},z_0+\sqrt{1-\bar\alpha_t},\epsilon$与噪声调度$\bar\alpha_t$。它是已知过程，不含可学习参数。训练时它按$t$采出带噪输入$z_t$，并定义”从$z_t$恢复$z_0$”这个任务的难度曲线。噪声调度与时间步采样分布一起决定各个噪声水平被优化的频率。</li>
+<li><strong>潜在空间的反向去噪过程</strong>: 内容是$\hat z_\theta(z_t,t)$与$L_{\mathrm{diff}}$。它是生成时唯一被反复执行的部分，负责把纯高斯噪声逐步还原成潜在表示。它逼近的是前向过程的逆过程，训练时用$z_0$作为回归目标。</li>
+<li><strong>两段式解码过程</strong>: 内容是加噪核$r$、潜在解码器$D_h^\theta$、token解码器$D_w^\theta$，以及$\hat h$与$\hat w$。它把潜在表示翻译回文本：训练时提供重构信号，生成时把最终潜在表示一次性变成token。加噪核只在训练时出现，作用是让解码器对扩散模型产生的误差更稳健，并迫使编码器更高效地使用潜在容量。</li>
+<li><strong>联合分布与边缘似然</strong>: $p_\theta(w,h,\tilde z_0,z_0)$与$p_\theta(w,h)&#x3D;\int p_\theta(w,h,\tilde z_0,z_0),d\tilde z_0,dz_0$。它说明训练在优化什么。这个积分没有解析解，所以用ELBO作为可计算的替代目标。</li>
+<li><strong>变分目标</strong>: 内容是$L_{\mathrm{ELBO}}$与它的四项展开。它把”学一个联合分布”翻译成几个可以分别计算的量：token重构项、隐状态重构项、潜在先验项，以及一个与参数无关的编码器熵项。</li>
+</ol>
+<p>观测层$p_\theta(w\mid\tilde z_0)$与$p_\theta(h\mid\tilde z_0)$由两段式解码过程提供，供给联合分布与边缘似然，并对应变分目标的两个重构项。潜在先验$p_\theta(z_0)$由反向去噪过程提供，对应变分目标的先验项。变分后验$q_\theta^\tau(z_0\mid w)$由两段式编码过程提供，加噪核$r$由两段式解码过程提供，两者共同构成变分目标的期望所依赖的分布。$E_h$与$d_h$由符号空间与观测数据确定，它同时是$E_z^\theta$的输入与$L_h$的回归目标。$\bar\alpha_t$由前向加噪过程确定，它决定反向去噪过程看到的输入分布。</p>
+<p>符号空间与观测数据定义输入与输出，两段式编码过程定义”扩散在哪个空间里发生”，前向加噪过程定义”破坏”并给出带噪输入，反向去噪过程执行”复原”，两段式解码过程把潜在表示翻译回文本并提供重构监督，联合分布与边缘似然说明为什么目标是似然，变分目标把以上全部翻译成一个可以梯度下降的数。</p>
+<h3 id="网络参数化"><a href="#网络参数化" class="headerlink" title="网络参数化"></a>网络参数化</h3><p><strong>被参数化的四个模块</strong></p>
+<p>四个可训练模块共用同一组符号$\theta$。</p>
+<p>潜在编码器$E_z^\theta$把$h$映成$z_0$，输入是$n\times768$的隐状态序列，输出是$n\times768$的潜在表示。</p>
+<p>去噪网络$\hat z_\theta$是扩散模型的全部参数，输入是带噪潜在表示$z_t$与时间$t$，输出是对$z_0$的估计$\hat z_\theta(z_t,t)$。</p>
+<p>潜在解码器$D_h^\theta$把潜在表示映回隐状态空间，输入是$\tilde z_0$（训练时）或$\hat z_0$（生成时），输出是$\hat h$。</p>
+<p>token解码器$D_w^\theta$把隐状态映成token分布，输入是$\hat h$，输出是$n$个词表上的logits向量。</p>
+<p>冻结的token编码器$E_h$不参与训练，它提供$h$并充当$L_h$的回归目标。前向加噪过程不学习，由$\bar\alpha_t$完全确定，$\bar\alpha_t$是手工选定的tangent调度。采样起点不学习，固定为$z_1\sim\mathcal N(0,I)$。$\sigma_{\mathrm{dec}}$、$\sigma_{\mathrm{rec}}$、$\tau$是固定超参。warmup系数$\gamma(s)$是固定形式的函数，$k&#x3D;10$、$c&#x3D;0.8$。时间步采样分布${p_i}$由在线估计的损失曲线决定，通过指数滑动平均更新，不经过梯度。三个损失项之间的权重固定为1:1:1。</p>
+<p><strong>整个模型有四个网络、一组共享符号$\theta$，其中决定潜在空间形状的是$E_z^\theta$。</strong></p>
+<h3 id="梯度路由"><a href="#梯度路由" class="headerlink" title="梯度路由"></a>梯度路由</h3><p>$L_{\mathrm{diff}}$对$\hat z_\theta$全程有梯度，对$E_z^\theta$的梯度经由$z_0$回传并乘以warmup系数$\gamma(s)$。$L_h$对$D_h^\theta$与$E_z^\theta$都有梯度，论文明确把$L_h$作为唯一影响潜在编码器的重构信号。$L_w$只对$D_w^\theta$有梯度，因为梯度在$\hat h$处被stop-gradient截断，$E_z^\theta$与$D_h^\theta$上的梯度只来自$L_h$与$L_{\mathrm{diff}}$。论文在消融里关掉这条stop-gradient，是为了单独评估token级交叉熵对潜在空间的影响，结果是变差。</p>
+<h3 id="网络的输入输出与架构"><a href="#网络的输入输出与架构" class="headerlink" title="网络的输入输出与架构"></a>网络的输入输出与架构</h3><p>$E_z^\theta$与$D_h^\theta$都是6层Perceiver Resampler，隐藏维度768，12个注意力头。Perceiver Resampler维护一组可训练的潜在向量，通过cross-attention从预训练隐状态聚合信息，预训练隐状态在各层之间保持不变。论文也对比了双向self-attention编码器，后者反复更新预训练隐状态本身；在OWT-128上Perceiver Resampler的Gen. PPL为66.3、Mauve为89.1，self-attention为94.7与91.9。</p>
+<p>$\hat z_\theta$是12层Diffusion Transformer，隐藏维度768，12个注意力头，输入$z_t$与时间嵌入，输出$z_0$的估计，self-conditioning概率0.5。</p>
+<p>$D_w^\theta$在主实验里是3层Transformer加词表投影，参数量66M；只保留线性头时为38M。联合训练的模型里解码器一共9层Transformer，其中6层做隐状态解码、3层做token解码。训练收敛后可以把token解码器单独拿出来重训，只用交叉熵，层数减到2层以上时Gen. PPL与联合训练的66.3相当，2层为68.7、3层为67.0、6层为65.1。</p>
+<p>参数量上，$E_z^\theta$约50M，$D_h^\theta$约50M，$\hat z_\theta$为132M，都不含冻结的GPT-2。</p>
+<h2 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h2><h3 id="训练算法"><a href="#训练算法" class="headerlink" title="训练算法"></a>训练算法</h3><p>训练循环的每一步是：</p>
+<ol>
+<li>采样一条真实样本$w$。</li>
+<li>计算$h&#x3D;E_h(w)$与$z_0&#x3D;E_z^\theta(h)$。</li>
+<li>采样$\epsilon_{\mathrm{dec}}\sim\mathcal N(0,I)$，令$\tilde z_0&#x3D;z_0+\sigma_{\mathrm{dec}}\epsilon_{\mathrm{dec}}$，计算$\hat h&#x3D;D_h^\theta(\tilde z_0)$。</li>
+<li>由时间步采样器给出$u$，采样$\epsilon\sim\mathcal N(0,I)$，按前向过程造带噪输入$z_u$。</li>
+<li>计算去噪网络输出$\hat z_\theta(z_u,u)$，并由$D_w^\theta(\mathrm{sg}(\hat h))$给出token logits。</li>
+<li>对$L&#x3D;L_{\mathrm{diff}}+L_h+L_w$的梯度做一步AdamW下降。</li>
+</ol>
+<p>其中$\mathrm{sg}(\cdot)$是stop-gradient算子。$z_0$同时是扩散分支的回归目标与解码分支的输入，这是联合训练在实现上最关键的一处耦合。</p>
+<h3 id="三个损失函数"><a href="#三个损失函数" class="headerlink" title="三个损失函数"></a>三个损失函数</h3><p>隐状态重构损失把潜在解码器的输出对齐到token编码器的隐状态：</p>
+<p>$L_h(\theta)&#x3D;\mathbb E_{h,\epsilon\sim\mathcal N(0,I)}\left[\left|h-D_h^\theta\left(E_z^\theta(h)+\sigma_{\mathrm{dec}}\epsilon\right)\right|_2^2\right]$。</p>
+<p>token重构损失是token解码器的交叉熵：</p>
+<p>$L_w(\theta)&#x3D;-\mathbb E_{w,\epsilon\sim\mathcal N(0,I)}\left[\log p_{D_w^\theta}\left(w\mid\mathrm{sg}(\hat h)\right)\right]$。</p>
+<p>总目标是三项之和：</p>
+<p>$L(\theta)&#x3D;L_{\mathrm{diff}}(\theta)+L_h(\theta)+L_w(\theta)$。</p>
+<h3 id="损失函数的ELBO推导链"><a href="#损失函数的ELBO推导链" class="headerlink" title="损失函数的ELBO推导链"></a>损失函数的ELBO推导链</h3><p>推导分五步。</p>
+<p>第一步，把ELBO取负并把KL展开成四项，这里把$q_\theta^\tau(z_0\mid w),r(\tilde z_0\mid z_0)$简写为$q_\theta^\tau r$：token重构项$\mathbb E_{q_\theta^\tau r}[-\log p_\theta(w\mid\tilde z_0)]$、隐状态重构项$\mathbb E_{q_\theta^\tau r}[-\log p_\theta(h\mid\tilde z_0)]$、负的编码器熵$\mathbb E_{q_\theta^\tau}[\log q_\theta^\tau(z_0\mid w)]$、潜在先验交叉熵$\mathbb E_{q_\theta^\tau}[-\log p_\theta(z_0)]$。</p>
+<p>第二步，编码器熵是常数。设$d_z$是$z_0$的标量总维数，因为协方差$\tau^2I$固定：</p>
+<p>$\mathbb E_{q_\theta^\tau(z_0\mid w)}\left[\log q_\theta^\tau(z_0\mid w)\right]&#x3D;-\frac{d_z}{2}\log(2\pi e\tau^2)$。</p>
+<p>这一项对所有可训练参数都是常数，可以从目标里丢掉。</p>
+<p>第三步，两个重构项化简成可计算的形式：</p>
+<p>$-\log p_\theta(h\mid\tilde z_0)&#x3D;\frac{1}{2\sigma_{\mathrm{rec}}^2}\left|h-D_h^\theta(\tilde z_0)\right|_2^2+\mathrm{const}$。</p>
+<p>$-\log p_\theta(w\mid\tilde z_0)&#x3D;\mathrm{CE}\left(w,D_w^\theta(D_h^\theta(\tilde z_0))\right)$。</p>
+<p>其中$\mathrm{CE}$是交叉熵，$\mathrm{const}$是与参数无关的常数。</p>
+<p>第四步，潜在先验项用扩散模型给出上界。取方差保持的前向过程$z_t&#x3D;\alpha_tz_0+\sigma_t\epsilon_d$，$\epsilon_d\sim\mathcal N(0,I)$，定义log-SNR</p>
+<p>$\lambda(t)&#x3D;\log\frac{\alpha_t^2}{\sigma_t^2}$。</p>
+<p>这里的$\alpha_t$对应主文的$\sqrt{\bar\alpha_t}$，$\sigma_t$对应$\sqrt{1-\bar\alpha_t}$。于是</p>
+<p>$-\log p_\theta(z_0)\le C_{\mathrm{diff}}+\mathbb E_{t\sim p(t),\epsilon_d}\left[\omega_{\mathrm{ELBO}}(t)\left|z_0-\hat z_\theta(z_t,t)\right|_2^2\right]$。</p>
+<p>其中$\omega_{\mathrm{ELBO}}(t)&#x3D;-\frac{1}{2}\lambda’(t)\exp(\lambda(t))$是均匀取$t$时$x_0$-prediction形式下的似然加权系数，$\lambda’(t)$是$\lambda$对$t$的导数，$C_{\mathrm{diff}}$收集终端KL与依赖调度的常数。本文的调度在终端时刻$\alpha_t$恰为零，所以$C_{\mathrm{diff}}$退化为常数。</p>
+<p>第五步，合并得到NELBO：</p>
+<p>$L_{\mathrm{NELBO}}&#x3D;\mathbb E\left[\mathrm{CE}\left(w,D_w^\theta(D_h^\theta(\tilde z_0))\right)\right]+\frac{1}{2\sigma_{\mathrm{rec}}^2}\mathbb E\left[\left|h-D_h^\theta(\tilde z_0)\right|<em>2^2\right]+\mathbb E\left[\omega</em>{\mathrm{ELBO}}(t)\left|z_0-\hat z_\theta(z_t,t)\right|_2^2\right]+\mathrm{const}$。</p>
+<p>从NELBO到实现里的目标只差四处化简：丢掉常数项、取确定性编码器极限$\tau\to0$、把$\omega_{\mathrm{ELBO}}(t)$换成主文的简单$x_0$-prediction损失、把系数$\frac{1}{2\sigma_{\mathrm{rec}}^2}$吸收进1。得到的正是$L&#x3D;L_{\mathrm{diff}}+L_h+L_w$。</p>
+<h2 id="生成"><a href="#生成" class="headerlink" title="生成"></a>生成</h2><p>训练完成后，模型里被反复执行的只有去噪网络，生成过程从纯高斯噪声出发：</p>
+<ol>
+<li>采样$z_1\sim\mathcal N(0,I)$。</li>
+<li>用Euler-Maruyama求解器跑反向扩散过程，得到干净潜在表示的估计$\hat z_0$。</li>
+<li>解码时不加解码器输入噪声：$\hat h&#x3D;D_h^\theta(\hat z_0)$。</li>
+<li>从token解码器采样出文本：$\hat w\sim D_w^\theta(\hat h)$。</li>
+</ol>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

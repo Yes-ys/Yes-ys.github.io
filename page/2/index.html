@@ -141,6 +141,63 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/12/06/Cosmos/">
+
+      <div class="item-title">论文精读COSMOS</div>
+      
+      <time datetime="2026-12-06T07:30:00.000Z">
+        2026-12-06
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>COSMOSCosmos的核心贡献是一套训练配方：把预训练语言编码器输出的上下文表示沿序列轴压缩成固定长度的潜变量矩阵，再用三个正则项为这个潜空间同时实现”压缩”与”平滑”，使高斯扩散可以直接在压缩后的空间里生成文本。 按照论文的说法； 文本表示可以沿序列轴压缩8倍（128个token压成16个潜变量）而生成质量不低于token级扩散；把潜变量数放大到与token数相同时，MAUVE达到0.940，接近真实文本的0.953，并显著超过最好的自回归基线GPT-2的0.789，这里的压缩只发生在序列长度上，嵌入维度$d$始终保持768不变。 模型处理的对象数...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/12/06/Cola-DLM/">
+
+      <div class="item-title">论文精读Cola DLM</div>
+      
+      <time datetime="2026-12-05T23:00:12.000Z">
+        2026-12-06
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>Cola DLM$x\in\mathcal X$是一条离散文本序列，$\mathcal X$是全部合法文本序列的集合。$z_0\in\mathbb R^d$是它的连续潜变量，$d$是潜变量的维度。模型由两个部件构成：条件解码器$p_\theta(x\mid z_0)$与潜变量先验$p_\psi(z_0)$，$\theta$与$\psi$分别是这两者的参数。 $p(x,z_0)&amp;#x3D;p_\theta(x\mid z_0),p_\psi(z_0),\qquad p(x)&amp;#x3D;\int p_\theta(x\mid z_0),p_\psi(z_0)...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/11/29/Planner/">
+
+      <div class="item-title">论文精读PLANNER</div>
+      
+      <time datetime="2026-11-29T08:35:00.000Z">
+        2026-11-29
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>PLANNERplanner并非提出了新的扩散模型，而是把扩散从token层搬到了段落语义层，并为这次搬迁补齐了配套的表示空间设计与度量工具。 下面简单说明一下planner的动机，参考的是其原论文 已有的文本扩散有四条路线。早期工作对离散token做掩码或随机变异，后来Diff-LM与DiffuSeq改在连续的token嵌入空间做扩散再解码成文本，Analog Bits把文本转成比特，Lovelace等在上下文化BART嵌入上做扩散。 它们共享两个绕不开的麻烦。一是变长，输入文本长度不定，模型得额外预测长度或产出填充。二是并行生成，扩散一次要写出多个t...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/11/29/LangFlow/">
 
       <div class="item-title">论文精读LangFlow</div>
@@ -267,63 +324,6 @@
       
       <div class="article-digest">
         <p>Lafa工作方式Lafa从预训练的自回归语言模型出发，让同一个Transformer同时具有两种能力：读取干净文本前缀并预测下一个token；读取前缀和一个连续带噪块，并行预测块内多个位置的干净token。它由此支持多步flow生成、flow map生成，以及同模型自推测解码。 Lafa采用逐块自回归规定生成的外部顺序，块内flow负责一次提出多个token。 普通AR将续写分解为$p(\mathbf y\mid\mathbf c)&amp;#x3D;\prod_{i&amp;#x3D;1}^{M}p(y^i\mid\mathbf c,y^{&amp;lt;i})$。其中，$\...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/14/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBSoft-MTP/">
-
-      <div class="item-title">论文精读Soft-MTP</div>
-      
-      <time datetime="2026-11-14T09:18:05.000Z">
-        2026-11-14
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>Soft-MTP本文整理经典MTP的概率含义，以及Soft-MTP如何通过改变梯度传播方式实现自蒸馏。核心参考为《Multi-Token Prediction Done Right》，结合Meta式并行MTP、DeepSeek式顺序MTP和前面的讨论展开。 这里记录一些全文统一使用的基础符号： 设完整训练文本为$x_{1:T+1}$，模型输入为$x_{1:T}$，预先右移的监督标签为$y_t&amp;#x3D;\operatorname{onehot}(x_{t+1})$。共有$K$个辅助MTP分支，加上NTP分支，总计$K+1$个预测分支。分支编号$k&amp;#x3...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/10/26/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBFlashMap/">
-
-      <div class="item-title">论文精读FlashMap</div>
-      
-      <time datetime="2026-10-26T11:35:12.000Z">
-        2026-10-26
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>DFlash训练方法该方法在训练时使用的损失函数，是让模型在每个位置分别做分类然后用交叉熵来进行衡量 对于一条具体的训练样本是这样做的： 假设：目标模型生成了序列$y^*_{1:K}$，对应第$k$个位置的正确标签就是$y^*_k$ 交叉熵为：$l_k &amp;#x3D; -\sum_{v\in \mathcal{V}} \bf{1}{y^*_k &amp;#x3D; v} \log q_k(v|c) &amp;#x3D; -\log q_k(y^*_k|c)$ 其中 $\bf{1}{y^*_k &amp;#x3D; v}$是独热编码，对应的是一个$1\times |\mathcal...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/10/25/2026/CME296-Lecture3/">
-
-      <div class="item-title">CME296-Lecture3</div>
-      
-      <time datetime="2026-10-25T08:23:51.000Z">
-        2026-10-25
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>Generation Paradigm (Flow matching)Intuitionlook back to socre match, the key is to find a way from a start point to an end point from the distribution of $p_{data}$ in flow matching work it has two distributions first of which is the intial distribution you sample from and the o...</p>
       </div>
       
 

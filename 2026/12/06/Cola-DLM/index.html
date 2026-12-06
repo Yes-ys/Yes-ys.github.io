@@ -1,0 +1,365 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读Cola DLM [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读Cola DLM</h1>
+			<h2 id="Cola-DLM"><a href="#Cola-DLM" class="headerlink" title="Cola DLM"></a>Cola DLM</h2><p>$x\in\mathcal X$是一条离散文本序列，$\mathcal X$是全部合法文本序列的集合。$z_0\in\mathbb R^d$是它的连续潜变量，$d$是潜变量的维度。模型由两个部件构成：条件解码器$p_\theta(x\mid z_0)$与潜变量先验$p_\psi(z_0)$，$\theta$与$\psi$分别是这两者的参数。</p>
+<p>$p(x,z_0)&#x3D;p_\theta(x\mid z_0),p_\psi(z_0),\qquad p(x)&#x3D;\int p_\theta(x\mid z_0),p_\psi(z_0),dz_0$。</p>
+<p>$p(x,z_0)$是模型给出的联合分布，$p(x)$是把潜变量积分掉之后模型对文本给出的边缘概率。编码器$q_\phi(z_0\mid x)$只在训练时用于变分推断，不属于生成模型。</p>
+<h3 id="潜变量先验的严格定义"><a href="#潜变量先验的严格定义" class="headerlink" title="潜变量先验的严格定义"></a>潜变量先验的严格定义</h3><p>先验$p_\psi(z_0)$由一个连续流（continuous normalizing flow，简称CNF）诱导。基分布取标准高斯：</p>
+<p>$z_1\sim p_1(z_1)&#x3D;\mathcal N(0,I)$。</p>
+<p>$\bm v_\psi(z_t,t)$是依赖时间$t$的速度场，$t\in[0,1]$，$t&#x3D;1$对应基分布一侧，$t&#x3D;0$对应数据潜变量一侧。潜变量的演化由常微分方程给出：</p>
+<p>$\frac{dz_t}{dt}&#x3D;\bm v_\psi(z_t,t),\qquad z_t&#x3D;\Phi^\psi_{t\leftarrow s}(z_s)$。</p>
+<p>其中$\Phi^\psi_{t\leftarrow s}$是从时间$s$到时间$t$的流映射。于是先验样本写作：</p>
+<p>$z_0&#x3D;\Phi^\psi_{0\leftarrow 1}(z_1),\qquad z_1\sim p_1$。</p>
+<p>等价地，先验分布是基分布在反向流下的推前测度：</p>
+<p>$p_\psi&#x3D;(\Phi^\psi_{0\leftarrow 1})_\sharp p_1$。</p>
+<p>论文对速度场施加正则性假设（Assumption 9.1）：对每个参数$\psi$，$\bm v_\psi(z,t)$对$z$局部Lipschitz、对$t$可测，并满足线性增长条件以保证全局ODE解存在且唯一，同时$\nabla\cdot\bm v_\psi(z,t)$沿所关心的轨迹可积。在该假设下流映射存在、唯一且可逆，先验密度公式才有意义。</p>
+<h3 id="先验的显式密度"><a href="#先验的显式密度" class="headerlink" title="先验的显式密度"></a>先验的显式密度</h3><p>记$Z_t$为ODE在时间$t$诱导的随机变量，其密度为$p_t$。它满足连续性方程：</p>
+<p>$\partial_t p_t(z)+\nabla\cdot\bigl(p_t(z)\bm v_\psi(z,t)\bigr)&#x3D;0$。</p>
+<p>沿特征轨迹取对数密度的全导数，得到瞬时变量替换公式：</p>
+<p>$\frac{d}{dt}\log p_t(z_t)&#x3D;-\nabla\cdot\bm v_\psi(z_t,t)$。</p>
+<p>从$t&#x3D;0$积分到$t&#x3D;1$，并注意$p_0&#x3D;p_\psi$：</p>
+<p>$\log p_\psi(z_0)&#x3D;\log p_1(z_1)+\int_0^1\nabla\cdot\bm v_\psi(z_t,t),dt,\qquad z_1&#x3D;\Phi^\psi_{1\leftarrow 0}(z_0)$。</p>
+<h3 id="边缘似然与变分下界"><a href="#边缘似然与变分下界" class="headerlink" title="边缘似然与变分下界"></a>边缘似然与变分下界</h3><p>边缘似然里的潜变量积分没有解析解，训练用变分方法。引入变分后验$q_\phi(z_0\mid x)$，对边缘似然取对数并用Jensen不等式：</p>
+<p>$\log p(x)&#x3D;\log\int q_\phi(z_0\mid x)\frac{p_\theta(x\mid z_0)p_\psi(z_0)}{q_\phi(z_0\mid x)},dz_0\ge\mathbb E_{q_\phi(z_0\mid x)}\bigl[\log p_\theta(x\mid z_0)+\log p_\psi(z_0)-\log q_\phi(z_0\mid x)\bigr]$。</p>
+<p>右端记作外层ELBO：</p>
+<p>$\mathcal L_{\mathrm{ELBO}}(x):&#x3D;\mathbb E_{q_\phi(z_0\mid x)}\bigl[\log p_\theta(x\mid z_0)+\log p_\psi(z_0)-\log q_\phi(z_0\mid x)\bigr]$。</p>
+<p>真实对数似然与ELBO之间的差距可以精确写出：</p>
+<p>$\log p(x)&#x3D;\mathcal L_{\mathrm{ELBO}}(x)+\mathrm{KL}\bigl(q_\phi(z_0\mid x),|,p(z_0\mid x)\bigr)$。</p>
+<p>其中$p(z_0\mid x)&#x3D;p_\theta(x\mid z_0)p_\psi(z_0)&#x2F;p(x)$是模型的真实后验。</p>
+<h3 id="块因果分解"><a href="#块因果分解" class="headerlink" title="块因果分解"></a>块因果分解</h3><p>在序列实现里，潜变量被切成$B$个块$z_0&#x3D;(z_0^{(1)},\ldots,z_0^{(B)})$，先验按块做因果分解：</p>
+<p>$p_\psi(z_0)&#x3D;p_\psi(z_0^{(1)})\prod_{b&#x3D;2}^{B}p_\psi(z_0^{(b)}\mid z_0^{(&lt;b)})$。</p>
+<p>其中$z_0^{(&lt;b)}$表示第$b$块之前的全部块，$B$是块数。这条分解直接对应后面的块因果DiT结构与块级推理流程。</p>
+<h3 id="生成过程"><a href="#生成过程" class="headerlink" title="生成过程"></a>生成过程</h3><p>把基变量显式写出来，生成过程是三步：</p>
+<p>$z_1\sim p_1(z_1),\qquad z_0&#x3D;\Phi^\psi_{0\leftarrow 1}(z_1),\qquad x\sim p_\theta(x\mid z_0)$。</p>
+<p>对应的边缘似然也可以写成对基变量的积分：</p>
+<p>$p(x)&#x3D;\int p_1(z_1),p_\theta\bigl(x\mid\Phi^\psi_{0\leftarrow 1}(z_1)\bigr),dz_1$。</p>
+<p><strong>整个模型的骨架就是这三步：采一个高斯种子，用速度场把它运输成潜变量，用解码器把潜变量实现成文本。</strong>扩散只出现在第二步，它的作用是让先验族足够灵活。</p>
+<h2 id="模型骨架的五个部分"><a href="#模型骨架的五个部分" class="headerlink" title="模型骨架的五个部分"></a>模型骨架的五个部分</h2><h3 id="观测数据与潜变量的接口"><a href="#观测数据与潜变量的接口" class="headerlink" title="观测数据与潜变量的接口"></a>观测数据与潜变量的接口</h3><p>内容是编码器$q_\phi(z_0\mid x)$与解码器$p_\theta(x\mid z_0)$。编码器把观测数据分布$p_{\mathrm{data}}(x)$抬升成模型依赖的潜变量联合分布$q_\phi(x,z_0)&#x3D;p_{\mathrm{data}}(x)q_\phi(z_0\mid x)$，它决定先验要拟合的目标分布、压缩强度、以及全局语义与局部实现之间的分工。解码器负责给定潜变量把文本实现出来。生成时只有解码器参与，编码器只在训练与评测的变分推断里出现。</p>
+<h3 id="潜变量先验"><a href="#潜变量先验" class="headerlink" title="潜变量先验"></a>潜变量先验</h3><p>内容是CNF先验$p_\psi(z_0)$、它的推前定义与显式密度。先验承担全局语义的组织：它规定从高斯种子到潜变量的运输方式，从而规定模型认为”合理的全局语义”长什么样。先验的log密度可算，是模型能做似然估计与变分训练的根据。</p>
+<h3 id="变分后验与聚合后验"><a href="#变分后验与聚合后验" class="headerlink" title="变分后验与聚合后验"></a>变分后验与聚合后验</h3><p>内容是$q_\phi(z_0\mid x)$与聚合后验$\bar q_\phi(z_0)&#x3D;\int q_\phi(z_0\mid x)p_{\mathrm{data}}(x),dx$。聚合后验是编码器在数据分布上诱导出的潜变量分布，也是先验必须拟合的对象。当编码器与解码器固定时，先验学习就退化成用$p_\psi$拟合$\bar q_\phi$。</p>
+<h3 id="边缘似然与变分目标"><a href="#边缘似然与变分目标" class="headerlink" title="边缘似然与变分目标"></a>边缘似然与变分目标</h3><p>内容是$p(x)&#x3D;\int p_\theta(x\mid z_0)p_\psi(z_0),dz_0$与外层ELBO及其精确分解。它说明训练在优化什么：模型对真实文本的概率的下界。这个模块同时给出平均ELBO的信息分解形式，把”条件重建、信息压缩、先验匹配”三件事分开。</p>
+<h3 id="概率估计"><a href="#概率估计" class="headerlink" title="概率估计"></a>概率估计</h3><p>内容是无条件概率的估计方法。无条件估计用重要性采样：先从$q_\phi(z_0\mid x)$采$K$个样本$z_0^{(k)}$，定义对数重要性权重</p>
+<p>$\log w^{(k)}&#x3D;\log p_\theta(x\mid z_0^{(k)})+\log p_\psi(z_0^{(k)})-\log q_\phi(z_0^{(k)}\mid x)$。</p>
+<p>其中先验项$\log p_\psi(z_0^{(k)})$用CNF的变量替换公式算，办法是解增广ODE：</p>
+<p>$\frac{d}{dt}\begin{bmatrix}z_t\ \ell_t\end{bmatrix}&#x3D;\begin{bmatrix}\bm v_\psi(z_t,t)\ \nabla\cdot\bm v_\psi(z_t,t)\end{bmatrix},\qquad \begin{bmatrix}z_0\ \ell_0\end{bmatrix}&#x3D;\begin{bmatrix}z_0^{(k)}\ 0\end{bmatrix}$。</p>
+<p>这里$\ell_t$是沿轨迹累积的对数密度变化量，从$t&#x3D;0$积到$t&#x3D;1$得到$(z_1^{(k)},\ell_1^{(k)})$，于是</p>
+<p>$\log p_\psi(z_0^{(k)})&#x3D;\log p_1(z_1^{(k)})+\ell_1^{(k)}$。</p>
+<p>高维时散度用Hutchinson迹估计器：</p>
+<p>$\nabla\cdot\bm v_\psi(z_t,t)&#x3D;\mathrm{Tr}!\left(\frac{\partial\bm v_\psi(z_t,t)}{\partial z_t}\right)\approx\bm\epsilon^\top\frac{\partial\bm v_\psi(z_t,t)}{\partial z_t}\bm\epsilon,\qquad\bm\epsilon\sim\mathcal N(0,I)$。</p>
+<p>其中$\bm\epsilon$在一次ODE求解内部固定不变，以保证沿轨迹的动力学一致。由此得到两个估计器：</p>
+<p>$\log\widehat p_{\mathrm{ELBO},K}(x)&#x3D;\frac{1}{K}\sum_{k&#x3D;1}^{K}\log w^{(k)},\qquad\log\widehat p_{\mathrm{IWAE},K}(x)&#x3D;\log!\left(\frac{1}{K}\sum_{k&#x3D;1}^{K}e^{\log w^{(k)}}\right)$。</p>
+<p>前者是ELBO式的蒙特卡洛估计，后者是IWAE式的估计，IWAE通常更紧。</p>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><p>解码器由观测接口模块提供，供给边缘似然并对应ELBO的重构项。先验由潜变量先验模块提供，依赖聚合后验给出的拟合目标，对应ELBO的先验项。编码器由观测接口模块提供，诱导出聚合后验并对应ELBO的正则项。概率估计模块依赖CNF的显式密度与变分后验，它把前三者翻译成可计算的数。一句话总结分工：观测接口定义文本与潜变量之间的分工，潜变量先验组织全局语义，变分后验决定先验要拟合什么，边缘似然与变分目标说明训练在优化什么，概率估计给出可评测的数值。</p>
+<h2 id="网络参数化了哪些部分"><a href="#网络参数化了哪些部分" class="headerlink" title="网络参数化了哪些部分"></a>网络参数化了哪些部分</h2><h3 id="三组参数"><a href="#三组参数" class="headerlink" title="三组参数"></a>三组参数</h3><p>模型里有三组可学习参数：编码器参数$\phi$、解码器参数$\theta$、先验速度场参数$\psi$。生成过程只需要$\theta$与$\psi$，$\phi$只在训练与评测的变分推断里出现。</p>
+<h3 id="Text-VAE"><a href="#Text-VAE" class="headerlink" title="Text VAE"></a>Text VAE</h3><p>编码器把文本映射到潜空间，解码器在潜变量条件下重建文本：</p>
+<p>$z_0\sim q_\phi(z_0\mid x),\qquad\hat x\sim p_\theta(x\mid z_0)$。</p>
+<p>编码器后验取对角高斯$q_\phi(z\mid x)&#x3D;\mathcal N\bigl(\mu_\phi(x),\mathrm{diag}(\sigma_\phi^2(x))\bigr)$，其中$\mu_\phi(x)$与$\sigma_\phi^2(x)$由编码器网络输出。主实验中VAE不压缩序列长度，即每个token对应一个潜变量。为了防止信息泄漏并便于后续流式生成，编码器与解码器都是严格因果的。VAE参数量为500M。</p>
+<h3 id="块因果DiT"><a href="#块因果DiT" class="headerlink" title="块因果DiT"></a>块因果DiT</h3><p>先验由块因果DiT参数化，网络给出的是速度场$\bm v_\psi(z_t^{(b)},t;z_0^{(&lt;b)})$，即在历史干净潜变量块条件下、当前带噪块的运输速度。第$b$块的可见集是</p>
+<p>$\mathcal V_b&#x3D;\left{\operatorname{sg}(z_0^{(&lt;b)}),,z_t^{(b)}\right}$。</p>
+<p>其中$\operatorname{sg}(\cdot)$表示stop-gradient，$z_t^{(b)}$是第$b$块在时间$t$的带噪潜变量。这个可见性约束使块内是双向注意力、块间是因果依赖，与先验的块分解式完全一致。DiT骨干约1.8B参数。</p>
+<h3 id="未被参数化的部分"><a href="#未被参数化的部分" class="headerlink" title="未被参数化的部分"></a>未被参数化的部分</h3><p>基分布$p_1$固定为标准高斯。先验运输所用的桥路径与插值系数$\alpha(t)$是固定构造。噪声调度的参数（logit-normal的$\mu$与$\sigma$）手工设定。阶段二里的参考编码器$q_{\phi_{\mathrm{ref}}}$是阶段一得到的编码器，用于抑制联合训练中的潜变量漂移。ODE求解器与Hutchinson估计器里的$\bm\epsilon$是固定算法，不含可学习参数。</p>
+<h2 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h2><h3 id="阶段一：Text-VAE预训练"><a href="#阶段一：Text-VAE预训练" class="headerlink" title="阶段一：Text VAE预训练"></a>阶段一：Text VAE预训练</h3><p>第一阶段学习稳定的潜变量-文本对应关系，目标函数是</p>
+<p>$\mathcal L_{\mathrm{VAE}}&#x3D;-\mathbb E_{q_\phi(z_0\mid x)}\log p_\theta(x\mid z_0)+\beta,\mathrm{KL}\bigl(q_\phi(z_0\mid x),|,p_{\mathrm{base}}(z_0)\bigr)+\lambda_{\mathrm{mask}}\mathcal L_{\mathrm{mask}}$。</p>
+<p>其中$p_{\mathrm{base}}$是这一阶段用来正则化潜变量-文本接口的基先验，$\beta$是KL项的权重，$\mathcal L_{\mathrm{mask}}$是BERT式掩码损失、$\lambda_{\mathrm{mask}}$是它的权重。掩码损失的作用是防止编码器在语义上塌缩、而解码器只记住表层文本。这一阶段的目标是建立”哪些信息存在潜变量里、哪些信息由解码器恢复”的稳定分工，它不学习最终先验。</p>
+<h3 id="阶段二：联合训练"><a href="#阶段二：联合训练" class="headerlink" title="阶段二：联合训练"></a>阶段二：联合训练</h3><p>第二阶段在稳定化的潜空间上学习条件先验，同时VAE保持可训练，总目标是</p>
+<p>$\mathcal L_{\mathrm{stage2}}&#x3D;\lambda_{\mathrm{VAE}}\Bigl(-\mathbb E_{q_\phi(z_0\mid x)}\log p_\theta(x\mid z_0)+\beta\mathbb E_{q_\phi(z_0\mid x)}\log q_\phi(z_0\mid x)+\lambda_{\mathrm{mask}}\mathcal L_{\mathrm{mask}}\Bigr)+\lambda_{\mathrm{fm}}\mathcal L_{\mathrm{FM}}+\lambda_{\mathrm{ref}}\mathbb E_{p_{\mathrm{data}}(x)}\mathrm{KL}\bigl(q_\phi(z_0\mid x),|,q_{\phi_{\mathrm{ref}}}(z_0\mid x)\bigr)$。</p>
+<p>其中$\lambda_{\mathrm{VAE}}$、$\lambda_{\mathrm{fm}}$、$\lambda_{\mathrm{ref}}$是三项的权重。第一组保持自编码结构与正则化的潜变量学习，第二项学习块级条件先验，第三项抑制联合训练中的潜变量漂移。论文在这一阶段对梯度做控制以稳定优化，历史干净块通过stop-gradient进入DiT。</p>
+<p>块级先验用条件Flow Matching学习：</p>
+<p>$\mathcal L_{\mathrm{FM}}&#x3D;\sum_{b&#x3D;1}^{B}\mathbb E_{t,z_0,z_1}\left[\left|\bm v_\psi\bigl(z_t^{(b)},t;z_0^{(&lt;b)}\bigr)-u_t^{(b)}(z_0,z_1)\right|_2^2\right]$。</p>
+<p>这里的桥路径与目标速度场是</p>
+<p>$z_t&#x3D;(1-\alpha(t))z_0+\alpha(t)z_1,\qquad u_t(z_0,z_1)&#x3D;\dot\alpha(t)(z_1-z_0)$。</p>
+<p>其中$z_0\sim\bar q_\phi$来自聚合后验，$z_1\sim p_1$来自基分布，$t\sim U[0,1]$，$\alpha$是任意足够光滑的单调函数并满足$\alpha(0)&#x3D;0$、$\alpha(1)&#x3D;1$，线性插值对应$\alpha(t)&#x3D;t$，$\dot\alpha(t)$是它对时间的导数。</p>
+<h3 id="损失函数的意义"><a href="#损失函数的意义" class="headerlink" title="损失函数的意义"></a>损失函数的意义</h3><p><strong>严格目标。</strong>若解码器能精确计算$\log p_\theta(x\mid z_0)$，则严格训练目标是最大化外层ELBO，等价于最小化</p>
+<p>$L_{\mathrm{REC}}(x):&#x3D;-\mathbb E_{q_\phi(z_0\mid x)}\bigl[\log p_\theta(x\mid z_0)\bigr]$，</p>
+<p>$L_{\mathrm{PRIOR}}(x):&#x3D;-\mathbb E_{q_\phi(z_0\mid x)}\bigl[\log p_\psi(z_0)\bigr]$，</p>
+<p>$L_{\mathrm{REG}}(x):&#x3D;\mathbb E_{q_\phi(z_0\mid x)}\bigl[\log q_\phi(z_0\mid x)\bigr]$，</p>
+<p>$L^{\mathrm{strict}}<em>{\mathrm{Total}}(x):&#x3D;L</em>{\mathrm{REC}}(x)+L_{\mathrm{PRIOR}}(x)+L_{\mathrm{REG}}(x)&#x3D;-\mathcal L_{\mathrm{ELBO}}(x)$。</p>
+<p>三项分别是重构项、先验项与后验熵项。</p>
+<p><strong>变分意义。</strong>$-\mathcal L_{\mathrm{ELBO}}(x)$是$-\log p(x)$的上界，最小化它等价于最大化边缘似然的对数，也就是最大化模型给真实文本的概率的下界。</p>
+<p><strong>信息分解意义。</strong>对数据分布取期望后，ELBO可以写成三项：</p>
+<p>$\mathbb E_{p_{\mathrm{data}}(x)}\bigl[\mathcal L_{\mathrm{ELBO}}(x)\bigr]&#x3D;\mathbb E_{q(x,z_0)}\bigl[\log p_\theta(x\mid z_0)\bigr]-I_q(X;Z_0)-\mathrm{KL}\bigl(\bar q_\phi(z_0),|,p_\psi(z_0)\bigr)$。</p>
+<p>其中$I_q(X;Z_0):&#x3D;\mathbb E_{p_{\mathrm{data}}(x)}\bigl[\mathrm{KL}(q_\phi(z_0\mid x),|,\bar q_\phi(z_0))\bigr]$是潜变量保留的信息量，$q(x,z_0)&#x3D;p_{\mathrm{data}}(x)q_\phi(z_0\mid x)$。三项分别对应条件重建、信息压缩与先验匹配。这个分解说明编码器同时决定先验要拟合的目标分布、压缩强度、以及全局语义与局部实现之间的分工。</p>
+<p><strong>先验匹配意义。</strong>固定编码器与解码器后，ELBO对$\psi$的依赖只通过先验项出现，于是</p>
+<p>$\max_\psi\ \mathbb E_{z_0\sim\bar q_\phi}\bigl[\log p_\psi(z_0)\bigr]\quad\Longleftrightarrow\quad\min_\psi\ \mathrm{KL}\bigl(\bar q_\phi(z_0),|,p_\psi(z_0)\bigr)$。</p>
+<p>也就是说，严格的先验学习子问题就是用$p_\psi$拟合聚合后验$\bar q_\phi$。</p>
+<p><strong>Flow Matching是求解器。</strong>直接优化$\log p_\psi(z_0)$需要反复解ODE并估计散度，代价很高，因此实践中用Flow Matching学习同一个先验的速度场。对固定的路径构造，平方损失的逐点最优解是条件期望</p>
+<p>$\bm v^\star_\psi(z,t)&#x3D;\mathbb E\bigl[u_t(z_0,z_1)\mid z_t&#x3D;z,t\bigr]$。</p>
+<p>它在理想条件下对应一条连接$\bar q_\phi$与$p_1$的连续运输，从而定义先验$p_\psi(z_0)$。因此必须区分两个目标：$\max_\psi\mathbb E_{z_0\sim\bar q_\phi}[\log p_\psi(z_0)]$是严格的概率目标，$\min_\psi\mathcal L_{\mathrm{FM}}$是学习同一个先验的实用求解器。二者服务于同一个先验建模问题，但它们不是同一个数学对象，$\mathcal L_{\mathrm{FM}}$不能逐项等同于ELBO里的$-\log p_\psi(z_0)$。</p>
+<h3 id="噪声调度与logSNR"><a href="#噪声调度与logSNR" class="headerlink" title="噪声调度与logSNR"></a>噪声调度与logSNR</h3><p>前向加噪几何写作$z_t&#x3D;\alpha_tz+\sigma_t\epsilon$，$\epsilon\sim\mathcal N(0,I)$，其中$\alpha_t$与$\sigma_t$由噪声调度决定。信噪比与它的对数是</p>
+<p>$\mathrm{SNR}(t)&#x3D;\frac{\alpha_t^2}{\sigma_t^2},\qquad\lambda(t):&#x3D;\log\mathrm{SNR}(t)&#x3D;\log\frac{\alpha_t^2}{\sigma_t^2}$。</p>
+<p>在标准归一化$\alpha_t^2+\sigma_t^2&#x3D;1$下有$\alpha_t^2&#x3D;\mathrm{sigmoid}(\lambda(t))$、$\sigma_t^2&#x3D;\mathrm{sigmoid}(-\lambda(t))$，所以给定$\lambda(t)$唯一确定$(\alpha_t,\sigma_t)$，反之亦然。噪声调度与logSNR曲线是同一个前向加噪几何的两种等价参数化。带shift的logSNR曲线是</p>
+<p>$\lambda_\delta(t)&#x3D;\lambda(t)+\delta$。</p>
+<p>它的作用是把同一个原始时间步重新分配到另一个logSNR区间。</p>
+<p>把Flow Matching损失换到logSNR坐标：记$\ell(t):&#x3D;\mathbb E_{z_0,z_1}\bigl[|\bm v_\psi(z_t,t)-u_t(z_0,z_1)|_2^2\bigr]$，$\lambda&#x3D;\Lambda(t)$严格单调可微、$t&#x3D;T(\lambda)&#x3D;\Lambda^{-1}(\lambda)$，则</p>
+<p>$\mathcal L_{\mathrm{FM}}&#x3D;\int\ell(T(\lambda))\left|\frac{dt}{d\lambda}\right|d\lambda$。</p>
+<p>均匀采样$t$在logSNR轴上诱导的密度是$p_\lambda(\lambda)&#x3D;|dt&#x2F;d\lambda|$，它为常数当且仅当$\Lambda$是仿射函数，所以均匀时间步训练一般不等价于均匀logSNR训练（命题15.1）。同时监督目标本身也按链式法则缩放：</p>
+<p>$u_t&#x3D;\frac{dz_t}{dt}&#x3D;\frac{dz_\lambda}{d\lambda}\cdot\frac{d\lambda}{dt}&#x3D;\dot\lambda(t)u_\lambda$。</p>
+<p>定义$\lambda$-时间速度场$\tilde{\bm v}_\psi(z,\lambda):&#x3D;\frac{1}{\dot\lambda(T(\lambda))}\bm v_\psi(z,T(\lambda))$后，损失写成</p>
+<p>$\mathcal L_{\mathrm{FM}}&#x3D;\int w_{\mathrm{eff}}(\lambda),\mathbb E_{z_0,z_1}\Bigl[\bigl|\tilde{\bm v}_\psi(z_\lambda,\lambda)-u_\lambda\bigr|<em>2^2\Bigr],d\lambda,\qquad w</em>{\mathrm{eff}}(\lambda)&#x3D;\left|\frac{d\lambda}{dt}\right|$。</p>
+<p>因此logSNR通过两重方式进入损失：改变各噪声区间在期望内的采样权重，以及缩放监督目标速度场的数值尺度。噪声调度不是与损失无关的外部超参数，它直接决定训练强调哪些logSNR区间、以及这些区间里回归任务的难度。</p>
+<p><strong>时间步shift的实现。</strong>论文用logit-normal分布替换均匀时间步采样：$u\sim\mathcal N(\mu,\sigma^2)$，$s&#x3D;\mathrm{sigmoid}(u)&#x3D;1&#x2F;(1+e^{-u})$，$t&#x3D;T\cdot s$，其中$T$是最大扩散时间步。归一化时间步$s$服从LogitNormal分布，密度为</p>
+<p>$p(s;\mu,\sigma)&#x3D;\frac{1}{\sigma\sqrt{2\pi}}\frac{1}{s(1-s)}\exp\left(-\frac{(\log\frac{s}{1-s}-\mu)^2}{2\sigma^2}\right),\qquad s\in(0,1)$。</p>
+<p>$\mu$主要控制采样质量的位置，越大越偏向后期时间步；$\sigma$控制分布的集中程度。</p>
+<h2 id="生成"><a href="#生成" class="headerlink" title="生成"></a>生成</h2><h3 id="采样流程"><a href="#采样流程" class="headerlink" title="采样流程"></a>采样流程</h3><p>训练完成后，生成按模型定义的生成过程执行，分两阶段。第一步从基分布采一个潜变量种子：</p>
+<p>$z_1\sim p_1(z_1)&#x3D;\mathcal N(0,I)$。</p>
+<p>第二步沿速度场反向积分得到潜变量样本：</p>
+<p>$\frac{dz_t}{dt}&#x3D;\bm v_\psi(z_t,t),\qquad t:1\rightarrow0$。</p>
+<p>从$z(1)&#x3D;z_1$出发得到$z(0)&#x3D;z_0$。实践中可以用Euler、Heun或更高阶的ODE求解器。这一步生成的是全局潜语义，不是token本身。</p>
+<p>第三步由解码器在潜变量条件下生成文本：</p>
+<p>$x\sim p_\theta(x\mid z_0)$。</p>
+<p>因此Cola DLM的采样天然是两阶段的：先采全局潜变量，再在它的条件下实现文本。</p>
+<h3 id="块级生成与缓存"><a href="#块级生成与缓存" class="headerlink" title="块级生成与缓存"></a>块级生成与缓存</h3><p>给定前缀$x^{\mathrm{pre}}$时，推理先把前缀编码成干净潜变量条件：</p>
+<p>$z^{\mathrm{pre}}\sim q_\phi(z^{\mathrm{pre}}\mid x^{\mathrm{pre}})$。</p>
+<p>然后逐块生成响应潜变量。记已生成的块为$\hat z_0^{(&lt;b)}$，第$b$个响应块由</p>
+<p>$\hat z_0^{(b)}&#x3D;\Phi^\psi_{0\leftarrow 1}\bigl(\epsilon^{(b)};z^{\mathrm{pre}},\hat z_0^{(&lt;b)}\bigr),\qquad\epsilon^{(b)}\sim\mathcal N(0,I)$。</p>
+<p>最后由解码器在前缀与全部生成块条件下输出响应文本：</p>
+<p>$\hat x^{\mathrm{res}}\sim p_\theta\bigl(x^{\mathrm{res}}\mid x^{\mathrm{pre}},z^{\mathrm{pre}},\hat z_0^{(1:B)}\bigr)$。</p>
+<p>历史干净块在DiT里作为条件参与注意力，因此可以维护KV cache：已生成的块与前缀潜变量不必重复计算，每个新块只需在已有缓存上追加计算。块内是双向注意力，块间是因果依赖，这使一个块内的多个位置能并行去噪。</p>
+<h3 id="首个生成块的条件策略"><a href="#首个生成块的条件策略" class="headerlink" title="首个生成块的条件策略"></a>首个生成块的条件策略</h3><p>第一个生成块紧接在前缀之后，块内同时含有由前缀决定的已知区域$z_K$与待生成的未知区域$z_U$，即$z^{(1)}&#x3D;(z_K,z_U)$。理想的写法是在固定条件$(z^{\mathrm{pre}},z_K)$下生成$z_U$，也就是让先验逼近$p_\psi(z_U\mid z^{\mathrm{pre}},z_K)$，已知区域充当稳定的边界条件，只有未知区域被流运输。</p>
+<p>论文采用clean condition repaint，即在整个去噪过程中把已知区域固定为干净条件，只让未知区域变化。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

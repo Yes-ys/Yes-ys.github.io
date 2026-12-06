@@ -141,6 +141,63 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/11/14/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBSoft-MTP/">
+
+      <div class="item-title">论文精读Soft-MTP</div>
+      
+      <time datetime="2026-11-14T09:18:05.000Z">
+        2026-11-14
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>Soft-MTP本文整理经典MTP的概率含义，以及Soft-MTP如何通过改变梯度传播方式实现自蒸馏。核心参考为《Multi-Token Prediction Done Right》，结合Meta式并行MTP、DeepSeek式顺序MTP和前面的讨论展开。 这里记录一些全文统一使用的基础符号： 设完整训练文本为$x_{1:T+1}$，模型输入为$x_{1:T}$，预先右移的监督标签为$y_t&amp;#x3D;\operatorname{onehot}(x_{t+1})$。共有$K$个辅助MTP分支，加上NTP分支，总计$K+1$个预测分支。分支编号$k&amp;#x3...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/10/26/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBFlashMap/">
+
+      <div class="item-title">论文精读FlashMap</div>
+      
+      <time datetime="2026-10-26T11:35:12.000Z">
+        2026-10-26
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>DFlash训练方法该方法在训练时使用的损失函数，是让模型在每个位置分别做分类然后用交叉熵来进行衡量 对于一条具体的训练样本是这样做的： 假设：目标模型生成了序列$y^*_{1:K}$，对应第$k$个位置的正确标签就是$y^*_k$ 交叉熵为：$l_k &amp;#x3D; -\sum_{v\in \mathcal{V}} \bf{1}{y^*_k &amp;#x3D; v} \log q_k(v|c) &amp;#x3D; -\log q_k(y^*_k|c)$ 其中 $\bf{1}{y^*_k &amp;#x3D; v}$是独热编码，对应的是一个$1\times |\mathcal...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/10/25/2026/CME296-Lecture3/">
+
+      <div class="item-title">CME296-Lecture3</div>
+      
+      <time datetime="2026-10-25T08:23:51.000Z">
+        2026-10-25
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>Generation Paradigm (Flow matching)Intuitionlook back to socre match, the key is to find a way from a start point to an end point from the distribution of $p_{data}$ in flow matching work it has two distributions first of which is the intial distribution you sample from and the o...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/10/18/2026/CME296-Lecture2/">
 
       <div class="item-title">CME296-Lecture2</div>
@@ -267,63 +324,6 @@
       
       <div class="article-digest">
         <p>动态规划使用最小代价爬楼梯class Solution &amp;#123; public: int minCostClimbingStairs(vector&amp;lt;int&amp;gt;&amp;amp; cost) &amp;#123; int dp0 = 0,dp1 = 0,dpi = 0; for(int i = 2;i &amp;lt;= cost.size();i++)&amp;#123; dpi = min(dp0 + cost[i-2],dp1 + cost[i-1]); dp0 = dp1; dp1 = dpi; &amp;#125; return dpi; &amp;#125; &amp;#125;; 动...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/08/26/2026/njucs%20online%20task/">
-
-      <div class="item-title">njucs online task</div>
-      
-      <time datetime="2026-08-26T00:54:03.000Z">
-        2026-08-26
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>C&amp;#x2F;C++基础核心指针：存放内存地址的变量。解引用（）：通过地址取到那间“屋子”里的值。取地址（&amp;amp;）：获取变量在内存中的门牌号。指针的类型：决定了指针加减 1 时跳过多少个字节（int 跳 4 字节，double* 跳 8 字节）。 数组指针指针数组 int *p[5]：[ ] 优先级高于 *，所以 p 是一个数组，里面有 5 个 int* 指针。数组指针 int (*p)[5]：(*p) 说明 p 是个指针，它指向一个包含 5 个 int 元素的整个数组，[5]实际上是类型声明的一部分。 注意点： 指针数组每个元素是指向该数组元素的指...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/08/07/2026/%E5%8F%AF%E5%BE%AE%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1/">
-
-      <div class="item-title">可微算法设计</div>
-      
-      <time datetime="2026-08-07T08:22:46.000Z">
-        2026-08-07
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>自动微分与自动微分并列的有三种微分方式，一起说明 手工微分：运用求导法则，求解出原始函数的导函数，然后手工编写到计算机中； 符号微分：通过求导法则对原始函数进行展开，但是并不手工展开，而是利用计算机的递归进行展开； 优点：严格按照求导法则展开，得到的解析结果是精确的 缺点：完全使用计算机递归处理，最终会出现函数表达式的膨胀 数值微分：使用有限差分近似求解，即利用导函数的定义；</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/08/05/2026/LLM%E5%B9%B6%E8%A1%8C%E4%B8%8E%E5%A4%9A%E6%A8%A1%E6%80%81%E5%8A%A0%E9%80%9F%E8%B0%83%E7%A0%94/">
-
-      <div class="item-title">LLM并行与多模态加速调研</div>
-      
-      <time datetime="2026-08-05T09:36:26.000Z">
-        2026-08-05
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>LLM并行数据并行（Data Parallelism）数据并行是最常用的分布式训练策略，遵循 SPMD（Single Program Multiple Data）模型。它将输入数据沿 batch 维度切分，每个 GPU 持有完整的模型副本，处理不同的数据分片。前向和后向计算在各 GPU 上独立进行，每层产生的梯度通过集合通信（All-Reduce）在所有 GPU 间聚合，用于优化器更新。 根据模型参数在各设备间的共享策略（引入共享因子 $F$，$1 \le F \le W$，$W$ 为设备数），数据并行分为三种形态： 全复制（Full Replicati...</p>
       </div>
       
 

@@ -312,18 +312,18 @@
 
     
     
-    <div class="recent-post-item" data-href="/2026/11/29/Planner/">
+    <div class="recent-post-item" data-href="/2026/12/06/LDLM/">
 
-      <div class="item-title">论文精读PLANNER</div>
+      <div class="item-title">论文精读LDLM</div>
       
-      <time datetime="2026-11-29T08:35:00.000Z">
-        2026-11-29
+      <time datetime="2026-12-06T07:35:00.000Z">
+        2026-12-06
       </time>
       
       
       
       <div class="article-digest">
-        <p>PLANNERplanner并非提出了新的扩散模型，而是把扩散从token层搬到了段落语义层，并为这次搬迁补齐了配套的表示空间设计与度量工具。 下面简单说明一下planner的动机，参考的是其原论文 已有的文本扩散有四条路线。早期工作对离散token做掩码或随机变异，后来Diff-LM与DiffuSeq改在连续的token嵌入空间做扩散再解码成文本，Analog Bits把文本转成比特，Lovelace等在上下文化BART嵌入上做扩散。 它们共享两个绕不开的麻烦。一是变长，输入文本长度不定，模型得额外预测长度或产出填充。二是并行生成，扩散一次要写出多个t...</p>
+        <p>LDLM潜在扩散语言模型LDLM的核心贡献包括潜在编码器、扩散模型、解码器联合训练，让去噪目标直接塑造潜在空间，并给出让这种联合训练生效的四项配方。 它把”文本→潜在表示→扩散去噪→解码回文本”这条链路上的四个可训练模块放进同一个目标$L&amp;#x3D;L_{\mathrm{diff}}+L_h+L_w$里联合优化，其中$L_h$与$L_{\mathrm{diff}}$的梯度都会到达潜在编码器$E_z^\theta$，因此潜在空间的几何结构由去噪目标直接决定。 两段式编码数据是定长的离散token序列$w&amp;#x3D;(w_1,\dots,w_n)\in\ma...</p>
       </div>
       
 

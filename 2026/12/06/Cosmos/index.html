@@ -1,0 +1,419 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读COSMOS [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读COSMOS</h1>
+			<h2 id="COSMOS"><a href="#COSMOS" class="headerlink" title="COSMOS"></a>COSMOS</h2><p>Cosmos的核心贡献是一套训练配方：把预训练语言编码器输出的上下文表示沿序列轴压缩成固定长度的潜变量矩阵，再用三个正则项为这个潜空间同时实现”压缩”与”平滑”，使高斯扩散可以直接在压缩后的空间里生成文本。</p>
+<p><em>按照论文的说法；</em></p>
+<p><strong>文本表示可以沿序列轴压缩8倍（128个token压成16个潜变量）而生成质量不低于token级扩散；把潜变量数放大到与token数相同时，MAUVE达到0.940，接近真实文本的0.953，并显著超过最好的自回归基线GPT-2的0.789</strong>，这里的压缩只发生在序列长度上，嵌入维度$d$始终保持768不变。</p>
+<h3 id="模型处理的对象"><a href="#模型处理的对象" class="headerlink" title="模型处理的对象"></a>模型处理的对象</h3><p>数据是变长的token序列$w&#x3D;(w_1,\ldots,w_L)$，$L$是序列长度。冻结的预训练文本编码器$E_{\mathrm{text}}$（默认BERT-base）把它映射成上下文表示矩阵：</p>
+<p>$h&#x3D;E_{\mathrm{text}}(w)\in\mathbb R^{L\times d}$。</p>
+<p>这里$d&#x3D;768$是BERT-base的隐藏维度，$h$的每一行是相应token的上下文化表示。压缩器把这个变长矩阵蒸馏成固定长度的潜变量矩阵：</p>
+<p>$z&#x3D;E(w)\in\mathbb R^{N\times d}$。</p>
+<p>这里$E$是论文所说的”编码器”，即文本编码器与压缩器的组合，$N$是潜变量个数，$N\ll L$是压缩的来源。解压器把$z$展开回长度为$L$的向量序列$\hat h\in\mathbb R^{L\times d}$，再由一个线性投影加softmax给出每个位置的词表分布，得到重建文本$\hat w$。论文把解压器与token预测器的组合称为”解码器”$D$，于是自编码器的目标是$\hat w&#x3D;D(E(w))\approx w$。</p>
+<p><strong>扩散模型的工作对象是$z\in\mathbb R^{N\times d}$，token与BERT表示都只出现在自编码器的两端。</strong></p>
+<h3 id="扩散骨架"><a href="#扩散骨架" class="headerlink" title="扩散骨架"></a>扩散骨架</h3><p>给定一个干净潜变量$z_0\sim p_{\mathrm{data}}$，前向过程沿连续时间$t\in[0,1]$用高斯噪声逐步破坏它：</p>
+<p>$z_t&#x3D;\sqrt{\alpha_t}z_0+\sqrt{1-\alpha_t}\varepsilon,\qquad \varepsilon\sim\mathcal N(0,I)$。</p>
+<p>这里$\alpha_t$是噪声调度，$\alpha_t$关于$t$单调递减，$\alpha_0&#x3D;1$、$\alpha_1\approx0$，$t$越大保留的信号越少。写成条件分布就是：</p>
+<p>$q(z_t\mid z_0)&#x3D;\mathcal N\left(\sqrt{\alpha_t}z_0,\ (1-\alpha_t)I\right)$。</p>
+<p>这个形式来自一条逐步加噪的Markov链：若相邻时刻$s&lt;t$之间的转移是$q(z_t\mid z_s)&#x3D;\mathcal N\left(\sqrt{\alpha_t&#x2F;\alpha_s},z_s,\ (1-\alpha_t&#x2F;\alpha_s)I\right)$，把$z_s&#x3D;\sqrt{\alpha_s}z_0+\sqrt{1-\alpha_s}\varepsilon_1$代入并利用独立高斯的可加性，就得到上面的边缘分布。这条性质叫边缘一致性，它保证”直接采样任意时刻”与”一步步加噪”给出同一个分布，训练因此只需采样一个$t$而不必展开整条链。</p>
+<p>去噪网络$z_\theta(z_t,t)$带可学习参数$\theta$，目标是把它还原成干净潜变量：</p>
+<p>$\mathcal L_{\mathrm{DM}}&#x3D;\mathbb E_{z_0\sim p_{\mathrm{data}},,t\sim U[0,1],,\varepsilon\sim\mathcal N(0,I)}\left[|z_0-z_\theta(z_t,t)|_2^2\right]$。</p>
+<p>推理时从$t&#x3D;1$的纯噪声出发反复调用这个网络，把噪声逐步变成一个真实的潜变量。</p>
+<h3 id="潜空间扩散的完整链路"><a href="#潜空间扩散的完整链路" class="headerlink" title="潜空间扩散的完整链路"></a>潜空间扩散的完整链路</h3><p>把自编码器与扩散骨架接起来，整个模型的生成过程是：</p>
+<ol>
+<li>训练一个自编码器，使$E$把文本压成$z\in\mathbb R^{N\times d}$、$D$把$z$还原成文本，并让$z$所在的空间适合扩散。</li>
+<li>在这个空间里按上面的前向过程与去噪目标训练一个扩散模型。</li>
+<li>生成时从$z_1\sim\mathcal N(0,I)$出发，用Euler求解器沿$t$从1到0迭代，得到$\hat z$。</li>
+<li>用解码器把$\hat z$解码成文本$\hat w&#x3D;D(\hat z)$。</li>
+</ol>
+<p>生成链路上只有扩散模型、解压器与token预测器，文本编码器只在训练自编码器时出现。</p>
+<h3 id="去噪目标"><a href="#去噪目标" class="headerlink" title="去噪目标"></a>去噪目标</h3><p>论文的去噪目标是一个”去权重”的简化形式，它的严格来源是变分下界。把这段时间离散成$T$步、记第$i$个时刻为$t_i$，负ELBO是：</p>
+<p>$\mathcal L_{\mathrm{NELBO}}&#x3D;\mathbb E_q\left[D_{\mathrm{KL}}\left(q(z_1\mid z_0),|,p(z_1)\right)+\sum_{i&#x3D;1}^{T}D_{\mathrm{KL}}\left(q(z_{t_{i-1}}\mid z_{t_i},z_0),|,p_\theta(z_{t_{i-1}}\mid z_{t_i})\right)\right]$。</p>
+<p>先验项不含参数，全部梯度来自扩散项。前向过程的真实后验是高斯$q(z_{t_{i-1}}\mid z_{t_i},z_0)&#x3D;\mathcal N(\tilde\mu_i,\tilde\beta_iI)$，其中$\beta_i&#x3D;1-\alpha_{t_i}&#x2F;\alpha_{t_{i-1}}$是这一步新注入的噪声比例，$\tilde\beta_i&#x3D;\frac{1-\alpha_{t_{i-1}}}{1-\alpha_{t_i}}\beta_i$是后验方差，$\tilde\mu_i$是$z_0$与$z_{t_i}$的线性组合：</p>
+<p>$\tilde\mu_i&#x3D;\frac{\sqrt{\alpha_{t_{i-1}}}\beta_i}{1-\alpha_{t_i}}z_0+\frac{\sqrt{\alpha_{t_i}&#x2F;\alpha_{t_{i-1}}}(1-\alpha_{t_{i-1}})}{1-\alpha_{t_i}}z_{t_i}$。</p>
+<p>反向过程取同方差的高斯$p_\theta(z_{t_{i-1}}\mid z_{t_i})&#x3D;\mathcal N(\mu_\theta,\tilde\beta_iI)$。两个同方差高斯之间的KL只依赖均值之差：</p>
+<p>$D_{\mathrm{KL}}&#x3D;\frac{1}{2\tilde\beta_i}|\tilde\mu_i-\mu_\theta|_2^2$。</p>
+<p>用$z_0$预测来参数化$\mu_\theta$，即把上式里的$z_0$换成网络输出$z_\theta(z_{t_i},t_i)$，$z_{t_i}$那一项在相减时精确抵消，于是：</p>
+<p>$D_{\mathrm{KL}}&#x3D;\frac{\alpha_{t_{i-1}}\beta_i^2}{2\tilde\beta_i(1-\alpha_{t_i})^2}|z_0-z_\theta|<em>2^2&#x3D;\frac{\alpha</em>{t_{i-1}}-\alpha_{t_i}}{2(1-\alpha_{t_i})(1-\alpha_{t_{i-1}})}|z_0-z_\theta|_2^2$。</p>
+<p>令$T\to\infty$，$\alpha_{t_{i-1}}-\alpha_{t_i}$变成$-\alpha’_tdt$，$\alpha’_t$是$\alpha_t$对时间的导数，求和变成积分：</p>
+<p>$\mathcal L_{\mathrm{diff}}&#x3D;\mathbb E\left[\int_0^1\frac{-\alpha’_t}{2(1-\alpha_t)^2},|z_0-z_\theta(z_t,t)|_2^2,dt\right]$。</p>
+<p>这是高斯扩散的严格似然目标。论文采用的写法把权重$\frac{-\alpha’_t}{2(1-\alpha_t)^2}$换成均匀的$dt$，也就是对所有噪声水平等权，这在实践上更稳定，也是DDPM的simple损失之后的通行做法。如果改用噪声预测参数化$\epsilon_\theta$，因为$|z_0-z_\theta|_2^2&#x3D;\frac{1-\alpha_t}{\alpha_t}|\varepsilon-\epsilon_\theta|_2^2$，上面的权重恰好变成：</p>
+<p>$\frac{-\alpha’_t}{2\alpha_t(1-\alpha_t)}&#x3D;-\frac{1}{2}\frac{d}{dt}\log\frac{\alpha_t}{1-\alpha_t}$。</p>
+<p>即权重是信噪比对数的一半导数，这正是Kingma等变分扩散模型里的标准形式。</p>
+<h3 id="与score-matching的关系"><a href="#与score-matching的关系" class="headerlink" title="与score matching的关系"></a>与score matching的关系</h3><p>去噪目标也叫去噪分数匹配，这是因为它的最优解就是score</p>
+<p>考虑对高斯边缘求梯度：</p>
+<p>$\nabla_{z_t}\log q(z_t\mid z_0)&#x3D;-\frac{z_t-\sqrt{\alpha_t}z_0}{1-\alpha_t}$。</p>
+<p>对$z_0$取条件期望即得边缘score：</p>
+<p>$\nabla_{z_t}\log q(z_t)&#x3D;-\frac{z_t-\sqrt{\alpha_t},\mathbb E[z_0\mid z_t]}{1-\alpha_t}$。</p>
+<p>因此平方损失的最优解是后验均值$z_\theta^*(z_t,t)&#x3D;\mathbb E[z_0\mid z_t]$，把它代回就能从去噪网络读出score：</p>
+<p>$s_\theta(z_t,t)&#x3D;-\frac{z_t-\sqrt{\alpha_t}z_\theta(z_t,t)}{1-\alpha_t}$。</p>
+<p>换句话说，网络学的是干净潜变量是什么，而采样时真正被使用的是当前点应该往哪个方向走，即score matching</p>
+<p>这也解释了为什么MSE去噪目标与似然最大化、score匹配会落在同一个框架里。</p>
+<h3 id="噪声调度tan-d"><a href="#噪声调度tan-d" class="headerlink" title="噪声调度tan-d"></a>噪声调度tan-d</h3><p>COSMOS沿用TEncDM提出的tan-d调度：</p>
+<p>$\alpha_t&#x3D;\frac{1}{1+d^2\tan^2(t\pi&#x2F;2)}$。</p>
+<p>这里$d$是控制加噪速率的超参数，它满足$\alpha_0&#x3D;1$、$\alpha_1\to0$。把信噪比写出来：</p>
+<p>$\mathrm{SNR}_t&#x3D;\frac{\alpha_t}{1-\alpha_t}&#x3D;\frac{1}{d^2}\cot^2(t\pi&#x2F;2)$。</p>
+<p>余弦调度的$\bar\alpha_t&#x3D;\cos^2(t\pi&#x2F;2)$给出的信噪比恰好是$\cot^2(t\pi&#x2F;2)$，所以**tan-d就是余弦调度把信噪比整体除以$d^2$**，等价于在log-SNR轴上平移$-2\log d$。信号与噪声各占一半的时刻满足$\tan(t\pi&#x2F;2)&#x3D;1&#x2F;d$，即：</p>
+<p>$t^*&#x3D;\frac{2}{\pi}\arctan\frac{1}{d}$。</p>
+<p>$d&#x3D;9$时$t^<em>\approx0.070$，$d&#x3D;7$时$t^</em>\approx0.090$，$d&#x3D;5$时$t^<em>\approx0.126$，$d&#x3D;3$时$t^</em>\approx0.205$。也就是说时间轴上绝大部分区间都处在高噪声区。TEncDM给出这一调度的动机是：上下文表示本身已经携带大量语义，常规调度下即使噪声很大模型也能轻松重建，训练信号变得太容易；把信噪比整体压低，才能让每个时刻的重建任务都保持难度。</p>
+<p>eg：</p>
+<p>COSMOS在各数据集上取的$d$是：ROCStories为5，Wikipedia为3，XSum与SQuAD2.0为7，ParaDetox为9，而TEncDM的默认值是9</p>
+<h3 id="潜变量归一化"><a href="#潜变量归一化" class="headerlink" title="潜变量归一化"></a>潜变量归一化</h3><p>在开始扩散之前，论文在一个留出语料上统计潜变量的全局均值与标准差$(\mu,\sigma)\in\mathbb R^{N\times d}$，然后逐元素归一化：</p>
+<p>$z\leftarrow\frac{z-\mu}{\sigma}$。</p>
+<p>这一步的作用是让方差保持性质成立：归一化后每个坐标的$\mathrm{Var}(z_0)&#x3D;1$，于是</p>
+<p>$\mathrm{Var}(z_t)&#x3D;\alpha_t\mathrm{Var}(z_0)+(1-\alpha_t)&#x3D;1$。</p>
+<p>也就是说，无论$t$取多少，网络看到的输入尺度都是一样的，$\alpha_t$因此直接控制信噪比而不混入尺度变化。TEncDM也做同样的归一化，并把它列为稳定训练的关键之一。</p>
+<h2 id="整个方法的建模组成："><a href="#整个方法的建模组成：" class="headerlink" title="整个方法的建模组成："></a>整个方法的建模组成：</h2><h3 id="编码侧：冻结的文本编码器与压缩器"><a href="#编码侧：冻结的文本编码器与压缩器" class="headerlink" title="编码侧：冻结的文本编码器与压缩器"></a>编码侧：冻结的文本编码器与压缩器</h3><p>文本编码器$E_{\mathrm{text}}$全程冻结，作用是提供语义起点。压缩器采用Perceiver Resampler结构，是一个12层的Transformer，其中每一块都把自注意力换成交叉注意力。设$u\in\mathbb R^{N\times d}$是一组随机初始化、长度固定为$N$的可学习向量，在每一块里它们充当查询，而键与值由$u$与文本编码器输出$h$的拼接投影得到：</p>
+<p>$Q&#x3D;uW_Q,\qquad K,V&#x3D;[u;h]W_{K,V}$。</p>
+<p>于是每个潜向量$u_i$都能从整条隐藏状态序列以及其它潜向量那里收集信息，经过12层后逐渐被整理成语义上有组织的压缩表示，最后一个块输出潜变量矩阵$z\in\mathbb R^{N\times d}$。</p>
+<p>论文刻意只沿序列轴压缩、不动嵌入维度$d$，理由是改变$d$就必须改动扩散网络本身的结构，那样编码器效应与扩散网络容量会混在一起，无法隔离出”压缩”这一个变量。</p>
+<h3 id="潜空间里的扩散模型"><a href="#潜空间里的扩散模型" class="headerlink" title="潜空间里的扩散模型"></a>潜空间里的扩散模型</h3><p>扩散模型完全在$z$构成的空间里按前向过程与去噪目标训练。它的输入是带噪潜变量$z_t\in\mathbb R^{N\times d}$与时间$t$，输出是对干净潜变量的估计$z_\theta(z_t,t)\in\mathbb R^{N\times d}$，损失是$|z_0-z_\theta(z_t,t)|_2^2$。因为$N$远小于$L$，同一个网络在这个空间里跑得更快。</p>
+<h3 id="解码侧：解压器与token预测器"><a href="#解码侧：解压器与token预测器" class="headerlink" title="解码侧：解压器与token预测器"></a>解码侧：解压器与token预测器</h3><p>解压器在结构上与压缩器镜像，同样是12层、每块用交叉注意力，把固定长度的$z$展开成长度为$L$的向量序列$\hat h\in\mathbb R^{L\times d}$，输出长度上限默认$L_{\max}&#x3D;512$。最后token预测器用一个线性投影加softmax把每个向量变成词表上的概率分布，输出文本。</p>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><p>冻结的文本编码器提供语义锚点，它只在训练自编码器时使用。压缩器负责”压缩”，把变长表示压成定长潜变量。归一化把潜空间校准到零均值单位方差，使扩散过程是方差保持的。扩散模型负责”生成”，它是唯一在生成时被反复调用的模块。解压器负责”展开”，把潜变量还原成上下文表示。token预测器负责”离散化”，把连续向量变成token。</p>
+<p>最终，编码侧把文本变成一个适合扩散的连续空间，扩散模型在这个空间里做生成，解码侧把生成结果变回文本；整个生成链路上唯一被反复执行的是作用在$N$个向量上的扩散模型，这正是效率优势的来源。</p>
+<h3 id="网络参数化"><a href="#网络参数化" class="headerlink" title="网络参数化"></a>网络参数化</h3><p><strong>被参数化的对象</strong></p>
+<p>一共有三组参数。第一组是压缩器与解压器的参数，它们决定潜空间的几何形状，也决定这个空间是否”可扩散”。第二组是扩散模型的参数$\theta$，即去噪网络$z_\theta$。第三组是token预测器的线性层参数，它与解压器一起构成解码器$D$。</p>
+<p>三组参数分两个阶段训练：第一阶段只训自编码器（压缩器、解压器、token预测器），此时BERT冻结、扩散模型不存在；第二阶段冻结自编码器，只训扩散模型。两个阶段不共享梯度，这是论文自己承认的局限之一。</p>
+<p><em>注意</em></p>
+<p>文本编码器$E_{\mathrm{text}}$不训练。前向加噪过程$q(z_t\mid z_0)$不训练，由$\alpha_t$完全确定。噪声调度$\alpha_t$不训练，是手工设定的tan-d函数。先验$p(z_1)&#x3D;\mathcal N(0,I)$不训练。采样步数（200步Euler）不训练。最终模型的压缩器是确定性的，直接输出潜变量矩阵。</p>
+<h2 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h2><p>整个训练分两个阶段，两个阶段之间只通过潜变量矩阵$z$连接。</p>
+<p>第一阶段决定$z$所在空间的几何形状，第二阶段在这个几何上做生成，两阶段之间没有梯度往来。</p>
+<p><strong>阶段一：训练自编码器</strong> 这一阶段只有压缩器、解压器与token预测器带梯度，BERT冻结，扩散模型尚未出现。每一步的数据流是：</p>
+<ol>
+<li>取一条真实文本$w&#x3D;(w_1,\ldots,w_L)$，冻结的BERT前向得到$h&#x3D;E_{\mathrm{text}}(w)\in\mathbb R^{L\times d}$，这一步不保留梯度。</li>
+<li>以相等概率二选一，对$h$做激活增广得到$h’$：随机掩码把30%的向量置零，或者先按预先统计的均值方差归一化再注入高斯噪声$h’&#x3D;\delta h+\sqrt{1-\delta^2}\varepsilon$，$\delta&#x3D;0.7$。</li>
+<li>压缩器前向：$h’$与可学习查询$u$一起进入12层交叉注意力，输出$z\in\mathbb R^{N\times d}$。</li>
+<li>潜空间增广：在每个潜向量内部随机把比例$p&#x3D;0.4$的单个特征置零。</li>
+<li>解压器前向：把$z$展开成$\hat h\in\mathbb R^{L\times d}$。</li>
+<li>token预测器前向：线性投影加softmax给出每个位置的词表分布，得到$\hat w$。</li>
+<li>计算损失$\mathrm{CE}(w,\hat w)+\mathrm{MSE}(h,\hat h)$，其中MSE的目标是未经增广的原始$h$。</li>
+<li>反向传播，更新压缩器、解压器与token预测器。</li>
+</ol>
+<p>这一阶段在Wikipedia上训练，用时约14小时。训练结束后，在留出语料上统计$(\mu,\sigma)\in\mathbb R^{N\times d}$并固定下来。</p>
+<p><strong>阶段二：训练扩散模型</strong> 这一阶段自编码器整体冻结，只有去噪网络的参数$\theta$带梯度。每一步的数据流是：</p>
+<ol>
+<li>取一条真实文本，经冻结的BERT与压缩器得到干净潜变量$z_0&#x3D;E(w)$，此时不做任何增广。</li>
+<li>归一化$z_0\leftarrow(z_0-\mu)&#x2F;\sigma$。</li>
+<li>采样时间$t\sim U[0,1]$与噪声$\varepsilon\sim\mathcal N(0,I)$，按前向过程构造$z_t&#x3D;\sqrt{\alpha_t}z_0+\sqrt{1-\alpha_t}\varepsilon$。</li>
+<li>自条件：论文在50%的训练更新里把网络自己上一步对$z_0$的估计作为额外输入喂回去，实现上产生这个估计的前向不保留梯度。</li>
+<li>去噪网络前向得到$z_\theta(z_t,t)$，损失是$|z_0-z_\theta(z_t,t)|_2^2$。</li>
+<li>反向传播，只更新$\theta$。</li>
+</ol>
+<p>这一阶段在目标数据集上训练，步数按数据集从10k到500k不等（ROCStories 200k、Wikipedia 500k、XSum与SQuAD2.0各100k、ParaDetox 10k）。</p>
+<p><strong>条件生成的微调</strong>： 对序列到序列任务，源文本先经同一个自编码器压成源潜变量，再由一个12层的Transformer编码器提取特征，通过交叉注意力注入去噪网络；去噪网络的权重由无条件任务上预训练的权重初始化。</p>
+<p>第一阶段的目标：压缩之后还要可扩散</p>
+<p>第一阶段要产出一个潜空间$z&#x3D;E(w)$，它要同时满足两个要求。</p>
+<ol>
+<li><strong>要求一是信息不丢</strong> 论文在4.2.1节测了Wikipedia上512个token的token级重建准确率随$N$的变化：仅12个Transformer块的轻量压缩器就能把512个token编码成$N&#x3D;16$个潜变量且重建准确率达到100%，相对BERT输出的512个隐藏状态是32倍压缩。压缩本身几乎无损。</li>
+<li><strong>要求二是这个空间要适合扩散</strong> 论文在4.2.2节开头指出，重建无损只是必要条件：实验观察是，如果潜流形缺少平滑性与对扰动的鲁棒性，高斯扩散模型就采不出能解码成高质量文本的潜变量。后面”潜空间的两个性质”一节的三个实验（插值、解码器加噪、训练-推理失配）量化了这一点，只用交叉熵训出来的自编码器在这三项上都是最差的。</li>
+</ol>
+<p>为了同时满足这两个要求，论文在标准自编码器训练上做了三处改造，统称三种互补的训练策略（three complementary strategies）。这三处改造分两类：</p>
+<ol>
+<li>改损失：在token级交叉熵之外加一项激活上的均方误差，这是唯一进入损失函数的加性项。</li>
+<li>改输入：对BERT激活施加扰动（随机掩码或高斯噪声），监督目标保持原始的$w$与$h$。</li>
+<li>改输入：对压缩器输出的潜变量做特征丢弃，监督目标同样保持原始的$w$与$h$。</li>
+</ol>
+<p>后两处是输入侧的增广，损失函数的形式保持不变。</p>
+<p>下面先说明为什么需要这些改造，再给出损失函数</p>
+<p>最后说明三种策略各自做了什么。</p>
+<h3 id="只用交叉熵训出来的潜空间存在问题"><a href="#只用交叉熵训出来的潜空间存在问题" class="headerlink" title="只用交叉熵训出来的潜空间存在问题"></a>只用交叉熵训出来的潜空间存在问题</h3><p>把交叉熵写成token预测器的形式：设最后一层线性读出的logits为$\ell&#x3D;\hat hW+b$，词表分布为$p_v&#x3D;\exp(\ell_v)&#x2F;\sum_u\exp(\ell_u)$，正确token为$y$，对应单位置损失是$-\log\frac{\exp(\ell_y)}{\sum_u\exp(\ell_u)}$。</p>
+<p>这样的交叉熵训练出的潜空间存在五个问题：</p>
+<p><strong>第一，交叉熵只约束每个位置的分类结果，不约束表示的几何</strong> 损失按位置求和，每个位置只要求正确token的logit排在第一位。只要解码器在每个位置都把正确token排在最前，损失就已经接近零；潜变量$z$在空间里如何摆放、彼此之间的相对位置、离原点的远近，都不受约束。潜空间的形状因此是训练过程的副产品，而非被显式设计出来的量。</p>
+<p><strong>第二，交叉熵对logits的尺度没有恢复力，网络可以靠放大范数来降损失</strong> 把logits整体乘以$c&gt;1$，若正确类的logit原本最大，损失变成$-\log\frac{\exp(c\ell_y)}{\sum_u\exp(c\ell_u)}$。</p>
+<p>它对$c$的导数是$\sum_u\ell_up_u(c)-\ell_y$，其中$p_u(c)$是缩放后的softmax分布；$\ell_y$是最大值而$p(c)$是凸组合且非点质量，因此导数为负，损失随$c$单调下降。换成$\hat h$的语言就是：把解压器的输出整体放大，损失照样变小。于是交叉熵存在一条”放大表示范数”的退化路径，训练中最后一层的范数会持续膨胀，论文把这一现象称为最后一层范数爆炸，并引SimCSE作为出处。范数膨胀的直接后果是表示的各向异性：所有$\hat h$都挤在一个狭窄的锥形区域里，彼此的方向差异被范数淹没。</p>
+<p><strong>第三，各向异性让扩散在绝大多数方向上处于纯噪声区</strong> 设潜变量在数据分布下的协方差为$\Sigma$，特征值为$\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_{Nd}$。前向过程在第$i$个特征方向上的信噪比是$\frac{\alpha_t\lambda_i}{1-\alpha_t}$。</p>
+<p>交叉熵训出的表示谱衰减很快，少数方向承载绝大部分方差，于是只要$\alpha_t&#x2F;(1-\alpha_t)&lt;1&#x2F;\lambda_i$，第$i$个方向上就完全没有信号、纯粹是噪声。去噪网络在这些方向上得不到任何监督，score只能靠猜，采样时轨迹就会漂到训练从未覆盖的区域，而这些区域里解码器的行为是任意的。扩散模型能否把局部学到的score推广到未探索区域，取决于密度在流形上变化得是否平滑，交叉熵对这一点没有任何约束。</p>
+<p><strong>第四，训练与推理之间存在结构性失配</strong> 交叉熵训练里，解压器见到的输入永远是$z&#x3D;E(h)$，也就是恰好落在编码器像集上的点。扩散采样给出的$\hat z$必然偏离这个像集，论文用$\mathrm{MSE}(\hat z,E(D(\hat z)))$直接量化这个偏离：只用交叉熵时是0.721，四种配置里最差。解码器从未被要求解释像集之外的点，那里既没有监督也没有归纳偏置，输出就是噪声。</p>
+<p><strong>第五，重建精度与可生成性是两类要求</strong> 交叉熵保证的是零阶性质：$D(E(h))$在数据分布上逐位置等于原文，论文实测这一项在32倍压缩下仍达到100%准确率。可生成性需要的是一阶性质：$D$在数据点附近的一个邻域内都稳定，且密度平滑。前者只约束”点上正确”，后者约束”点附近也正确”。这解释了一个看似矛盾的观察：交叉熵压缩器可以做到token级重建100%（512个token压成16个潜变量），而同一套训练方式在128个token压成16个潜变量时的生成质量却是四种配置里最差的（MAUVE 0.294、PPL 71.5）。</p>
+<p><strong>论文给出的四项实证。</strong>一是插值实验：两条文本的潜变量线性插值后解码，只用交叉熵的基线在中间区域的困惑度最高接近400，COSMOS的曲线平缓得多。二是解码器加噪实验：给潜变量加高斯噪声后解码，交叉熵基线的BLEU随噪声迅速下降，而加上全部改动后$\sigma&#x3D;1$时仍几乎完美重建。三是失配度量：0.721对0.499。四是缩放实验：$N$减小时交叉熵压缩器的MAUVE迅速崩塌。</p>
+<p>这五条缺陷决定了改造的方向：缺陷二（尺度退化）由激活上的MSE直接堵住；缺陷一与缺陷三（几何无约束、各向异性）由MSE引入BERT的语义几何、加上两项增广把邻域填上定义来缓解；缺陷四（训练-推理失配）由两项增广直接改善，因为它们让解码器在像集之外也被训练过；缺陷五是三者的总效果。</p>
+<h3 id="自编码器的损失函数"><a href="#自编码器的损失函数" class="headerlink" title="自编码器的损失函数"></a>自编码器的损失函数</h3><p>损失函数的形式化目标是三项：token级交叉熵、激活上的均方误差、以及一个权重为$\beta$的KL项：</p>
+<p>$\mathcal L&#x3D;\mathrm{CE}(w,\hat w)+\mathrm{MSE}(h,\hat h)+\beta D_{\mathrm{KL}}\left(\mathcal N(z;\mu,\sigma^2),|,\mathcal N(0,I)\right)$。</p>
+<p>最终模型取$\beta&#x3D;0$，因此实际优化的损失只有两项：</p>
+<p>$\mathcal L_{\mathrm{AE}}&#x3D;\mathrm{CE}(w,\hat w)+\mathrm{MSE}(h,\hat h)$。</p>
+<p>$\mathrm{CE}(w,\hat w)$是token级的交叉熵，衡量解码出的文本是否等于原文。$\mathrm{MSE}(h,\hat h)$是解压器输出$\hat h$与冻结BERT输出$h$之间的均方误差，它约束解压器输出的语义与尺度。</p>
+<p>其中只有$\mathrm{MSE}(h,\hat h)$来自三种策略里的策略一（激活上的MSE），另外两种策略作用在输入上：激活扰动把送进压缩器的$h$换成$h’$，潜空间特征丢弃把送进解压器的$z$换成$m\odot z$，两者的监督目标仍然是原始的$w$与$h$。把两种增广显式写进前向过程，完整的训练目标是</p>
+<p>$\mathcal L_{\mathrm{AE}}&#x3D;\mathbb E_{w},\mathbb E_{a\sim\mathcal A_{\mathrm{act}}},\mathbb E_{m\sim\mathcal B_p}\left[\mathrm{CE}\left(w,\hat w_{a,m}\right)+\mathrm{MSE}\left(h,\hat h_{a,m}\right)\right]$。</p>
+<p>其中$a$是激活增广算子，$m$是潜空间特征丢弃算子，$h&#x3D;E_{\mathrm{text}}(w)$，而</p>
+<p>$\hat h_{a,m}&#x3D;D\left(m\odot E(a(h))\right),\qquad \hat w_{a,m}&#x3D;\mathrm{softmax}\left(\hat h_{a,m}W+b\right)$。</p>
+<p>激活增广算子$\mathcal A_{\mathrm{act}}$以相等概率取下面两种之一：</p>
+<p>$a_{\mathrm{mask}}(h)&#x3D;M\odot h,\qquad a_{\mathrm{noise}}(h)&#x3D;\delta\bar h+\sqrt{1-\delta^2}\varepsilon$。</p>
+<p>$M\in{0,1}^{L\times d}$按行取值，同一行的所有维度同时置零，置零概率0.3；$\bar h$是按预先统计的均值方差归一化后的$h$，$\delta&#x3D;0.7$，$\varepsilon\sim\mathcal N(0,I)$。潜空间特征丢弃算子$\mathcal B_p$给出$m\in{0,1}^{N\times d}$，它在每个潜向量内部把比例$p&#x3D;0.4$的单个特征置零。</p>
+<h3 id="三种训练策略与具体作用"><a href="#三种训练策略与具体作用" class="headerlink" title="三种训练策略与具体作用"></a>三种训练策略与具体作用</h3><p><strong>策略一：激活上的MSE</strong>：修改损失函数，使用$\mathrm{MSE}(h,\hat h)$，奖$\hat h$的尺度钉在BERT激活的尺度上，前面脆性分析里第二条缺陷（尺度退化）那条”放大范数就能降损失”的路径因此被关掉；同时它要求$\hat h$指向BERT激活所在的位置，把BERT的语义几何一并引进潜空间。</p>
+<p><em>论文消融里这一项把MAUVE从0.294提到0.464、PPL从71.5降到57.1、Div从0.298提到0.344。</em></p>
+<p><strong>策略二：激活空间扰动</strong>：修改输入，论文叫它perturb-and-recover：先对$h$做一个增广得到$h’$，再让压缩器与解压器从$h’$重建出$\hat h’$，并最小化$\mathrm{MSE}(h,\hat h’)$。</p>
+<p>目标始终是原始的$h$，因此这是一个去噪自编码器目标，它要求”压缩再解压”这个复合映射对扰动保持不变。两种扰动在一个batch内以相等概率二选一：</p>
+<ol>
+<li>随机掩码：把$h$中30%的向量直接置零。</li>
+<li>高斯噪声：先把$h$按预先统计的均值方差归一化，再注入噪声$h’&#x3D;\delta h+\sqrt{1-\delta^2}\varepsilon,\qquad \varepsilon\sim\mathcal N(0,I),\ \delta&#x3D;0.7$。</li>
+</ol>
+<p>第二个式子和扩散的前向过程是同一个形式，对应$\sqrt{\alpha_t}&#x3D;\delta$即$\alpha&#x3D;0.49$。也就是说自编码器被明确训练成”在中等噪声水平下也能把表示还原回去”，而这正是扩散采样中段会产生的那类扰动。</p>
+<p><em>掩码与高斯噪声两项合计把MAUVE从0.464推到0.767（掩码单独贡献到0.586），已经达到在完整长度BERT表示上训练的TEncDM的水平0.762。</em></p>
+<p><strong>策略三：潜空间特征丢弃</strong>：修改输入，因为$N$比$L$小一个数量级，整条潜向量置零会一次性抹掉太多信息，所以论文改为在每个潜向量内部随机把固定比例$p$的单个特征置零。这一项强迫同一潜向量内的相邻特征互为冗余，使表示在部分特征被抹掉时仍然可读，从而对小的潜空间扰动更稳健。</p>
+<p><em>消融里$p&#x3D;0.4$最好，MAUVE从0.767升到0.836，PPL从33.6降到30.2，多样性基本不变。</em></p>
+<p><strong>三种策略合起来的作用</strong>：是自编码器被要求同时满足三件事：解码结果在token层面准确（交叉熵）、解码出的表示在语义与尺度上贴近BERT激活（MSE）、以及复合映射$D\circ E$在激活被部分抹掉或加噪、在潜变量被部分丢弃时仍然稳定（两项增广）。</p>
+<p>前两件事保证”信息没丢”，第三件事保证”信息丢了也能用”，而第三件事正是扩散模型在采样时会真实制造的状况。三者合起来把要求从零阶（点上正确）提升到一阶（点附近也正确）。</p>
+<h3 id="扩散模型的训练"><a href="#扩散模型的训练" class="headerlink" title="扩散模型的训练"></a>扩散模型的训练</h3><p>扩散模型按去噪目标训练，输入$z_t$与$t$，输出干净潜变量的估计，损失是均方误差，所有时间步共享同一组参数。论文采用自条件：在50%的训练更新里，把网络自己上一步对$z_0$的估计作为额外输入喂回去。推理时模型因此可以复用自己过去的预测，文本会更清晰、连贯。</p>
+<h3 id="条件生成的训练"><a href="#条件生成的训练" class="headerlink" title="条件生成的训练"></a>条件生成的训练</h3><p>对序列到序列任务，扩散模型在条件设定下训练：它要重建目标文本的带噪潜变量，条件是源文本经自编码器得到的潜变量。源潜变量先经过一个12层的Transformer编码器提取特征，再通过交叉注意力注入扩散模型。条件任务的去噪网络权重用无条件任务上预训练的权重初始化。条件也被压缩表示，这一点同时提升了训练与推理效率。</p>
+<h3 id="自编码器的损失函数-1"><a href="#自编码器的损失函数-1" class="headerlink" title="自编码器的损失函数"></a>自编码器的损失函数</h3><p>最终模型的损失有两项：$\mathcal L_{\mathrm{AE}}&#x3D;\mathrm{CE}(w,\hat w)+\mathrm{MSE}(h,\hat h)$。$\mathrm{CE}(w,\hat w)$是token级的交叉熵，衡量解码出的文本是否等于原文。$\mathrm{MSE}(h,\hat h)$是解压器输出$\hat h$与冻结BERT输出$h$之间的均方误差，它约束解压器输出的语义与尺度。</p>
+<h2 id="生成"><a href="#生成" class="headerlink" title="生成"></a>生成</h2><h3 id="采样流程"><a href="#采样流程" class="headerlink" title="采样流程"></a>采样流程</h3><p>生成链路是：</p>
+<ol>
+<li>采样初始噪声$z_1\sim\mathcal N(0,I)$，形状为$N\times d$。</li>
+<li>用Euler求解器在$t$从1到0的均匀网格上走200步，每一步调用去噪网络得到$z_\theta(z_t,t)$，再按前向过程的反向形式更新到下一个时刻。</li>
+<li>最后一步得到$\hat z$，送入解压器得到$\hat h$，再由token预测器逐位置给出token，得到文本。</li>
+</ol>
+<p>补充：</p>
+<ol>
+<li>自条件在推理时的作用</li>
+</ol>
+<p>自条件让第$k$步的输入除了$z_{t_k}$与$t_k$之外，还包含第$k-1$步对$z_0$的估计。TEncDM的分析指出，这会提高预测的置信度，从而让较少的采样步数就能达到较好的质量；但步数过多时预测幅度会累积，反而造成分布偏移。COSMOS把采样步数固定为200步。</p>
+<ol start="2">
+<li>为什么潜空间扩散更快</li>
+</ol>
+<p>单步去噪网络的代价由序列长度决定，注意力项是$O(N^2d)$、前馈项是$O(Nd^2)$。把$L$换成$N$之后两项同时下降，注意力项按平方下降。更重要的是，扩散模型的采样步数是固定的200步，与序列长度无关；自回归解码则需要$L$次前向，时间随长度线性增长。</p>
+<p>实测（batch为512条、单张A100、bfloat16）：在$L&#x3D;512$上，TEncDM需要180.3秒，COSMOS的$N&#x3D;128$配置只要36.6秒，快约5倍；GPT-2需要42.8秒，SEDD需要60.3秒，LD4LG需要102.2秒。在$L&#x3D;128$上，TEncDM为29.6秒，COSMOS的$N&#x3D;16$配置为5.8秒，而GPT-2只要1.2秒。也就是说，<strong>短序列上扩散模型比自回归慢，长序列上优势才显现</strong>，这与上面的复杂度分析一致。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>
