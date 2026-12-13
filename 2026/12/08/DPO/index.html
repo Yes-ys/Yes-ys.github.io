@@ -1,0 +1,318 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读DPO [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读DPO</h1>
+			<h2 id="DPO"><a href="#DPO" class="headerlink" title="DPO"></a>DPO</h2><h3 id="简介"><a href="#简介" class="headerlink" title="简介"></a>简介</h3><p><strong>Direct Preference Optimization(DPO)，即训练一个二元分类模型</strong>：给定提示$x$与一对响应$y_w$、$y_l$，模型只需要判断哪一个更好。</p>
+<p>具体来说，DPO是一种让语言模型直接从哪个回答更好的成对偏好数据里学习的对齐方法，它把最大化奖励、同时用KL散度约束模型别跑偏，这个原本要靠强化学习求解的目标，通过最优策略的闭式解反解成奖励的形式，代回偏好模型后只剩一个判断A更好还是B更好的分类损失，因此训练时不需要单独的奖励模型、也不需要在训练中采样。</p>
+<p>理解它的关键代数链即：KL正则化的奖励最大化问题有闭式最优解，把这个解反解成奖励的表达式，代回Bradley-Terry偏好模型后配分函数项相消。</p>
+<p>下面展开说明DPO的细节（也就是仔细阐释上面这条代数链qwq）</p>
+<h3 id="细节"><a href="#细节" class="headerlink" title="细节"></a>细节</h3><p>DPO模型处理的数据是偏好三元组$(x,y_w,y_l)$，来自偏好数据集$\mathcal D$。$x$是提示，$y_w$是被标注者选中的响应，$y_l$是被拒绝的响应，两者都是token序列。记$|y|$为响应$y$的token个数，$y_t$是它的第$t$个token，$y_{&lt;t}$是它之前的token。</p>
+<p>考虑策略$\pi$是一个条件分布$\pi(y\mid x)$，表示给定提示$x$时模型生成响应$y$的概率。$\pi_\theta$是待训练的策略，$\theta$是网络权重。$\pi_{\mathrm{ref}}$是参考策略，取监督微调后的检查点，训练中保持冻结。</p>
+<p>接下来说明，偏好模型：Bradley-Terry</p>
+<p>模型假设存在一个未知的真实奖励函数$r^*(x,y)$，它给每个响应打分，偏好由分数差决定：</p>
+<p>$p^*(y_1\succ y_2\mid x)&#x3D;\frac{\exp r^*(x,y_1)}{\exp r^*(x,y_1)+\exp r^*(x,y_2)}&#x3D;\sigma(r^*(x,y_1)-r^*(x,y_2))$。</p>
+<p>这里$y_1\succ y_2$表示$y_1$比$y_2$更受偏好，$p^*$是真实偏好概率，$\sigma(z)&#x3D;1&#x2F;(1+e^{-z})$是sigmoid函数。两种写法的等价来自把分子分母同除以$\exp r^*(x,y_1)$。</p>
+<p>传统RLHF在这一步用一个参数化的奖励模型$r_\phi$去拟合$r^*$，$\phi$是奖励模型的参数，训练目标是偏好数据的负对数似然：</p>
+<p>$\mathcal L_R(\phi)&#x3D;-\mathbb E_{(x,y_w,y_l)\sim\mathcal D}\left[\log\sigma(r_\phi(x,y_w)-r_\phi(x,y_l))\right]$。</p>
+<p>考虑拿到奖励之后，RLHF的第二阶段让策略去最大化奖励，同时用KL散度把它拴在参考策略附近：</p>
+<p>$\max_{\pi_\theta}\ \mathbb E_{x\sim\mathcal D,\ y\sim\pi_\theta(\cdot\mid x)}\left[r(x,y)\right]-\beta D_{\mathrm{KL}}\left(\pi_\theta(\cdot\mid x),|,\pi_{\mathrm{ref}}(\cdot\mid x)\right)$。</p>
+<p>$D_{\mathrm{KL}}$是Kullback-Leibler散度，$\beta&gt;0$是KL惩罚强度。这一项的作用是限制策略偏离参考模型的幅度，使优化出来的策略仍然保有预训练与监督微调阶段学到的语言能力。</p>
+<p>文本生成是离散的，这个目标对$\theta$无法直接求导，PPO一类的强化学习算法用采样与策略梯度来求解它。</p>
+<p>（这一般就被称为带KL约束的奖励最大化目标）</p>
+<p><strong>这个目标虽然要靠强化学习来求解，它的最优解却有闭式形式</strong>。固定任意一个奖励函数$r$，把目标除以$\beta$并把最大化改写成最小化，得到</p>
+<p>$\min_\pi\ \mathbb E_{x\sim\mathcal D}\ \mathbb E_{y\sim\pi(\cdot\mid x)}\left[\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}-\frac{1}{\beta}r(x,y)\right]$。</p>
+<p>定义一个候选分布</p>
+<p>$\pi_r(y\mid x)&#x3D;\frac{1}{Z(x)}\pi_{\mathrm{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right),\qquad Z(x)&#x3D;\sum_y\pi_{\mathrm{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right)$。</p>
+<p>这里$Z(x)$是配分函数，它把右边的非负权重归一化成概率分布，求和遍历给定$x$时所有可能的响应$y$。由定义可得</p>
+<p>$\frac{1}{\beta}r(x,y)&#x3D;\log\frac{\pi_r(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}+\log Z(x)$。</p>
+<p>把它代回被期望的那一项：</p>
+<p>$\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}-\frac{1}{\beta}r(x,y)&#x3D;\log\frac{\pi(y\mid x)}{\pi_r(y\mid x)}-\log Z(x)$。</p>
+<p>于是目标变成</p>
+<p>$\min_\pi\ \mathbb E_{x\sim\mathcal D}\left[D_{\mathrm{KL}}\left(\pi(\cdot\mid x),|,\pi_r(\cdot\mid x)\right)-\log Z(x)\right]$。</p>
+<p>$\log Z(x)$与$\pi$无关，KL散度在两个分布相等时取到最小值零，所以最优策略就是$\pi_r$：</p>
+<p>$\pi_r(y\mid x)&#x3D;\frac{1}{Z(x)}\pi_{\mathrm{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right)$。</p>
+<p>含义是：最优策略等于参考策略按奖励的指数重新加权，奖励越高的响应概率被放大的倍数越大，$\beta$越小放大越剧烈。$Z(x)$需要对所有可能的响应求和，文本空间里无法计算，所以这个闭式解无法直接拿来生成。</p>
+<p>把这个关系反过来写，就得到奖励关于策略的表达式：</p>
+<p>$r(x,y)&#x3D;\beta\log\frac{\pi_r(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}+\beta\log Z(x)$。</p>
+<p>含义是：任何一个奖励函数都对应一个最优策略，反过来，最优策略与参考策略的对数比值乘上$\beta$就给出奖励，差一个只依赖提示$x$的常数项$\beta\log Z(x)$。这一行是整篇论文的枢纽，它把奖励模型的参数化换成了策略的参数化。</p>
+<p>把上式代入Bradley-Terry模型，奖励差里的$\beta\log Z(x)$在相减时抵消：</p>
+<p>$r(x,y_w)-r(x,y_l)&#x3D;\beta\log\frac{\pi_r(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-\beta\log\frac{\pi_r(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}$。</p>
+<p>用待训练的策略$\pi_\theta$替换最优策略$\pi_r$，对偏好数据取负对数似然，就得到DPO的损失：</p>
+<p>$\mathcal L_{\mathrm{DPO}}(\theta)&#x3D;-\mathbb E_{(x,y_w,y_l)\sim\mathcal D}\left[\log\sigma\left(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right]$。</p>
+<p><strong>于是整条链条是</strong>：偏好数据给出成对比较，Bradley-Terry模型把比较概率写成奖励差的sigmoid，KL正则化的奖励最大化给出奖励与最优策略的闭式对应，把这个对应反过来写成奖励的重参数化，代回Bradley-Terry后配分函数消失，只剩一个可以直接梯度下降的分类损失。配分函数算不出来，它在差值里消失，整条链条因此闭合。</p>
+<p>接下来说明DPO中“learning”的部分</p>
+<p>DPO涉及的只有一个带参数的可学习对象$\pi_\theta(y\mid x)$，它是一个因果语言模型：给定提示$x$与已生成的前缀，输出词表上下一个token的概率分布。序列概率按链式法则分解为逐token概率的乘积，取对数后是逐token对数概率之和：</p>
+<p>$\log\pi_\theta(y\mid x)&#x3D;\sum_{t&#x3D;1}^{|y|}\log\pi_\theta(y_t\mid x,y_{&lt;t})$。</p>
+<p>奖励模型由它隐式给出：</p>
+<p>$\hat r_\theta(x,y)&#x3D;\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$。</p>
+<p>$\hat r_\theta$称为隐式奖励，含义是使当前策略成为KL正则化最优策略的那个奖励函数。论文标题里的语言模型本身就是一个奖励模型，指的就是这个式子。</p>
+<p>参考策略$\pi_{\mathrm{ref}}$不学习，通常直接取监督微调后的检查点并冻结。配分函数$Z(x)$不进入计算，它在奖励差里消失。Bradley-Terry模型的形式固定为sigmoid，不学习。KL惩罚强度$\beta$是手工设定的超参。</p>
+<p>整个模型只有一个网络、一组参数$\theta$，外加一个冻结的参考模型。</p>
+<p>由重参数化可知，$\hat r_\theta$与真实奖励只差一个只依赖$x$的常数项。Bradley-Terry模型只用奖励差，这个常数不影响似然。因此$\hat r_\theta$在相差一个$x$的函数的意义下唯一确定，这正是DPO可以只用偏好数据训练的原因。</p>
+<p>$\pi_\theta(y\mid x)$的输入是提示$x$与响应$y$拼接成的token序列，输出是每个位置上词表的概率分布。</p>
+<h3 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h3><p>训练循环的每一步是：</p>
+<ol>
+<li>从偏好数据集$\mathcal D$取一条三元组$(x,y_w,y_l)$。</li>
+<li>用策略模型计算$\log\pi_\theta(y_w\mid x)$与$\log\pi_\theta(y_l\mid x)$，用参考模型计算$\log\pi_{\mathrm{ref}}(y_w\mid x)$与$\log\pi_{\mathrm{ref}}(y_l\mid x)$。</li>
+<li>计算两个隐式奖励$\hat r_w&#x3D;\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}$与$\hat r_l&#x3D;\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}$。</li>
+<li>对$\mathcal L_{\mathrm{DPO}}$的梯度做一步下降。</li>
+</ol>
+<p>整个训练过程是离线的，偏好数据在训练开始前已经固定，训练中不需要从策略采样，也不需要奖励模型与价值网络。</p>
+<p>训练涉及损失来自三步代数。第一步，KL正则化目标的最优解是$\pi_r$，即参考策略按$\exp(r&#x2F;\beta)$重新加权。第二步，把这个解反解成奖励，得到$r&#x3D;\beta\log(\pi_r&#x2F;\pi_{\mathrm{ref}})+\beta\log Z(x)$。第三步，把这个奖励代入Bradley-Terry的似然，$\beta\log Z(x)$在$y_w$与$y_l$相减时抵消，只剩对数比值之差。</p>
+<p>关键点是配分函数的抵消：$Z(x)$需要对全部可能的响应求和，它出现在推导里又消失在损失里，原因在于Bradley-Terry模型只比较同一个提示下的两个响应，而$Z(x)$对同一个$x$下的所有响应取同一个值。</p>
+<ul>
+<li>$\mathcal L_{\mathrm{DPO}}$是隐式奖励$\hat r_\theta$下Bradley-Terry模型的负对数似然。最小化它等价于在偏好数据上做极大似然估计，等价于让策略隐含的奖励排序贴合人类标注的排序。</li>
+<li>每一对$(y_w,y_l)$是一个二分类样本，$\sigma(\hat r_w-\hat r_l)$是模型判断$y_w$更好的概率，损失就是这一判断的交叉熵。训练因此是一个标准的二元分类过程，损失与准确率可以像分类任务一样监控。</li>
+<li>对$\theta$求导得到$\nabla_\theta\mathcal L_{\mathrm{DPO}}(\theta)&#x3D;-\beta,\mathbb E_{(x,y_w,y_l)\sim\mathcal D}\left[\sigma(\hat r_l-\hat r_w)\left(\nabla_\theta\log\pi_\theta(y_w\mid x)-\nabla_\theta\log\pi_\theta(y_l\mid x)\right)\right]$。括号里两项分别是抬高$y_w$的对数概率、压低$y_l$的对数概率。权重$\sigma(\hat r_l-\hat r_w)$是当前隐式奖励把顺序排错的程度：$\hat r_w$已经远高于$\hat r_l$时权重接近零，梯度自动减弱；顺序排错时权重接近一，梯度全力修正。$\beta$整体缩放梯度尺度。</li>
+<li>$\hat r_\theta$是策略相对参考策略的对数密度比乘上$\beta$，它同时度量了策略偏离参考模型的程度。$\beta$越大，同样的对数比值对应的奖励差越大，偏离参考模型带来的惩罚越重，训练越保守；$\beta$越小，策略可以走得更远。</li>
+</ul>
+<p>注意：</p>
+<ol>
+<li>序列对数概率按token求和，不做长度归一化。参考模型冻结并以推理模式运行，只提供前向结果。常用$\beta$为0.1，常见取值范围约0.01到0.5。</li>
+<li>偏好数据常带标注噪声，实践中常用label smoothing的变体，把目标从1改成$1-\varepsilon$，$\varepsilon$是平滑系数，损失变成$\mathcal L_{\mathrm{cDPO}}(\theta)&#x3D;-\mathbb E\left[(1-\varepsilon)\log\sigma(\hat r_w-\hat r_l)+\varepsilon\log\sigma(\hat r_l-\hat r_w)\right]$。这样模型在偏好数据上保留一部分不确定性，缓解对确定性标签的过拟合。</li>
+</ol>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

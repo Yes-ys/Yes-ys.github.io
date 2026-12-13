@@ -1,0 +1,316 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>后训练SFT [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>后训练SFT</h1>
+			<h2 id="SFT"><a href="#SFT" class="headerlink" title="SFT"></a>SFT</h2><p>SFT（supervised fine-tuning，监督微调）是后训练的第一段。它用一批写好的「提示—回答」示范数据，在预训练语言模型上继续做极大似然训练，把模型的行为从续写语料转到按指令作答上。</p>
+<p>常见的后训练流水线是预训练、SFT、偏好优化三段：SFT负责把任务格式与回答风格注入模型，偏好优化负责在多个可行回答之间排出好坏。</p>
+<p>SFT的数学模型由一个条件生成模型和一个极大似然目标组成。</p>
+<p>模型一侧，预训练语言模型给出条件分布$p_\theta(y^{1:T}\mid x)$。其中$x$是提示的token序列，$y^{1:T}$是回答的token序列，$T$是这个回答的token个数，$y^t$是回答的第$t$个token，$y^{&lt;t}$是它前面的$t-1$个token，$\theta$是网络的全部参数。自回归分解把序列概率写成逐token概率的乘积：</p>
+<p>$p_\theta(y^{1:T}\mid x)&#x3D;\prod_{t&#x3D;1}^{T}p_\theta(y^t\mid x,y^{&lt;t})$。</p>
+<p>每个因子是词表$\mathcal V$上的一个分类分布，$K&#x3D;|\mathcal V|$是词表大小，网络在每一步输出$K$维logits。</p>
+<p>目标一侧，示范数据集写作$\mathcal D&#x3D;{(x_i,y_i)}_{i&#x3D;1}^{N}$，$N$是样本条数，$y_i$是第$i$条示范回答。SFT求</p>
+<p>$\theta^\star&#x3D;\arg\max_{\theta}\frac{1}{N}\sum_{i&#x3D;1}^{N}\log p_\theta(y_i\mid x_i)$。</p>
+<p>把示范数据看成经验条件分布$q_{\mathcal D}(y\mid x)$：在提示$x&#x3D;x_i$时它是集中在$y_i$上的点质量。SFT等价于最小化模型与这个经验分布之间的前向KL散度：</p>
+<p>$\mathbb E_{x\sim\mathcal D}\left[\mathrm{KL}\big(q_{\mathcal D}(\cdot\mid x),|,p_\theta(\cdot\mid x)\big)\right]&#x3D;\mathbb E_{(x,y)\sim\mathcal D}\left[-\log p_\theta(y\mid x)\right]+H(q_{\mathcal D})$</p>
+<p>经验分布的熵$H(q_{\mathcal D})$与$\theta$无关，因此最小化前向KL与极大似然是同一件事。前向KL是模式覆盖的：它要求$p_\theta$在示范回答出现的地方给出高概率，对示范没有覆盖的地方不做惩罚。</p>
+<p>预训练与SFT的目标函数形式相同，差别在数据分布与初始化。预训练在海量无标注语料上做下一token预测，SFT在窄得多的指令数据上做条件预测，并且从预训练权重$\theta_{\mathrm{pre}}$出发。初始化相当于一个以$\theta_{\mathrm{pre}}$为中心的参数空间近端约束：模型只需小幅移动就能拟合示范数据。显式的写法是在损失里加一项对参考模型的KL惩罚，$p_{\mathrm{ref}}$是冻结的参考模型（通常取预训练模型或SFT前的模型），$\beta$是惩罚系数：</p>
+<p>$\mathcal L(\theta)&#x3D;\mathbb E_{(x,y)\sim\mathcal D}\big[-\log p_\theta(y\mid x)\big]+\beta,\mathbb E_{x\sim\mathcal D}\big[\mathrm{KL}(p_\theta(\cdot\mid x),|,p_{\mathrm{ref}}(\cdot\mid x))\big]$。</p>
+<p>最基础的SFT只用第一项，KL项在强化学习阶段（PPO一类方法）里成为标准配置。</p>
+<p>整个模型可以切成五层。数据与模板层规定条件分布的两端是什么，条件生成模型层提供分布本身，目标函数层把极大似然变成可求导的标量，优化层移动参数，生成层把学到的分布变成可交互的行为。</p>
+<ol>
+<li>数据与模板层：示范数据的一条样本是提示与回答组成的对。多轮对话会被渲染成一条单一序列，模板负责插入角色标记与分隔符，例如<code>&lt;|user|&gt;</code>、<code>&lt;|assistant|&gt;</code>、<code>&lt;|endoftext|&gt;</code>。模板同时决定了哪些位置属于$x$、哪些位置属于$y$，这也是后面损失掩码的依据。这一层不参与梯度计算，它定义整个模型在拟合什么。</li>
+<li>条件生成模型层：给定渲染后的序列，网络为每个位置输出词表上的分布。Transformer用因果掩码保证位置$\ell$只能看到它之前的token，因此一次前向就能并行算出所有位置的条件分布。这一层承载全部可学参数，是模型里唯一被训练改动的部分。</li>
+<li>目标函数层：序列级对数似然按链式法则精确分解成逐token项之和，掩码挑出回答部分，再对批次取平均。这一层把抽象的极大似然落到一个标量上。</li>
+<li>优化层：AdamW一类的优化器在小批量上更新$\theta$。学习率、epoch数、批次大小与权重衰减决定模型从预训练权重往示范分布移动多远、走多快。</li>
+<li>生成层：训练完成后模型作为条件生成器使用：给定新提示，按$p_\theta$逐token采样出回答。这一层把学到的条件分布变成行为。</li>
+</ol>
+<p><strong>在SFT中使用网络参数化条件分布$p_\theta$本身。数据、模板、掩码规则、损失形式与优化超参都由人给定</strong></p>
+<p>全量微调直接更新$\theta$的全部分量，梯度与权重同形状，显存要同时容纳权重、梯度与优化器状态。</p>
+<p>参数高效微调以LoRA为代表，把权重增量参数化成低秩形式。设某一层的权重矩阵为$W\in\mathbb R^{d_{\mathrm{out}}\times d_{\mathrm{in}}}$，$d_{\mathrm{in}}$与$d_{\mathrm{out}}$分别是该层的输入与输出维度，$r$是秩且$r\ll\min(d_{\mathrm{in}},d_{\mathrm{out}})$，$A\in\mathbb R^{r\times d_{\mathrm{in}}}$与$B\in\mathbb R^{d_{\mathrm{out}}\times r}$是可训练矩阵，$\alpha$是缩放系数，$h$是该层的输入向量，$h’$是输出：</p>
+<p>$h’&#x3D;Wh+\frac{\alpha}{r}BAh$。</p>
+<p>训练时$W$冻结，只更新$A$与$B$，可训练参数量从$d_{\mathrm{out}}d_{\mathrm{in}}$降到$r(d_{\mathrm{in}}+d_{\mathrm{out}})$。</p>
+<p>模板层引入的新特殊token在预训练词表里不存在，它们的embedding行与输出头对应行需要训练，这部分参数只能全量学习。</p>
+<p><strong>训练</strong></p>
+<p>把极大似然写成可计算的损失。设第$i$条样本渲染后的完整序列为$s_i&#x3D;(x_i,y_i)$，长度$L_i$，$s_i^\ell$是它的第$\ell$个token。$m_i^\ell\in{0,1}$是位置$\ell$的损失掩码，回答位置取1，提示位置与补齐（padding）位置取0。记$M&#x3D;\sum_i\sum_{\ell&#x3D;1}^{L_i}m_i^\ell$为当前批次里参与损失的总token数，$\hat p_i^\ell&#x3D;p_\theta(s_i^\ell\mid s_i^{&lt;\ell})$为网络在该位置给真实token的概率：</p>
+<p>$\mathcal L(\theta)&#x3D;-\frac{1}{M}\sum_{i}\sum_{\ell&#x3D;1}^{L_i}m_i^\ell\log \hat p_i^\ell$。</p>
+<ul>
+<li>逐token分解是精确的，自回归分解给出$\log p_\theta(y\mid x)&#x3D;\sum_\ell\log p_\theta(s^\ell\mid s^{&lt;\ell})$，因此这个损失就是负对数似然的掩码版本，中间没有引入近似。</li>
+<li>只对回答计损失目标是拟合条件分布$p(y\mid x)$，提示部分的似然与「给定提示后如何回答」无关。把提示掩掉，梯度全部落在回答位置上，模型只学习在这个提示下该写什么</li>
+</ul>
+<p>对应损失函数梯度的意义</p>
+<p>设位置$\ell$的logits为$z^\ell\in\mathbb R^K$，$p^\ell&#x3D;\mathrm{softmax}(z^\ell)$，$e_{s^\ell}$是真实token的one-hot向量，则</p>
+<p>$\frac{\partial\mathcal L}{\partial z^\ell}&#x3D;\frac{m^\ell}{M}\big(p^\ell-e_{s^\ell}\big)$。</p>
+<p>每个参与损失的位置把概率质量从真实token上挪走，挪走的量正比于模型当前分给其他token的份额。</p>
+<p>归一化即按总token数$M$平均。其意义在于先按每条序列的token数平均再对序列平均，短回答会获得更大的权重。$\exp(\mathcal L)$是回答token上的平均困惑度。</p>
+<p>一些补充知识：</p>
+<p>有一种叫做teacher forcing的方法，即训练时位置$\ell$的条件是示范数据里的真实前缀$s_i^{&lt;\ell}$，它让一次前向就能并行算完所有位置。而推理时条件是模型自己生成的前缀，两种条件下的分布存在差异，这一差异称为曝光偏差（exposure bias）。</p>
+<p>关于多轮对话的掩码，多轮数据渲染成一条序列后，掩码只标在每轮的助手回答上，用户轮与系统提示位置取0。</p>
+<p>packing是指把多条短样本拼进一个长度为$L_{\max}$的序列以提高吞吐，拼接处用attention mask与position ids隔开，损失掩码同时排除跨样本的位置。</p>
+<p>在后训练时，学习率远小于预训练，epoch数通常在1到3之间，权重衰减取$0.1$量级，AdamW的$\beta_1&#x3D;0.9$、$\beta_2&#x3D;0.95$。学习率过大或epoch过多会冲掉预训练学到的通用能力，表现为灾难性遗忘。</p>
+<p>损失与生成质量的关系：验证损失在1个epoch之后常常开始上升，生成质量却仍在变化，因此检查点选择需要借助人工评估或下游评测。</p>
+<p>显式KL项的作用位置：从$\theta_{\mathrm{pre}}$初始化是参数空间的隐式正则；显式KL项把约束写在分布空间里，限制模型在示范数据没有覆盖的地方偏离参考模型。</p>
+<p><strong>生成</strong></p>
+<p>给定新提示$x$，先按模板渲染，再自回归地逐个产生token。第$t$步网络给出$p_\theta(\cdot\mid x,y^{&lt;t})$，解码规则从中选出一个token：</p>
+<p>$y^t\sim p_\theta(\cdot\mid x,y^{&lt;t})$。</p>
+<p>带温度的采样把logits缩放后再归一化，$T_s&gt;0$是温度，$z_v$是token$v$对应的logit：</p>
+<p>$p_v^{t}&#x3D;\frac{\exp(z_v&#x2F;T_s)}{\sum_{v’\in\mathcal V}\exp(z_{v’}&#x2F;T_s)}$。</p>
+<p>温度$T_s$接近0时概率质量集中到argmax上，$T_s&#x3D;1$时就是模型分布本身。核采样（top-$p$）把token按概率从大到小排列，保留使累积概率首次达到阈值$p$的最小集合$S_p$：</p>
+<p>$S_p&#x3D;\arg\min_{S\subseteq\mathcal V}\left{|S|:\sum_{v\in S}p_v\ge p\right}$。</p>
+<p>top-$k$保留概率最大的$k$个token。生成在遇到结束符或达到长度上限时停止。</p>
+<p>训练与生成在这里接上，训练时最小化的正是生成时每一步使用的那个分布的负对数概率。</p>
+<h2 id="补充知识"><a href="#补充知识" class="headerlink" title="补充知识"></a>补充知识</h2><h3 id="SFT在后训练方法谱系里的位置"><a href="#SFT在后训练方法谱系里的位置" class="headerlink" title="SFT在后训练方法谱系里的位置"></a>SFT在后训练方法谱系里的位置</h3><p>SFT是行为克隆（behavior cloning）。它只模仿示范数据里出现的回答，对示范里没有出现的行为没有信号。标注者对同一提示写多个回答并排序，得到偏好对$(x,y_w,y_l)$，$y_w$是更好的回答，$y_l$是较差的回答；奖励模型与直接偏好优化（DPO）用这类数据在多个可行回答之间排序。InstructGPT的流水线是SFT、奖励模型、PPO三段，SFT模型同时是PPO的初始化与KL参考模型。</p>
+<p>指令微调（instruction tuning）把大量不同任务的示范数据混在一起训练，目标是泛化到未见过的任务描述。蒸馏（distillation）用更强模型的输出当示范数据；用教师模型的完整分布代替one-hot标签时，损失变成对教师分布的前向KL，$q_T$是教师在温度$T$下的分布：</p>
+<p>$\mathcal L_{\mathrm{distill}}(\theta)&#x3D;\mathbb E_{x}\big[\mathrm{KL}(q_T(\cdot\mid x),|,p_\theta(\cdot\mid x))\big]$。</p>
+<h3 id="SFT的经典例子"><a href="#SFT的经典例子" class="headerlink" title="SFT的经典例子"></a>SFT的经典例子</h3><p>InstructGPT：约1.3万条人工演示，训练16个epoch，余弦学习率衰减，残差dropout取0.2，按验证集上的奖励模型分数挑选检查点；论文报告验证损失在1个epoch后就开始上升。</p>
+<p>LIMA：1000条精选示范，在LLaMA-65B上训练15个epoch，AdamW（$\beta_1&#x3D;0.9$、$\beta_2&#x3D;0.95$、权重衰减0.10），学习率从$1\times10^{-5}$线性衰减到$1\times10^{-6}$且无warmup，batch size取32（较小的模型取64），超过2048个token的文本被截断，在第5到第10个epoch之间用50条留出样本手动选检查点。</p>
+<p>Alpaca：5.2万条由模型自生成的指令数据，在LLaMA-7B上训练3个epoch。</p>
+<h2 id="扩散语言模型上的SFT"><a href="#扩散语言模型上的SFT" class="headerlink" title="扩散语言模型上的SFT"></a>扩散语言模型上的SFT</h2><p>掩码扩散语言模型的训练目标是变分下界形式的对掩码率的积分，SFT沿用同一个目标，把条件从整篇文本换成提示。LLaDA的做法是把提示$p_0$与回答$r_0$拼接成一条干净序列，训练时提示部分保持不变，只对回答部分的token独立地按比例掩码，损失只在被掩码的回答位置上计算：</p>
+<p>$-\mathbb E_{t,p_0,r_0,r_t}\left[\frac{1}{t}\sum_{i&#x3D;1}^{L’} \mathbf 1[r_t^i&#x3D;\mathrm M]\log p_\theta(r_0^i\mid p_0,r_t)\right]$。</p>
+<p>其中$t\sim U[0,1]$是掩码率，$r_t$是回答在掩码率$t$下的带掩码版本，$L’$是回答长度，$\mathbf 1[r_t^i&#x3D;\mathrm M]$在位置$i$被掩码时取1，$p_\theta$是掩码预测网络。论文指出这个过程与预训练完全兼容：$p_0$与$r_0$的拼接就是一条干净数据，$p_0$与$r_t$的拼接就是它的带掩码版本，唯一的区别是所有被掩码的token恰好都落在回答部分。</p>
+<p>生成时给定提示$p_0$，从全掩码的回答出发，把反向过程离散化，从$t&#x3D;1$走到$t&#x3D;0$，每一步把$p_0$与当前的$r_t$一起送进掩码预测网络，同时预测所有被掩码的位置，再按重掩码策略决定这一轮解开哪些位置。</p>
+<p>与自回归SFT的差别在条件结构与损失的形状。这里的条件是双向上下文：一个被掩码的位置同时看到提示与回答里其余已知的token。损失是对掩码率的加权平均，自回归SFT的损失是对位置顺序的连乘。掩码率从0到1的变化范围对应自回归SFT里从几乎已知到完全未知的条件强度。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

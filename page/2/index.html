@@ -141,6 +141,63 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/12/07/SFT/">
+
+      <div class="item-title">后训练SFT</div>
+      
+      <time datetime="2026-12-06T16:00:00.000Z">
+        2026-12-07
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>SFTSFT（supervised fine-tuning，监督微调）是后训练的第一段。它用一批写好的「提示—回答」示范数据，在预训练语言模型上继续做极大似然训练，把模型的行为从续写语料转到按指令作答上。 常见的后训练流水线是预训练、SFT、偏好优化三段：SFT负责把任务格式与回答风格注入模型，偏好优化负责在多个可行回答之间排出好坏。 SFT的数学模型由一个条件生成模型和一个极大似然目标组成。 模型一侧，预训练语言模型给出条件分布$p_\theta(y^{1:T}\mid x)$。其中$x$是提示的token序列，$y^{1:T}$是回答的token序列...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/12/06/%E6%89%A9%E6%95%A3%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%89%A9%E6%95%A3%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E8%AE%BA%E6%96%87%E6%A2%B3%E7%90%86/">
+
+      <div class="item-title">扩散模型与扩散语言模型论文梳理</div>
+      
+      <time datetime="2026-12-06T09:40:00.000Z">
+        2026-12-06
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>说明截止目前为止，我学习过的扩散模型和扩散语言模型相关的方法有：DDPM、Score Matching、Flow Matching、DFlash、FLM、FMLM、FlashMap、DSTILL、PLM、VAE、MTP、Soft-MTP、Lafa、CDCD、VDM、Plaid、ELF、LangFlow、RePlaid、Planner、LD4LG、MDLM、Cosmos、 Cola DLM、LDLM 其中DDPM、Score Matching、Flow Matching、VAE、VDM这五篇给出连续生成模型的数学骨架。 MDLM、CDCD、Plaid、La...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/12/06/LDLM/">
+
+      <div class="item-title">论文精读LDLM</div>
+      
+      <time datetime="2026-12-06T07:35:00.000Z">
+        2026-12-06
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>LDLM潜在扩散语言模型LDLM的核心贡献包括潜在编码器、扩散模型、解码器联合训练，让去噪目标直接塑造潜在空间，并给出让这种联合训练生效的四项配方。 它把”文本→潜在表示→扩散去噪→解码回文本”这条链路上的四个可训练模块放进同一个目标$L&amp;#x3D;L_{\mathrm{diff}}+L_h+L_w$里联合优化，其中$L_h$与$L_{\mathrm{diff}}$的梯度都会到达潜在编码器$E_z^\theta$，因此潜在空间的几何结构由去噪目标直接决定。 两段式编码数据是定长的离散token序列$w&amp;#x3D;(w_1,\dots,w_n)\in\ma...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/12/06/Cosmos/">
 
       <div class="item-title">论文精读COSMOS</div>
@@ -267,63 +324,6 @@
       
       <div class="article-digest">
         <p>1.整体数学模型在学习的过程中注意到这三种方法都是DDPM那套考虑正向加噪分布，训练反向去噪的基本框架，VAE引入了潜变量，VDM进一步考虑了多层潜变量的情况，这里做一个统一的整理、对比 VAE、DDPM与VDM可以统一理解为：定义一条从先验到数据的生成链，用辅助分布构造ELBO，再训练网络确定生成链中的条件分布。 1.1生成模型统一记观测数据为$x$，潜变量为$h_1,\ldots,h_K$，并令$h_0&amp;#x3D;x$。其中，$K$是潜变量层数。 整个生成模型定义为： $p(x,h_{1:K})&amp;#x3D;p(h_K)\prod_{k&amp;#x3D;1}...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/22/2026/Plaid/">
-
-      <div class="item-title">Plaid</div>
-      
-      <time datetime="2026-11-22T08:15:33.000Z">
-        2026-11-22
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>PlaidPlaid的整体目标，是通过连续隐变量定义离散文本的概率。 设一段文本经过分词后表示为： $x&amp;#x3D;(x^{(1)},\ldots,x^{(L)}).$ 其中： $x$：完整的token序列； $L$：序列长度； $x^{(i)}$：第$i$个位置的token； $\mathcal V&amp;#x3D;{1,\ldots,V}$：词表，$V$是词表大小。 我们希望学习一个分布： $p_\Theta(x),$ 使真实文本获得较高的概率。这里，$\Theta$表示模型全部的可学习参数，稍后进一步划分。 Plaid为文本引入一条连续隐变量轨迹。取： ...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/22/2026/VDM/">
-
-      <div class="item-title">VDM</div>
-      
-      <time datetime="2026-11-22T08:09:14.855Z">
-        2026-11-22
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>完整数学模型一些基本符号我们用$x$表示一张干净图像。将所有空间位置和颜色通道展开后，它包含$D$个标量，因此$D$就是图像中的标量总数。真实数据分布记为$p_{\mathrm{data}}(x)$，训练集提供来自这一分布的图像样本。 扩散时间记为$t\in[0,1]$，从低噪声端$0$走向高噪声端$1$；时间$t$对应的连续潜变量记为$z_t\in\mathbb R^D$。将时间区间划分为$T$步后，用$i&amp;#x3D;0,\ldots,T$索引各个时间点，并令$t_i&amp;#x3D;i&amp;#x2F;T$。整条潜变量轨迹记为$\mathbf z&amp;#x3D;(z...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/15/2026/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BBLafa/">
-
-      <div class="item-title">论文精读Lafa</div>
-      
-      <time datetime="2026-11-14T23:00:12.000Z">
-        2026-11-15
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>Lafa工作方式Lafa从预训练的自回归语言模型出发，让同一个Transformer同时具有两种能力：读取干净文本前缀并预测下一个token；读取前缀和一个连续带噪块，并行预测块内多个位置的干净token。它由此支持多步flow生成、flow map生成，以及同模型自推测解码。 Lafa采用逐块自回归规定生成的外部顺序，块内flow负责一次提出多个token。 普通AR将续写分解为$p(\mathbf y\mid\mathbf c)&amp;#x3D;\prod_{i&amp;#x3D;1}^{M}p(y^i\mid\mathbf c,y^{&amp;lt;i})$。其中，$\...</p>
       </div>
       
 

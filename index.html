@@ -312,18 +312,18 @@
 
     
     
-    <div class="recent-post-item" data-href="/2026/12/06/LDLM/">
+    <div class="recent-post-item" data-href="/2026/12/08/DPO/">
 
-      <div class="item-title">论文精读LDLM</div>
+      <div class="item-title">论文精读DPO</div>
       
-      <time datetime="2026-12-06T07:35:00.000Z">
-        2026-12-06
+      <time datetime="2026-12-08T05:33:20.000Z">
+        2026-12-08
       </time>
       
       
       
       <div class="article-digest">
-        <p>LDLM潜在扩散语言模型LDLM的核心贡献包括潜在编码器、扩散模型、解码器联合训练，让去噪目标直接塑造潜在空间，并给出让这种联合训练生效的四项配方。 它把”文本→潜在表示→扩散去噪→解码回文本”这条链路上的四个可训练模块放进同一个目标$L&amp;#x3D;L_{\mathrm{diff}}+L_h+L_w$里联合优化，其中$L_h$与$L_{\mathrm{diff}}$的梯度都会到达潜在编码器$E_z^\theta$，因此潜在空间的几何结构由去噪目标直接决定。 两段式编码数据是定长的离散token序列$w&amp;#x3D;(w_1,\dots,w_n)\in\ma...</p>
+        <p>DPO简介Direct Preference Optimization(DPO)，即训练一个二元分类模型：给定提示$x$与一对响应$y_w$、$y_l$，模型只需要判断哪一个更好。 具体来说，DPO是一种让语言模型直接从哪个回答更好的成对偏好数据里学习的对齐方法，它把最大化奖励、同时用KL散度约束模型别跑偏，这个原本要靠强化学习求解的目标，通过最优策略的闭式解反解成奖励的形式，代回偏好模型后只剩一个判断A更好还是B更好的分类损失，因此训练时不需要单独的奖励模型、也不需要在训练中采样。 理解它的关键代数链即：KL正则化的奖励最大化问题有闭式最优解，把这个解...</p>
       </div>
       
 
