@@ -141,6 +141,82 @@
     <!-- <h1>Recent Posts</h1> -->
     
     
+    <div class="recent-post-item" data-href="/2026/12/16/RLVR/">
+
+      <div class="item-title">后训练RLVR</div>
+      
+      <time datetime="2026-12-15T16:00:00.000Z">
+        2026-12-16
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>RLVRRLVR（reinforcement learning with verifiable rewards，可验证奖励强化学习）是后训练里用确定性验证函数代替奖励模型的一类强化学习方法。 其核心做法是：策略模型对提示采样出回答，一个写好的验证程序判断回答是否满足任务规定的正确性条件，满足给一个常数奖励，不满足给零，策略用强化学习最大化这个奖励。 RLVR的训练信号来自验证函数，验证函数由人写成代码、取值确定，策略只能通过改变答案的正确性影响得分，训练只需要一个策略模型、一个参考模型与一组验证程序。 考虑提示$x$与回答$y$作为模型处理的两端 $x$...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/12/14/d1-dllm-rl/">
+
+      <div class="item-title">论文精读d1</div>
+      
+      <time datetime="2026-12-14T06:35:00.000Z">
+        2026-12-14
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>d1论文《d1: Scaling Reasoning in Diffusion Large Language Models via Reinforcement Learning》核心贡献是提出两阶段后训练框架d1：先用掩码SFT把高质量推理轨迹蒸馏进预训练掩码扩散语言模型LLaDA-8B-Instruct，再用新提出的diffu-GRPO做在线强化学习。diffu-GRPO是第一个把策略梯度方法用到掩码dLLM上的算法。 d1提出了一个对数概率估计器（这是比较值得关注的），用平均场分解把序列对数概率拆成逐token对数概率之和，用一次前向的一步去掩码概率...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/12/13/GRPO/">
+
+      <div class="item-title">论文精读GRPO</div>
+      
+      <time datetime="2026-12-13T07:32:00.000Z">
+        2026-12-13
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>GRPOGRPO作为一种相对优化策略在“论文”第4章提出（论文《DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models》，Shao、Wang、Zhu、Lu、Zhou、Yan等，DeepSeek-AI，2024年2月，arXiv:2402.03300） GPRO的主要做法是：去掉PPO里的价值网络，用同一个问题下多条采样输出的平均奖励作为基线来估计优势，把KL惩罚从逐token奖励里搬到损失函数里作为独立的一项。 其训练目标是PPO裁剪代理目标的一...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
+    <div class="recent-post-item" data-href="/2026/12/08/DPO/">
+
+      <div class="item-title">论文精读DPO</div>
+      
+      <time datetime="2026-12-08T05:33:20.000Z">
+        2026-12-08
+      </time>
+      
+      
+      
+      <div class="article-digest">
+        <p>DPO简介Direct Preference Optimization(DPO)，即训练一个二元分类模型：给定提示$x$与一对响应$y_w$、$y_l$，模型只需要判断哪一个更好。 具体来说，DPO是一种让语言模型直接从哪个回答更好的成对偏好数据里学习的对齐方法，它把最大化奖励、同时用KL散度约束模型别跑偏，这个原本要靠强化学习求解的目标，通过最优策略的闭式解反解成奖励的形式，代回偏好模型后只剩一个判断A更好还是B更好的分类损失，因此训练时不需要单独的奖励模型、也不需要在训练中采样。 理解它的关键代数链即：KL正则化的奖励最大化问题有闭式最优解，把这个解...</p>
+      </div>
+      
+
+    </div>
+
+    
+    
     <div class="recent-post-item" data-href="/2026/12/07/SFT/">
 
       <div class="item-title">后训练SFT</div>
@@ -254,87 +330,11 @@
     </div>
 
     
-    
-    <div class="recent-post-item" data-href="/2026/11/29/LangFlow/">
-
-      <div class="item-title">论文精读LangFlow</div>
-      
-      <time datetime="2026-11-28T23:00:12.000Z">
-        2026-11-29
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>LangFlow模型处理的对象数据是离散token序列$\mathbf x&amp;#x3D;(x^{(1)},\ldots,x^{(L)})$，$L$是序列长度，$x^{(i)}\in{1,\ldots,V}$是第$i$个位置的token，$V$是词表大小。词表通过一个可学习的嵌入矩阵$\mathbf E\in\mathbb R^{V\times D}$映射到连续空间，$D$是嵌入维度，论文取768；记$\mathbf e_k$为$\mathbf E$的第$k$行，即token $k$的嵌入向量。 一个序列的干净嵌入是$\mathbf z&amp;#x3D;(\mat...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/29/MDLM/">
-
-      <div class="item-title">论文精读MDLM</div>
-      
-      <time datetime="2026-11-28T23:00:12.000Z">
-        2026-11-29
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>MDLM数据表示数据是离散token序列$x^{1:L}$，$L$是序列长度即token个数，$x^\ell\in\mathcal V$是第$\ell$个token。单个token用$K$维one-hot向量表示，$K$是词表大小，$\mathcal V&amp;#x3D;{v\in{0,1}^K:\sum_{k&amp;#x3D;1}^K v_k&amp;#x3D;1}$是所有合法one-hot向量的集合，$v_k&amp;#x3D;1$表示取第$k$类。词表最后一类保留为特殊掩码类[MASK]，记作$m\in\mathcal V$，即$m_K&amp;#x3D;1$。 这里的掩码使前向过程...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/22/2026/ELF/">
-
-      <div class="item-title">ELF</div>
-      
-      <time datetime="2026-11-22T08:45:50.000Z">
-        2026-11-22
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>ELFELF的整体数学模型，是在连续空间中生成文本表示，再将最终表示转换成token。 定义如下基本符号： $\mathbf s&amp;#x3D;(s_1,\ldots,s_L)$：一条真实文本的token序列。 $L$：序列长度。 $\mathcal V$：词表，每个$s_i\in\mathcal V$。 $E$：将文本编码成连续表示的编码器，包含表示归一化。 $\mathbf x&amp;#x3D;E(\mathbf s)\in\mathbb R^{L\times d}$：真实文本对应的干净表示。 $d$：每个位置的表示维度。 $\mathbf z_t\in\ma...</p>
-      </div>
-      
-
-    </div>
-
-    
-    
-    <div class="recent-post-item" data-href="/2026/11/22/2026/From-ddpm-to-vae-and-vdm/">
-
-      <div class="item-title">From ddpm to vae and vdm</div>
-      
-      <time datetime="2026-11-22T08:34:42.000Z">
-        2026-11-22
-      </time>
-      
-      
-      
-      <div class="article-digest">
-        <p>1.整体数学模型在学习的过程中注意到这三种方法都是DDPM那套考虑正向加噪分布，训练反向去噪的基本框架，VAE引入了潜变量，VDM进一步考虑了多层潜变量的情况，这里做一个统一的整理、对比 VAE、DDPM与VDM可以统一理解为：定义一条从先验到数据的生成链，用辅助分布构造ELBO，再训练网络确定生成链中的条件分布。 1.1生成模型统一记观测数据为$x$，潜变量为$h_1,\ldots,h_K$，并令$h_0&amp;#x3D;x$。其中，$K$是潜变量层数。 整个生成模型定义为： $p(x,h_{1:K})&amp;#x3D;p(h_K)\prod_{k&amp;#x3D;1}...</p>
-      </div>
-      
-
-    </div>
-
-    
   </div>
   
 
   <div id="recent-posts-paginator">
-    <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/">11</a><a class="extend next" rel="next" href="/page/3/"> </a>
+    <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/12/">12</a><a class="extend next" rel="next" href="/page/3/"> </a>
   </div>
 
  </div>
@@ -723,7 +723,7 @@
 </aside>
 
 <!-- <div id="paginator"> -->
-<!--   <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/">11</a><a class="extend next" rel="next" href="/page/3/"> </a> -->
+<!--   <a class="extend prev" rel="prev" href="/"> </a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/12/">12</a><a class="extend next" rel="next" href="/page/3/"> </a> -->
 <!-- </div> -->
 
     <script type="text/x-mathjax-config">

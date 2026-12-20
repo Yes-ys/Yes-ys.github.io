@@ -1,0 +1,333 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>论文精读d1 [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>论文精读d1</h1>
+			<h2 id="d1"><a href="#d1" class="headerlink" title="d1"></a>d1</h2><p>论文《d1: Scaling Reasoning in Diffusion Large Language Models via Reinforcement Learning》核心贡献是提出两阶段后训练框架d1：先用掩码SFT把高质量推理轨迹蒸馏进预训练掩码扩散语言模型LLaDA-8B-Instruct，再用新提出的diffu-GRPO做在线强化学习。diffu-GRPO是第一个把策略梯度方法用到掩码dLLM上的算法。</p>
+<p>d1提出了一个对数概率估计器（这是比较值得关注的），用平均场分解把序列对数概率拆成逐token对数概率之和，用一次前向的一步去掩码概率作为逐token对数概率的估计，GRPO里的似然比与KL项因此变得可以计算。</p>
+<p>接下来开始d1涉及的具体内容</p>
+<p>首先考虑模型处理的数据对象</p>
+<p>即一条样本由提示$q$与补全$o$组成。$o$是token序列，$|o|$是它的token个数，$o_k$是它的第$k$个token，$k$从1取到$|o|$，$o^k_i$是第$i$条补全的第$k$个token。模型是掩码扩散语言模型，$\theta$是网络权重，$f_\theta$是它的去掩码预测器，$\mathrm{mask}$是掩码token，$\oplus$是序列拼接算子。</p>
+<p>前向加噪过程$q_{t|0}$把干净序列$x_0$沿连续时间$t\in[0,1]$逐渐替换成掩码。$x_t$是时刻$t$的带掩码序列，$x^i_t$是它的第$i$个token，$\alpha_t$是噪声调度，随$t$严格递减，$\alpha_0&#x3D;1$、$\alpha_1&#x3D;0$。每个位置独立地以概率$1-\alpha_t$变成掩码，以概率$\alpha_t$保持原token：</p>
+<p>$q_{t|0}(x^i_t\mid x^i_0)&#x3D;\alpha_t\mathbf 1[x^i_t&#x3D;x^i_0]+(1-\alpha_t)\mathbf 1[x^i_t&#x3D;\mathrm{mask}]$。</p>
+<p>序列级的前向过程按位置分解，$L$是序列长度：</p>
+<p>$q_{t|0}(x_t\mid x_0)&#x3D;\prod_{i&#x3D;1}^{L}q_{t|0}(x^i_t\mid x^i_0)$。</p>
+<p>反向过程$q_{s|t}$从时刻$t$往更早的时刻$s$走一步，$0\le s&lt;t\le1$。已经解出的token原样保留。仍被掩码的token以概率$\frac{1-\alpha_s}{1-\alpha_t}$继续保持掩码，以概率$\frac{\alpha_s-\alpha_t}{1-\alpha_t}$在这一步被解出，解出的内容服从$q_{0|t}(x^i_s\mid x_t)$，这个分布由网络$f_\theta$估计。掩码一旦出现就不再变回原token，这使得上面的条件概率只有这两种非零情形。</p>
+<p>训练掩码dLLM的目标是负证据下界NELBO，$\alpha’<em>t$是$\alpha_t$对$t$的导数，$\mathbf 1[\cdot]$是指示函数，$p</em>{\mathrm{data}}$是数据分布：</p>
+<p>$\mathrm{NELBO}(\theta)&#x3D;\mathbb E_{x_0\sim p_{\mathrm{data}},,x_t\sim q_{t|0}(\cdot\mid x_0)}\left[\int_0^1\frac{\alpha’<em>t}{1-\alpha_t}\sum</em>{i&#x3D;1}^{L}\mathbf 1[x^i_t&#x3D;\mathrm{mask}]\log f_\theta(x^i_0\mid x_t),dt\right]$。</p>
+<p>LLaDA取线性调度$\alpha_t&#x3D;1-t$，此时$1-\alpha_t&#x3D;t$、$\alpha’_t&#x3D;-1$，权重变成$\frac{1}{t}$，损失写成</p>
+<p>$-\mathbb E_{t\sim U[0,1),,x_0\sim p_{\mathrm{data}},,x_t\sim q_{t|0}(\cdot\mid x_0)}\left[\frac{1}{t}\sum_{i&#x3D;1}^{L}\mathbf 1[x^i_t&#x3D;\mathrm{mask}]\log f_\theta(x^i_0\mid x_t)\right]$。</p>
+<p>损失只在被掩码的位置上计算。它与BERT的区别在于掩码比例随时间变化，解码从全掩码出发做多步去噪，因此是一个生成模型。</p>
+<p>在策略视角下考虑掩码dLLM：</p>
+<p>把模型看成策略$\pi_\theta(o\mid q)$时，生成从$q\oplus\mathrm{mask}\oplus\cdots\oplus\mathrm{mask}$出发做$M$步去噪，每一步调用一次$f_\theta$，因此$\pi_\theta$是$M$个$f_\theta$的复合。自回归模型的序列概率有链式分解，$\log\pi^{\mathrm{AR}}<em>\theta(o\mid q)&#x3D;\sum</em>{k&#x3D;1}^{|o|}\log\pi^{\mathrm{AR}}<em>\theta(o_k\mid q,o</em>{&lt;k})$，一次前向就能算出；掩码dLLM的序列概率缺少这个分解，逐token概率又要把解码过程展开成上百次前向。</p>
+<p>我们回顾一下GRPO的骨架：</p>
+<p>对每个问题$q$从旧策略$\pi_{\theta_{\mathrm{old}}}$采样$G$条补全${o_1,\ldots,o_G}$，用奖励函数给每条补全打分得到$r_i$。优势对同一条补全的所有token取同一个值，论文沿用Liu等人的做法使用未归一化优势，理由是把优势除以一个非零的状态函数会给策略梯度估计引入偏差：</p>
+<p>$A^k_i(\pi)&#x3D;r_i(\pi)-\mathrm{mean}\left({r^j(\pi)}_{j&#x3D;1}^{G}\right),\qquad 1\le k\le |o_i|$。</p>
+<p>组内均值可以看成用$G$个样本对价值函数的蒙特卡洛估计，奖励$r_i$本身是状态动作价值，于是优势就是价值差，训练全程不需要价值网络。</p>
+<p>GRPO的目标在token上取平均，带PPO式裁剪与反向KL惩罚，$\rho^k_i&#x3D;\frac{\pi_\theta(o^k_i\mid q,o^{&lt;k}<em>i)}{\pi</em>{\theta_{\mathrm{old}}}(o^k_i\mid q,o^{&lt;k}<em>i)}$是逐token重要性比，$\varepsilon$是裁剪系数，$\beta$是KL惩罚强度，$\pi</em>{\mathrm{ref}}$是参考策略，$\mathcal D$是提示分布，$D_{\mathrm{KL}}$是Kullback-Leibler散度：</p>
+<p>$\mathcal L_{\mathrm{GRPO}}(\theta)&#x3D;\mathbb E_{q\sim\mathcal D,,o_{1:G}\sim\pi_\theta(\cdot\mid q)}\left[\frac{1}{G}\sum_{i&#x3D;1}^{G}\frac{1}{|o_i|}\sum_{k&#x3D;1}^{|o_i|}\min\left(\rho^k_iA^k_i,\mathrm{clip}(\rho^k_i,1-\varepsilon,1+\varepsilon)A^k_i\right)-\beta D_{\mathrm{KL}}\left[\pi_\theta(\cdot\mid q),|,\pi_{\mathrm{ref}}(\cdot\mid q)\right]\right]$。</p>
+<p>这个目标里的似然比与KL项都要求序列对数概率与逐token对数概率，这正是掩码dLLM算不出来的两样东西。</p>
+<p>为了解决这个无法计算的问题，d1提出了对数概率估计器：</p>
+<p>第一处近似是序列概率的平均场分解，把序列概率当成各位置独立概率的乘积：</p>
+<p>$\log\pi_\theta(o\mid q)\approx\sum_{k&#x3D;1}^{|o|}\log\pi_\theta(o_k\mid q)$。</p>
+<p>第二处近似是逐token概率的一步估计。给定提示$q$，把$q$的每个token以概率$p_{\mathrm{mask}}$随机掩码得到扰动后的提示$q’$，补全部分保持全掩码，做一次前向的一步去掩码，取网络在第$k$个位置对$o_k$的预测概率作为$\pi_\theta(o_k\mid q)$的估计：</p>
+<p>$\log\pi_\theta(o_k\mid q)\approx\log f_\theta\left(o_k\mid q’\oplus\mathrm{mask}\oplus\cdots\oplus\mathrm{mask}\right),\qquad 1\le k\le |o|$。</p>
+<p>记$\phi_{\pi_\theta}(o_k\mid q’)$为估计出的逐token概率，$\phi_{\pi_\theta}(o\mid q’)$为估计出的序列概率，后者由前者按平均场分解相乘得到。LLaDA原实现用蒙特卡洛近似估计对数概率，采样数为128，一次估计要上百次前向，在线RL里计算图过大、显存占用过高，这一步估计把成本压到一次前向。</p>
+<p>此时就可以考虑diffu-GRPO的目标了：</p>
+<p>把两个估计器代入GRPO，得到diffu-GRPO的目标，$A^k_i$由$\pi_{\theta_{\mathrm{old}}}$按优势式算出：</p>
+<p>$\mathcal L_{\mathrm{diffuGRPO}}(\theta)&#x3D;\mathbb E_{q\sim\mathcal D,,q’\sim\mathrm{masking}(q),,o_{1:G}\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\left[\frac{1}{G}\sum_{i&#x3D;1}^{G}\frac{1}{|o_i|}\sum_{k&#x3D;1}^{|o_i|}\min\left(\frac{\phi_{\pi_\theta}(o^k_i\mid q’)}{\phi_{\pi_{\theta_{\mathrm{old}}}}(o^k_i\mid q’)}A^k_i,\mathrm{clip}\left(\frac{\phi_{\pi_\theta}(o^k_i\mid q’)}{\phi_{\pi_{\theta_{\mathrm{old}}}}(o^k_i\mid q’)},1-\varepsilon,1+\varepsilon\right)A^k_i\right)-\beta D_{\mathrm{KL}}\left[\phi_{\pi_\theta}(\cdot\mid q’),|,\phi_{\pi_{\mathrm{ref}}}(\cdot\mid q’)\right]\right]$。</p>
+<p>$\mathrm{masking}(q)$表示对提示$q$按$p_{\mathrm{mask}}$随机掩码得到的$q’$的分布。论文把上式写成要最大化的目标，训练时对它的相反数做梯度下降。</p>
+<p>最终：</p>
+<p>d1把上面的部件串成两个阶段。第一阶段在s1K数据集上做掩码SFT，得到SFT检查点。第二阶段以它为参考策略$\pi_{\mathrm{ref}}$与初始策略，在任务数据上跑diffu-GRPO。论文同时报告了只做SFT、只做diffu-GRPO、先SFT再diffu-GRPO三种配方。</p>
+<h2 id="涉及的网络参数"><a href="#涉及的网络参数" class="headerlink" title="涉及的网络参数"></a>涉及的网络参数</h2><p>网络中只有一个带参数的可学习对象$f_\theta$，它是LLaDA-8B-Instruct的双向Transformer：输入一条带掩码的token序列，输出每个位置上词表的概率分布。模型不需要把时间$t$作为输入，因为序列里掩码的数量已经隐含了时间信息。</p>
+<p>注意：</p>
+<p>估计器没有自己的参数。逐token估计概率就是一次前向的输出：</p>
+<p>$\phi_{\pi_\theta}(o_k\mid q’)&#x3D;f_\theta\left(o_k\mid q’\oplus\mathrm{mask}\oplus\cdots\oplus\mathrm{mask}\right)$。</p>
+<p>策略$\pi_\theta$、旧策略$\pi_{\theta_{\mathrm{old}}}$与参考策略$\pi_{\mathrm{ref}}$共用同一个网络结构，$\pi_\theta$与$\pi_{\theta_{\mathrm{old}}}$是同一组权重的不同副本，$\pi_{\mathrm{ref}}$是冻结的初始检查点。</p>
+<p>前向过程$q_{t|0}$与噪声调度$\alpha_t&#x3D;1-t$是固定函数，不学习。奖励函数由任务规则或单元测试给出，不学习。优势由组内奖励均值直接算出，不学习。裁剪系数$\varepsilon$、KL惩罚强度$\beta$、掩码概率$p_{\mathrm{mask}}$、内层更新次数$\mu$是手工设定的超参。参考策略$\pi_{\mathrm{ref}}$冻结，只提供前向结果。</p>
+<p>输入输出规格：</p>
+<p>两个阶段都用LoRA微调。diffu-GRPO阶段秩$r&#x3D;128$、缩放因子$\alpha&#x3D;64$，SFT阶段秩$r&#x3D;128$、缩放因子$\alpha&#x3D;256$。输入是提示与补全拼接后的token序列，输出是每个位置的词表分布。diffu-GRPO的每个内层更新里，$\pi_\theta$、$\pi_{\theta_{\mathrm{old}}}$、$\pi_{\mathrm{ref}}$各做一次前向估计对数概率。</p>
+<h2 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h2><h3 id="第一阶段：掩码SFT"><a href="#第一阶段：掩码SFT" class="headerlink" title="第一阶段：掩码SFT"></a>第一阶段：掩码SFT</h3><p>SFT沿用LLaDA的掩码训练目标，只对响应部分做掩码，提示部分保持干净。记一条数据为提示$p_0$与响应$r_0$，$r_t$是按前向过程掩码后的响应，$r^i_t$是它的第$i$个token，训练循环的每一步是：</p>
+<ol>
+<li>采样$(p_0,r_0)\sim p_{\mathrm{data}}$，采样$t\sim U(0,1)$。</li>
+<li>按$q_{t|0}$构造带掩码响应$r_t$。</li>
+<li>计算损失并对$\theta$做一步梯度下降。</li>
+</ol>
+<p>$\mathcal L_{\mathrm{SFT}}(\theta)&#x3D;-\frac{1}{t|r_0|}\sum_{i&#x3D;1}^{|r_0|}\mathbf 1[r^i_t&#x3D;\mathrm{mask}]\log f_\theta\left(r^i_0\mid p_0\oplus r_t\right)$。</p>
+<p>数据是s1K，1000条高质量推理问题，推理轨迹里带有对中间结果的检验与出错后的回退。训练用20个epoch、2460步、序列长度4096、学习率$1\times10^{-5}$、梯度裁剪1.0、线性学习率衰减且不用warmup，在2张A6000上完成，留出1%数据做验证。</p>
+<p>SFT要生效需要处理好三个细节。s1K的轨迹很长，需要截断到模型最大长度4096。LLaDA需要对PAD token计算损失才能学会终止生成，batch较小时按batch内最长样本补齐会让损失里的PAD太少，因此补齐到模型最大长度。数据集难度要与模型能力匹配，过难的数据会让模型过拟合、性能下降。</p>
+<h3 id="第二阶段：diffu-GRPO算法"><a href="#第二阶段：diffu-GRPO算法" class="headerlink" title="第二阶段：diffu-GRPO算法"></a>第二阶段：diffu-GRPO算法</h3><p>外层循环负责在线生成，内层循环负责梯度更新，$\mu$是内层更新次数：</p>
+<ol>
+<li>把当前策略记为旧策略$\pi_{\theta_{\mathrm{old}}}$，从提示分布$\mathcal D$采一个问题$q$。</li>
+<li>用$\pi_{\theta_{\mathrm{old}}}$生成$G$条补全$o_i$，计算奖励$r_i$与优势$A^k_i$。</li>
+<li>重复$\mu$次：按$p_{\mathrm{mask}}$重新掩码提示得到$q’$，对$\pi_\theta$、$\pi_{\theta_{\mathrm{old}}}$、$\pi_{\mathrm{ref}}$分别估计$o_i$在$q’$下的对数概率，计算diffu-GRPO目标并更新$\pi_\theta$。</li>
+</ol>
+<p>问题$q$、补全${o_i}$、旧策略与优势在内层更新期间保持不变，只有$q’$每一步重新采样。</p>
+<p>训练配置是8张A100-80G，序列长度256，每卡batch size 6，梯度累积2步，AdamW优化器，学习率$3\times10^{-6}$，$\beta_1&#x3D;0.9$、$\beta_2&#x3D;0.99$，权重衰减0.1，梯度裁剪0.2，FlashAttention 2加4bit量化，$p_{\mathrm{mask}}&#x3D;0.15$。GSM8K训练7700步，MATH500训练6600步，Countdown与Sudoku在合成数据上分别训练5000步与3800步。代码任务在4张RTX A5000上训练7500步与9000步。</p>
+<p>损失函数的意义：</p>
+<ol>
+<li><strong>重要性比与裁剪</strong>：$\frac{\phi_{\pi_\theta}(o^k_i\mid q’)}{\phi_{\pi_{\theta_{\mathrm{old}}}}(o^k_i\mid q’)}$度量当前策略相对旧策略在第$k$个token上的概率变化。裁剪把它限制在$[1-\varepsilon,1+\varepsilon]$，单步更新幅度因此受控，训练在策略快速变化时保持稳定。</li>
+<li><strong>优势的作用</strong>：优势为正的token被抬高概率，优势为负的token被压低概率。优势是组内相对的，一条补全只要比同组其他补全好就获得正优势，因此奖励只需要在组内有区分度。</li>
+<li><strong>KL惩罚</strong>：KL项把策略拴在参考策略附近，$\beta$越大惩罚越重、训练越保守。这里的KL用估计出的序列概率计算，与重要性比共用同一个估计器。</li>
+<li><strong>随机提示掩码的正则化意义</strong>：每次内层更新换一个$q’$，同一批提示与补全产生多个扰动视图，相当于对同一批数据做数据增广，从每次在线生成里榨出更多监督信号。它抑制了批内过拟合，使$\mu$可以取到12甚至24，常规PPO与GRPO通常把$\mu$限制在2。外层迭代次数因此减少，在线生成次数随之减少，训练的总计算时间下降。</li>
+<li><strong>SFT损失的意义</strong>：SFT损失是掩码位置上的加权交叉熵，权重$\frac{1}{t}$来自噪声调度。它让模型学会在任意掩码比例下把被掩码的推理步骤补回来，轨迹里的检验与回退行为因此被写进模型。</li>
+</ol>
+<h2 id="实验情况"><a href="#实验情况" class="headerlink" title="实验情况"></a>实验情况</h2><p>这一部分记录在原文里读到的实验相关的关键信息：</p>
+<p>推理设置：评估统一用零样本提示与贪心解码，生成序列长度取128、256、512三种。解码一条长度为$N$的序列用$\frac{N}{2}$步去噪，每步解出2个token。序列按32个token分块，块内按置信度从高到低解出，块内解完再进入下一块，即半自回归解码。</p>
+<p>奖励函数：</p>
+<p>GSM8K用五项复合奖励：XML结构奖励对每个正确配对的开闭标签给0.125分并对闭合标签之后的多余内容扣分，软格式奖励在匹配<code>&lt;reasoning&gt;</code>与<code>&lt;answer&gt;</code>模式时给0.5分，严格格式奖励在完全符合规定格式与换行时给0.5分，整数答案奖励在抽出的答案是合法整数时给0.5分，正确性奖励在答案与真值完全一致时给2.0分。MATH500的格式奖励按答案标签与方框答案命令的出现情况给1.00、0.75、0.50、0.25分，正确性奖励2.0分。Countdown在表达式等于目标且恰好用完给定数字时给1.0分，用对数字但没算到目标时给0.1分。4×4数独的奖励是原本为空的格子里填对的比例。代码任务用XML结构奖励、以通过单元测试的比例作为正确性分数，并对使用<code>os</code>、<code>sys</code>、<code>subprocess</code>、<code>socket</code>等模块的生成给0分。</p>
+<p>基座是LLaDA-8B-Instruct，论文比较三种配方：只加SFT、只加diffu-GRPO、先SFT再diffu-GRPO即d1-LLaDA。数学任务用GSM8K与MATH500，规划任务用三数字Countdown与4×4数独，代码任务用HumanEval与MBPP。</p>
+<p>d1-LLaDA在四个任务上全面超过基座。论文按各任务最佳生成长度报告：GSM8K从78.2升到82.1，MATH500从36.2升到40.2，Countdown从20.7升到42.2，数独从11.7升到22.1。规划任务的提升幅度远大于数学任务，论文的解释是基座在数学任务上已接近饱和，而规划任务涉及结构化的约束满足模式，提升空间更大。</p>
+<p>三种配方里diffu-GRPO在全部12个设定上都优于基座与SFT，SFT只在7个设定上优于基座。d1-LLaDA在12个设定中的11个上优于纯diffu-GRPO，两个阶段存在协同。奖励曲线也显示d1-LLaDA的奖励轨迹高于或相当于纯diffu-GRPO。</p>
+<p>把四个任务的数据合并训练一个统一模型时，性能与按任务分别训练的模型相当，说明diffu-GRPO可以扩展到多任务设定。代码任务上diffu-GRPO同样稳定提升，从基座出发HumanEval在长度256时从35.3升到39.0，MBPP从41.2升到45.5；从SFT检查点出发的提升更大。s1K里没有代码数据，用它做SFT对代码任务没有帮助。</p>
+<p>与同规模模型比较，d1-LLaDA在GSM8K上取得82.1的零样本成绩，高于Qwen2.5-7B的78.9与LLaDA的78.2；MATH500上40.2的零样本成绩仅次于Qwen2.5-7B的41.1。</p>
+<p>消融的相关内容：</p>
+<p>随机掩码与固定掩码的对比在$\mu&#x3D;2$、$12$、$24$三档上做过，随机掩码的奖励曲线始终更高。按墙钟时间比较时，$\mu&#x3D;12$与$\mu&#x3D;24$用明显更少的时间达到更好的正确性奖励。</p>
+<p>提示掩码概率的消融在$\mu&#x3D;12$下做。$p_{\mathrm{mask}}$取0.1或0.3时训练更稳定、最终性能更好；取0.5或0.7时后期出现不稳定，0.7在3000步后奖励急剧下降；取0.0时没有随机性，性能略差于轻掩码，印证了随机掩码的正则化作用。论文正文训练使用$p_{\mathrm{mask}}&#x3D;0.15$。</p>
+<p>生成长度从128到256的提升约7.1%，从256到512的提升约2.5%。GSM8K与MATH500随长度单调上升，Countdown与数独呈现混合趋势，基座在数独上随长度变长反而下降。RL训练后思维链长度没有明显增长，因为LLaDA预训练序列长度上限是4096，更长的RL训练受限于去噪生成速度。定性结果里，SFT与d1-LLaDA在长度512时出现自我检验与回退的aha时刻。</p>
+<p>一些局限与后续方向：</p>
+<p>固定长度生成限制了模型探索更简洁或更长推理路径的自由，这是LLaDA的结构性约束。后续可以搬到支持变长生成的块扩散模型上，并配合更高效的在线采样算法把RL训练的生成长度放大。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>

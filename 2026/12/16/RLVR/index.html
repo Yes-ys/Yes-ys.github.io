@@ -1,0 +1,323 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ch">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<title>后训练RLVR [ 代码和诗 ]</title>
+
+	<link rel="shortcut icon" href="/myicon.ico">
+	
+	
+	<!-- stylesheets list from _config.yml -->
+	
+	<link rel="stylesheet" href="/css/PreciousJoy.css">
+	
+	<link rel="stylesheet" href="/css/top-bar.css">
+	
+	<link rel="stylesheet" href="/css/menu-outer.css">
+	
+	<link rel="stylesheet" href="/css/content-outer.css">
+	
+	<link rel="stylesheet" href="/css/bottom-outer.css">
+	
+	<link rel="stylesheet" href="/css/atom-one-dark.css">
+	
+	<link rel="stylesheet" href="/css/recent-posts-item.css">
+	
+	<link rel="stylesheet" href="/css/article-sidebar-toc.css">
+	
+	<link rel="stylesheet" href="/css/jquery.fancybox.min.css">
+	
+	<link rel="stylesheet" href="/css/search.css">
+	
+	<link rel="stylesheet" href="/css/toc.css">
+	
+	<link rel="stylesheet" href="/css/sidebar.css">
+	
+	<link rel="stylesheet" href="/css/archive.css">
+	
+	<link rel="stylesheet" href="/css/jquery.mCustomScrollbar.min.css">
+	
+	<link rel="stylesheet" href="/css/pagination-fan.css">
+	
+	<link rel="stylesheet" href="/css/about.css">
+	
+	<link rel="stylesheet" href="/css/Z-last-cover-others.css">
+	
+	
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+
+
+<body id="wrapper">
+
+	<div id="">
+		
+        <div id="fixed-header">
+            <div id="top-bar">
+                
+                <div id="avatar-box">
+                    <img 
+                    class="avatar"
+                    src="/images/my-avatar.jpg" //网站头像
+                    alt="avatar">
+                </div>
+
+                <div id="top-bar-text">
+                    <div id="top-bar-title">
+                        阳生。
+                    </div>
+                    <div id="top-bar-slogan">
+                        风毛丛劲节，只上尽头竿。
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="menu-outer">
+                <div id="menu-inner">
+                    
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/">
+                            <span class="btn-text">博文</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/plans">
+                            <span class="btn-text">计划</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/archives">
+                            <span class="btn-text">分类</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/about">
+                            <span class="btn-text">关于我</span>
+                        </a>
+                    </div>
+                    
+                    <div class="menu-item particle-effect-btn">
+                        <a href="/poetry">
+                            <span class="btn-text">诗歌</span>
+                        </a>
+                    </div>
+                    
+
+                    <div class="menu-item menu-item-search">
+                        
+  <span class="local-search local-search-google local-search-plugin">
+      <input type="search" placeholder="站内搜索" id="local-search-input" class="local-search-input-cls" style="">
+      <div id="local-search-result" class="local-search-result-cls"></div>
+  </span>
+	
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+		<div id="content-outer">
+			<div id="content-inner">
+
+				
+<div id="details">
+	
+	<article id="details-post">
+		<div id=details-post-item>
+			<h1>后训练RLVR</h1>
+			<h2 id="RLVR"><a href="#RLVR" class="headerlink" title="RLVR"></a>RLVR</h2><p>RLVR（reinforcement learning with verifiable rewards，可验证奖励强化学习）是后训练里用确定性验证函数代替奖励模型的一类强化学习方法。</p>
+<p>其核心做法是：策略模型对提示采样出回答，一个写好的验证程序判断回答是否满足任务规定的正确性条件，满足给一个常数奖励，不满足给零，策略用强化学习最大化这个奖励。</p>
+<p>RLVR的训练信号来自验证函数，验证函数由人写成代码、取值确定，策略只能通过改变答案的正确性影响得分，训练只需要一个策略模型、一个参考模型与一组验证程序。</p>
+<p>考虑提示$x$与回答$y$作为模型处理的两端</p>
+<p>$x$来自带验证器的提示数据集，回答$y$是策略$\pi_\theta$在$x$条件下生成的token序列，$\theta$是策略网络的全部参数，$\pi_\theta(y\mid x)$是给定$x$时生成$y$的概率。自回归分解把序列概率写成逐token概率之和：</p>
+<p>$\log\pi_\theta(y\mid x)&#x3D;\sum_{t&#x3D;1}^{|y|}\log\pi_\theta(y_t\mid x,y_{&lt;t})$。</p>
+<p>这里$|y|$是回答的token个数，$y_t$是它的第$t$个token，$y_{&lt;t}$是它前面的token。$\pi_{\mathrm{ref}}$是参考策略，取RL训练开始前的模型并在训练中冻结，$\beta$是KL惩罚系数。</p>
+<p>而验证函数与RLVR目标是这样的：</p>
+<p>验证函数$v(x,y)$读入提示与回答这一对，判断回答里给出的答案是否正确：</p>
+<p>$v(x,y)&#x3D;\alpha\ \mathrm{if\ correct},\qquad v(x,y)&#x3D;0\ \mathrm{otherwise}$。</p>
+<p>这里$\alpha$是答对时给出的常数奖励，Tulu 3取$\alpha&#x3D;10$。RLVR要最大化的目标是：</p>
+<p>$\max_{\theta}\ \mathbb E_{y\sim\pi_\theta(\cdot\mid x)}\left[v(x,y)-\beta,\mathrm{KL}\left[\pi_\theta(\cdot\mid x),|,\pi_{\mathrm{ref}}(\cdot\mid x)\right]\right]$。</p>
+<p>这个目标与标准RLHF目标形式一致，差别在于奖励项由验证函数给出。KL项把策略拴在参考策略附近，$\beta$控制偏离的代价。</p>
+<p>验证函数的三种常见形态如下：</p>
+<p>Tulu 3（Lambert等，Ai2，2024年11月，arXiv:2411.15124，RLVR在其中被命名并作为第四个训练阶段提出）用三类提示与对应的验证方式，合计约3万条提示。GSM8K训练集7473条，给每条提示加上评测时用的8-shot思维链提示，抽取回答里最后出现的数字与真值做精确匹配。MATH训练集7500条，加3-shot思维链提示，按MATH评测的flex逻辑抽取答案并判定。指令跟随部分14973条，从Tulu 2的SFT数据里采样指令并配上IFEval的约束模板，每种约束模板配一个验证函数，判断回答是否满足该约束。</p>
+<p>DeepSeek-R1（DeepSeek-AI，2025年1月，arXiv:2501.12948，其用GRPO加规则奖励把它推到大规模推理训练上）的规则奖励由两项相加：</p>
+<p>$R_{\mathrm{rule}}&#x3D;R_{\mathrm{acc}}+R_{\mathrm{format}}$。</p>
+<p>准确性奖励$R_{\mathrm{acc}}$判断回答是否正确：数学题要求最终答案按规定格式给出，例如放在方框里，便于程序抽取与比对；代码竞赛题用编译器加预先定义的一组测试用例给出客观反馈。格式奖励$R_{\mathrm{format}}$要求模型把推理过程放在<think>与</think>标签之间。两项权重相同。R1在推理任务上不使用神经奖励模型，理由是这类模型在大规模RL里容易被刷分，重训它们又需要额外算力并让流程变复杂。</p>
+<p>R1的第二阶段RL把奖励写成三项之和：推理数据用规则奖励，通用数据用奖励模型加格式奖励，另有一项语言一致性奖励用于缓解思维链里的中英混杂。</p>
+<p>优化算法一：PPO</p>
+<p>Tulu 3用PPO优化上面的目标。PPO是actor-critic算法，策略$\pi_\theta$之外还有一个价值网络$V_\psi$，$\psi$是它的参数。PPO最大化裁剪代理目标：</p>
+<p>$\mathcal J_{\mathrm{PPO}}(\theta)&#x3D;\mathbb E_{x,\ y\sim\pi_{\theta_{\mathrm{old}}}}\left[\frac{1}{|y|}\sum_{t&#x3D;1}^{|y|}\min\left(\rho_t\hat A_t,\ \mathrm{clip}\left(\rho_t,1-\epsilon,1+\epsilon\right)\hat A_t\right)\right]$。</p>
+<p>其中$\pi_{\theta_{\mathrm{old}}}$是采样时使用的旧策略，$\rho_t&#x3D;\frac{\pi_\theta(y_t\mid x,y_{&lt;t})}{\pi_{\theta_{\mathrm{old}}}(y_t\mid x,y_{&lt;t})}$是第$t$个token的重要性比率，$\epsilon$是裁剪系数，$\hat A_t$是优势。优势由广义优势估计GAE在逐token奖励与价值网络上算出，$\gamma$是折扣因子，$\lambda$是GAE的衰减系数。逐token奖励把KL惩罚写进奖励里：</p>
+<p>$r_t&#x3D;v(x,y)-\beta\log\frac{\pi_\theta(y_t\mid x,y_{&lt;t})}{\pi_{\mathrm{ref}}(y_t\mid x,y_{&lt;t})}$。</p>
+<p>Tulu 3的RLVR设置是$\gamma&#x3D;1.0$、$\lambda&#x3D;0.95$、$\epsilon&#x3D;0.2$、价值损失系数$0.1$、学习率$3\times10^{-7}$（70B用$1\times10^{-7}$）、有效批大小224（70B用640）、每次采样后做4次PPO更新、回答长度上限2048（只训GSM8K时用1024）、总episode数10万、KL系数在0.1到0.01之间搜索，最终8B模型取$\beta&#x3D;0.05$、70B取$\beta&#x3D;0.07$，对缺少结束符的回答给$-10$的惩罚奖励。</p>
+<p>优化算法二：GRPO</p>
+<p>DeepSeek-R1用GRPO优化同一个目标。GRPO去掉价值网络，对每个问题采样一组输出，用组内奖励的均值与标准差算优势：</p>
+<p>$\mathcal J_{\mathrm{GRPO}}(\theta)&#x3D;\mathbb E_{q,\ {o_i}<em>{i&#x3D;1}^{G}\sim\pi</em>{\theta_{\mathrm{old}}}}\left[\frac{1}{G}\sum_{i&#x3D;1}^{G}\frac{1}{|o_i|}\sum_{t&#x3D;1}^{|o_i|}\min\left(\rho_{i,t}\hat A_{i,t},\ \mathrm{clip}\left(\rho_{i,t},1-\epsilon,1+\epsilon\right)\hat A_{i,t}\right)-\beta D_{\mathrm{KL}}\left[\pi_\theta|\pi_{\mathrm{ref}}\right]\right]$。</p>
+<p>这里$q$是问题，$G$是每个问题采样的输出条数，$o_i$是第$i$条输出，$\rho_{i,t}$是它的第$t$个token的概率比，$\hat A_{i,t}$是优势：</p>
+<p>$\hat A_{i,t}&#x3D;\frac{r_i-\mathrm{mean}({r_1,\ldots,r_G})}{\mathrm{std}({r_1,\ldots,r_G})}$。</p>
+<p>其中$r_i$是第$i$条输出的验证奖励。KL项用Schulman给出的无偏估计器逐token计算，作为独立损失项进入目标。</p>
+<p>R1-Zero的设置是学习率$3\times10^{-6}$、KL系数0.001、rollout温度1、每个问题采16条输出、长度上限在8200步之前是32768个token、之后是65536个token，训练共10400步约1.6个epoch，每步32个不同问题、训练批大小512，每400步把参考模型换成最新策略，每次rollout生成8192条输出并随机切成16个mini-batch，只做一次内层更新。</p>
+<p>考虑一个理论：只看答案的奖励为什么能改进推理</p>
+<p>Wen等（arXiv:2506.14245）给出一个解释RLVR激励机制的理论框架。把一条回答拆成思维链$c_i$与最终答案$a_i$，定义两个正确性指示函数：</p>
+<p>$I_{\mathrm{CoT}}(c_i)&#x3D;1\ \mathrm{if}\ c_i\ \mathrm{is\ correct},\qquad I_{\mathrm{Ans}}(a_i)&#x3D;1\ \mathrm{if}\ a_i\ \mathrm{is\ correct}$。</p>
+<p>CoT正确指中间token表达出通向真值所必需且准确的逻辑。验证器只能判定答案，因此奖励是$R(y_i)&#x3D;I_{\mathrm{Ans}}(a_i)$。记$p_c&#x3D;P_{\pi_\theta}(I_{\mathrm{CoT}}(c)&#x3D;1)$为生成正确CoT的概率。</p>
+<p>关键假设是逻辑先验：正确的CoT比错误的CoT更可能导出正确答案，即</p>
+<p>$P(I_{\mathrm{Ans}}(a_i)&#x3D;1\mid I_{\mathrm{CoT}}(c_i)&#x3D;1)&#x3D;\alpha&gt;P(I_{\mathrm{Ans}}(a_i)&#x3D;1\mid I_{\mathrm{CoT}}(c_i)&#x3D;0)&#x3D;\beta$。</p>
+<p>这个假设的根据是预训练模型已经建立了知识与逻辑先验。再假设组内奖励有方差（$\sigma_Y&gt;0$，即组可学）且采样条数足够大。</p>
+<p><strong>定理</strong>：对满足上述假设的任意提示$q$，GRPO优势的期望满足</p>
+<p>$\mathbb E[\hat A(y_i)\mid I_{\mathrm{CoT}}(c_i)&#x3D;1]&gt;0,\qquad \mathbb E[\hat A(y_i)\mid I_{\mathrm{CoT}}(c_i)&#x3D;0]&lt;0$。</p>
+<p>于是GRPO的策略梯度$\nabla_\theta J(\theta)\approx\frac{1}{G}\sum_{i&#x3D;1}^{G}\hat A(y_i)\nabla_\theta\log\pi_\theta(y_i\mid q)$平均地抬高正确CoT的似然、压低错误CoT的似然，$p_c$单调上升。</p>
+<p>证明很短。给定CoT是否正确，奖励的条件期望是$\alpha$或$\beta$，因此组均值的期望是</p>
+<p>$\mu&#x3D;p_c\alpha+(1-p_c)\beta$。</p>
+<p>采样条数大时组均值与组方差收敛到各自的期望，$\sigma$是组奖励的标准差，于是</p>
+<p>$\mathbb E[\hat A(y_i)\mid I_{\mathrm{CoT}}(c_i)&#x3D;1]\to\frac{\alpha-\mu}{\sigma}&#x3D;\frac{(1-p_c)(\alpha-\beta)}{\sigma}&gt;0$。</p>
+<p>同理</p>
+<p>$\mathbb E[\hat A(y_i)\mid I_{\mathrm{CoT}}(c_i)&#x3D;0]\to\frac{\beta-\mu}{\sigma}&#x3D;-\frac{p_c(\alpha-\beta)}{\sigma}&lt;0$。</p>
+<p>驱动力是差值$\alpha-\beta$。训练推进时$\alpha$上升、$\beta$下降，差值变大，推理的连贯性加速改善。当$p_c\to1$时正确CoT的期望优势趋于0，训练收敛。</p>
+<p>失效模式来自逻辑先验不成立：基座模型可能带有固有偏见与知识错误，某些错误CoT恰好导出正确答案，这些CoT会被一并强化。作者推测R1-Zero的可读性差与多语言混杂与此有关。</p>
+<p>评测指标如下：pass@k与CoT-Pass@K</p>
+<p>pass@k衡量模型在$k$次采样内至少命中一次的比例。Yue等（arXiv:2504.13837）用大$k$的pass@k衡量推理能力边界。对评测集里每道题采样$n$条输出（$n\ge k$），数出正确条数$c_i$，pass@k的无偏估计是</p>
+<p>$\mathrm{pass@}k:&#x3D;\mathbb E_{x_i\sim\mathcal D}\left[1-\frac{\binom{n-c_i}{k}}{\binom{n}{k}}\right]$。</p>
+<p>Wen等指出数学题存在蒙对的情况：CoT错误而答案恰好正确。因此提出CoT-Pass@K，要求CoT与答案同时正确。记一组$G$条回答里答案正确的条数为$C&#x3D;\sum_{i&#x3D;1}^{G}I_{\mathrm{Ans}}(a_i)$，CoT与答案同时正确的条数为$D&#x3D;\sum_{i&#x3D;1}^{G}I_{\mathrm{CoT}}(c_i)I_{\mathrm{Ans}}(a_i)$，则</p>
+<p>$\mathrm{Pass@}K(q)&#x3D;1-\frac{\binom{G-C}{K}}{\binom{G}{K}},\qquad \mathrm{CoT\text{-}Pass@}K(q)&#x3D;1-\frac{\binom{G-D}{K}}{\binom{G}{K}}$。</p>
+<p>同时定义答案正确概率$P(\mathrm{CA})(q)&#x3D;C&#x2F;G$与答案正确时CoT也正确的条件概率$P(\mathrm{CC}\mid\mathrm{CA})(q)&#x3D;D&#x2F;C$。</p>
+<h2 id="实验相关内容"><a href="#实验相关内容" class="headerlink" title="实验相关内容"></a>实验相关内容</h2><p>实验部分，主要参考Tulu 3和DeepSeek-R1</p>
+<p>训练：</p>
+<p>在训练阶段每一步都要从旧策略采样：PPO路线每个提示采一条回答，GRPO路线每个问题采$G$条。Tulu 3的生成温度取1.0，R1-Zero的rollout温度也取1。采样质量直接决定基线质量与梯度方向。</p>
+<p>训练完成后$\pi_\theta$就是最终的语言模型，生成过程与普通自回归模型一致：给定提示，按$\pi_\theta$逐token采样，直到遇到结束符或达到长度上限。验证函数、参考模型、旧策略与组统计量在推理时都不参与计算。R1的推理模板要求模型先在<think>标签里写推理过程，再在<answer>标签里给答案。</answer></think></p>
+<p>R1-Zero在训练中把平均回答长度从几千token拉到上万个token，这个变化来自策略自身的适应，训练里没有长度奖励。模型学会用更长的思维链做验证、反思与换路。</p>
+<p>推理：</p>
+<p>推理时可以用多次采样换准确率。R1-Zero在AIME 2024上的pass@1从15.6%升到77.9%，用16条采样做自一致性解码后到86.7%。DeepSeek-R1的AIME 2024 pass@1是79.8%，pass@64是90.0%，多数投票把79.8%抬到86.7%。R1在MATH-500上pass@1为97.3%，Codeforces评分2029。</p>
+<p>Tulu 3的流水线是SFT、长度归一化的DPO、RLVR三段，RLVR从最好的DPO检查点出发，在合并后的约3万条可验证提示上用PPO训练。8B模型上，GSM8K从SFT的76.2升到DPO的84.3、再到RLVR的87.6；MATH从31.5升到42.0、再到43.7；IFEval从72.8升到81.1、再到82.4；全部评测的平均分从60.6升到64.7、再到65.1。70B模型上，GSM8K从91.1升到93.5、再到93.5；MATH从53.7升到62.3、再到63.0；IFEval从82.1升到82.6、再到83.2；平均分从72.6升到76.2、再到76.2。RLVR在目标域上带来稳定提升，跨域平均分的提升幅度小。</p>
+<p>R1的流水线是四段：先用少量长思维链数据做冷启动SFT，再用与R1-Zero相同的规则奖励做推理导向的RL，然后用拒绝采样得到的推理数据加通用SFT数据做一轮SFT，最后做一轮覆盖全场景的RL。第二段RL共1700步，温度降到0.7，通用指令数据与偏好奖励只放在最后400步里，论文说明继续训下去容易出现奖励刷分。</p>
+<h2 id="RLVR与RLHF、SFT、DPO的关系"><a href="#RLVR与RLHF、SFT、DPO的关系" class="headerlink" title="RLVR与RLHF、SFT、DPO的关系"></a>RLVR与RLHF、SFT、DPO的关系</h2><p>与RLHF的关系</p>
+<p>两者优化同一个带KL约束的奖励最大化目标，差别在奖励的来源。RLHF的奖励来自学到的奖励模型，它需要偏好数据训练，训练中策略可以找到奖励模型的漏洞。RLVR的奖励来自验证函数，取值确定。RLVR的代价是适用面窄：只有存在可判定正确答案的任务能进入训练，写作、开放式建议这类任务难以构造验证器。R1的做法是两者并用，推理数据用规则奖励，通用数据用奖励模型。</p>
+<p>与SFT的关系</p>
+<p>SFT用示范回答做极大似然，模型学习标注者写出的推理过程。RLVR只约束最终答案，推理过程由策略自由演化，可以探索标注数据里没有的路径。R1-Zero直接在基座模型上做RLVR，跳过SFT；R1先在少量长思维链数据上做冷启动SFT，再做RLVR，最后用拒绝采样的数据再做一轮SFT。</p>
+<p>与DPO的关系</p>
+<p>DPO在固定的偏好对上做分类损失，训练全程离线。RLVR保留在线采样与策略梯度，只需要一个能给完整输出打分的标量奖励，这个奖励来自验证函数。</p>
+<p>变体与工程改进</p>
+<p>Tulu 3的RLVR用PPO，R1用GRPO。GRPO一系的改动集中在优势与归一化上：Dr.GRPO去掉按回答长度与组标准差的归一化以消除长度偏置与难度偏置；DAPO做非对称裁剪、动态采样、token级损失与超长奖励整形；GSPO把重要性比率与裁剪移到序列级；CISPO保留被裁剪token的梯度。这些变体的细节在GRPO笔记里。</p>
+<p>验证器一侧的扩展方向包括代码执行沙箱与单元测试、形式化证明检查器、以及把多个约束组合成复合奖励。d1在扩散语言模型上用的奖励就是复合的：格式类奖励给结构与标签配对，正确性奖励给答案与真值一致，代码任务按通过单元测试的比例给分。</p>
+
+		</div>
+
+		<!-- Comments removed -->
+		
+	</article>
+
+	<div id="toc">
+		
+	</div>
+
+</div>
+
+<!-- <div id="paginator"> -->
+<!-- 	 -->
+<!-- </div> -->
+<!-- page.mathjax == true修改为true，默认开启-->
+
+    
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+          tex2jax: {
+            inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+            processEscapes: true
+          }
+        });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+            tex2jax: {
+              skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+          });
+      </script>
+
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Queue(function() {
+              var all = MathJax.Hub.getAllJax(), i;
+              for(i=0; i < all.length; i += 1) {
+                  all[i].SourceElement().parentNode.className += ' has-jax';
+              }
+          });
+    </script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+
+
+			</div>
+		</div>
+
+		<!-- <div id="bottom-outer">
+			<div id="bottom-inner">
+				Site by 阳生 | 
+				Powered by <a target="_blank" rel="noopener" href="http://hexo.io">Hexo</a> |
+				theme <a target="_blank" rel="noopener" href="https://github.com/fireworks99/hexo-theme-PreciousJoy">PreciousJoy</a>
+			</div>
+		</div> -->
+
+		
+	</div>
+
+
+
+
+
+	
+	<!-- scripts list from theme config.yml -->
+	
+	<script src="/js/jquery-3.5.1.min.js"></script>
+	
+	<script src="/js/PreciousJoy.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	
+	<script src="/js/jquery.fancybox.min.js"></script>
+	
+	<script src="/js/search.js"></script>
+	
+	<script src="/js/load.js"></script>
+	
+	<script src="/js/jquery.mCustomScrollbar.concat.min.js"></script>
+	
+	<script src="/js/clipboard.min.js"></script>
+	
+	
+
+    <script src="/js/menu-particles.js"></script>
+    <script src="/js/pagination-fan.js"></script>
+    <script src="/js/pagination-string.js"></script>
+
+	<script>hljs.initHighlightingOnLoad();</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+            skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            processEscapes: true
+        }
+    });
+    MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax();
+        for (var i = 0; i < all.length; ++i)
+            all[i].SourceElement().parentNode.className += ' has-jax';
+    });
+</script>
+<script src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</body>
+</html>
